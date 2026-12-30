@@ -386,3 +386,11 @@ freeze = ["-3C", "BZRX"]
 boil = ["100C", "WTRV"]
 menu = "hidden"
 weight = 32
+
+[PLAS]
+id = 746
+state = "powder"
+color = "#F0EDE6"
+desc = "Plaster of Paris. Baked gypsum. Add water and it sets hard."
+weight = 58
+hardness = 10
