@@ -205,6 +205,12 @@ int Simulation::Load(const GameSave * originalSave, bool includePressure, int fu
 				ctype = partMap[ctype];
 			tempPart.ctype = PMAP(extra, ctype);
 		}
+		else if ((tempPart.type == PT_PCON || tempPart.type == PT_CSNS || tempPart.type == PT_PROJ || tempPart.type == PT_LDTC) &&
+			save->pmapbits != PMAPBITS && int(tempPart.ctype & pmapmask) == PT_LIFE)
+		{
+			// these also pack a Game of Life rule above LIFE (Element::ctypeDrawVInCtype)
+			tempPart.ctype = PMAP(tempPart.ctype >> save->pmapbits, PT_LIFE);
+		}
 		else if (GameSave::TypeInCtype(tempPart.type, tempPart.ctype))
 		{
 			tempPart.ctype = partMap[tempPart.ctype];
