@@ -1155,3 +1155,21 @@ Rule for this section: every change must leave the simulation bit-for-bit the sa
   | Huge, sand and dust | 76–81 | 36.0–38.7 | 31.9–32.4 | 8.7–9.3 → 4.1–5.0 |
 
   Turbo on one thread keeps the one-thread versions; splitting the work only pays with more threads.
+
+## 39. Removed elements
+
+- **What:** 21 elements that did nothing, were never finished, or did the same job as another one. The list with
+  a reason for each is in `ADDED_ELEMENTS.md`. Every element's source was read for this; elements of the
+  official game were left alone, because saves from it use them.
+- **Old saves:** `src/simulation/RemovedElements.cpp` lists each removed id with its replacement.
+  `Simulation::Load` replaces them, also where a particle only refers to one (molten, frozen, broken, cloned,
+  stored). The game's thumbnails and stamps use the same loader.
+- **Ids are never reused:** the build fails if `elements/meson.build` gives a removed id to another element, and
+  `elements.allocate` skips them for Lua scripts.
+- **Jobs that moved:** PHOS is made from SUFR by neutrons and dopes SLCN2 (was PHSP). ALUM dopes SLCN2 and has a
+  circuit resistance, and ALMP makes thermite with hot BRMT (was ALMN). POSI turns DEUT into HYGN (was RH2).
+  FREZ and PROT leave THMO's temperature alone (was TPRS).
+- **ETHN** was also an unfinished stub (white water). It stays, now as a flammable liquid that boils at 78 °C and
+  freezes at -114 °C.
+- **Checked:** a save made by the build before the removal, with a block of every removed element and 11 kinds of
+  reference to them, loads with every particle in place (`added-elements.spec.mjs`, `fixtures/`).

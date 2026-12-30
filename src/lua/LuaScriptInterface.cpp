@@ -46,6 +46,7 @@
 #include "simulation/ElementClasses.h"
 #include "simulation/ElementGraphics.h"
 #include "simulation/GOLString.h"
+#include "simulation/RemovedElements.h"
 #include "simulation/Simulation.h"
 #include "simulation/magnetics/magnetics.h"
 #include "simulation/stress/stress.h"
@@ -3253,11 +3254,13 @@ int LuaScriptInterface::elements_allocate(lua_State * l)
 			return luaL_error(l, "Element identifier already in use");
 	}
 
+	// Ids of removed elements stay unused: old saves still contain them
+	auto idIsFree = [](int id) { return !luacon_sim->elements[id].Enabled && !FindRemovedElement(id); };
 	int newID = -1;
 	// Start out at 255 so that lua element IDs are still one byte (better save compatibility)
 	for (int i = PT_NUM >= 255 ? 255 : PT_NUM; i >= 0; i--)
 	{
-		if (!luacon_sim->elements[i].Enabled)
+		if (idIsFree(i))
 		{
 			newID = i;
 			break;
@@ -3268,7 +3271,7 @@ int LuaScriptInterface::elements_allocate(lua_State * l)
 	{
 		for (int i = PT_NUM-1; i >= 255; i--)
 		{
-			if (!luacon_sim->elements[i].Enabled)
+			if (idIsFree(i))
 			{
 				newID = i;
 				break;

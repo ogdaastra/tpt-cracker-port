@@ -1,14 +1,11 @@
 #include "simulation/ElementCommon.h"
 
-static int update(UPDATE_FUNC_ARGS);
-static int graphics(GRAPHICS_FUNC_ARGS);
-
 void Element::Element_ETHN() {
 	Identifier = "DEFAULT_PT_ETHN";
 	Name = "ETHN";
-	Colour = PIXPACK(0xFFFFFF);
+	Colour = PIXPACK(0xD8E8F0);
 	MenuVisible = 1;
-	MenuSection = SC_SPECIAL;
+	MenuSection = SC_LIQUID;
 	Enabled = 1;
 
 	Advection = 0.6f;
@@ -21,7 +18,7 @@ void Element::Element_ETHN() {
 	HotAir = 0.000f	* CFDS;
 	Falldown = 2;
 
-	Flammable = 0;
+	Flammable = 50;
 	Explosive = 0;
 	Meltable = 0;
 	Hardness = 20;
@@ -30,32 +27,16 @@ void Element::Element_ETHN() {
 
 	DefaultProperties.temp = R_TEMP - 2.0f + 273.15f;
 	HeatConduct = 29;
-	Description = "Ethanol.";
+	Description = "Ethanol. Flammable liquid, boils into GAS at 78C and only freezes at -114C.";
 
-	Properties = TYPE_LIQUID | PROP_NEUTPASS | PROP_WATER;
+	Properties = TYPE_LIQUID | PROP_NEUTPASS;
 
 	LowPressure = IPL;
 	LowPressureTransition = NT;
 	HighPressure = IPH;
 	HighPressureTransition = NT;
-	LowTemperature = 273.15f;
+	LowTemperature = 159.0f;
 	LowTemperatureTransition = PT_ICEI;
-	HighTemperature = 373.0f;
-	HighTemperatureTransition = PT_WTRV;
-
-	Update = &update;
-	Graphics = &graphics;
-}
-
-static int update(UPDATE_FUNC_ARGS) {
-	// update code here
-
-	return 0;
-}
-
-static int graphics(GRAPHICS_FUNC_ARGS) {
-	// graphics code here
-	// return 1 if nothing dymanic happens here
-
-	return 0;
+	HighTemperature = 351.4f;
+	HighTemperatureTransition = PT_GAS;
 }

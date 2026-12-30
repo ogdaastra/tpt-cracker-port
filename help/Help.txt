@@ -40,7 +40,7 @@ src>gui>search>Searchview.cpp
 (TMPS, 205);
 (PHOS, 206);
 (CMNT, 207);
-(NTRG, 208);
+(208 was NTRG, removed: do not reuse, see src/simulation/RemovedElements.cpp)
 (PRMT, 209);
 (CLUD, 210);
 (BEE, 211);
