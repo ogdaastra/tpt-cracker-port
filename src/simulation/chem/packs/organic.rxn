@@ -213,7 +213,6 @@ CO2 + AMNA => UREA + WTRV ; T=150C.. P=15.. rate=5% heat=+30 | Bosch-Meiser: two
 TERP + IODN => SMKE + FIRE ; rate=8% heat=+180 flame=#A040E0 optional | Turpentine and iodine go up in violet clouds
 TERP + CHLR => CRBN + ACID + FIRE ; rate=12% heat=+300 flame=#FF3020 | Paper soaked in turpentine bursts into red flame in chlorine
 TERP + O2 => GLUE + none ; hit=UVRD rate=6% tint=#E0A030 | Citrus oil goes sticky in light and air
-TERP + OZON => SMOG + none ; rate=10% tint=#A8C4E8 optional | The blue haze over pine forests
 TERP + ANT => none + ANT ; rate=10% heat=+2 tint=#FFD890 | Orange oil wipes out scent trails and dissolves an ant's waxy coat
 TERP + RUBR => GLUE + none ; T=30C.. rate=5% tint=#F0E0B0 | Rubber cement
 TERP + ACID => OIL + ACID%50 ; rate=4% heat=+30 | Acid shuffles limonene into dozens of other terpenes
@@ -466,7 +465,6 @@ WEB => CRBN + AMNA%40 ; T=300C.. rate=4% | Silk chars and does not melt
 # --- Hydrocarbons
 OIL + WTRV => GAS + ETYL ; cat=CLST|ZEOL T=90C.. rate=5% heat=-20 optional | Catalytic cracking turns heavy oil into petrol and ethylene
 DESL + WTRV => ETYL + GAS + CRBN%20 ; T=90C.. rate=5% heat=-10 | Steam cracking makes most of the world's ethylene
-GAS + PLSM => ACTY + PLSM%70 + H2 ; T=600C.. rate=15% heat=-60 | The Huels arc cracks methane to acetylene in a thousandth of a second: 2 CH4 -> C2H2 + 3 H2
 ACTY + ACTY => BENZ ; cat=GRPH|CRBN T=600C..1000C rate=6% heat=+40 | Berthelot's synthesis: three acetylenes close into benzene
 ACTY + @water => VNGR + none ; cat=MERC T=60C.. rate=5% heat=+10 | Kucherov's reaction, whose mercury waste poisoned Minamata
 ACTY + H2 => ETYL ; cat=LEAD|PALD T=20C..200C rate=6% heat=+20 optional | Lindlar's half-poisoned catalyst stops at ethylene
