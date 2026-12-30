@@ -462,7 +462,6 @@ void GameSave::readOPS(const std::vector<char> &data)
 	if (savedVersion > SAVE_VERSION)
 	{
 		fromNewerVersion = true;
-		//throw ParseException(ParseException::WrongVersion, "Save from newer version");
 	}
 
 	//Incompatible cell size
@@ -969,7 +968,6 @@ void GameSave::readOPS(const std::vector<char> &data)
 						if (i >= partsDataLen)
 							throw ParseException(ParseException::Corrupt, "Ran past particle data buffer while loading life");
 						particles[newIndex].life = partsData[i++];
-						//i++;
 						//Read 2nd byte
 						if (fieldDescriptor & 0x04)
 						{

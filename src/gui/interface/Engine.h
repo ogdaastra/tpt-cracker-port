@@ -85,8 +85,6 @@ namespace ui
 		void StopTextInput();
 		void TextInputRect(Point position, Point size);
 
-		//void SetState(Window* state);
-		//inline State* GetState() { return state_; }
 		inline Window* GetWindow() { return state_; }
 		float FpsLimit;
 		int drawingFrequencyLimit;
@@ -108,7 +106,6 @@ namespace ui
 		std::stack<pixel*> prevBuffers;
 		std::stack<Window*> windows;
 		std::stack<Point> mousePositions;
-		//Window* statequeued_;
 		Window* state_;
 		Point windowTargetPosition;
 		int windowOpenState;

@@ -100,7 +100,6 @@ public:
 	~Client();
 
 	ByteString FileOpenDialogue();
-	//std::string FileSaveDialogue();
 
 	bool DoInstallation();
 
