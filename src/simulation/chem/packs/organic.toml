@@ -8,9 +8,7 @@ state = "liquid"
 color = "#EDE6C8"
 desc = "Benzene. Aromatic ring that half of organic chemistry starts from. Burns with a sooty flame."
 freeze = "5.5C"
-boil = ["80C", "GAS"]
 weight = 26
-flammable = 60
 deadly = true
 
 [PHNL]
@@ -28,7 +26,6 @@ state = "liquid"
 color = "#B58A4A"
 desc = "Aniline. Oily amine that the first synthetic dyes were made from."
 freeze = "-6C"
-boil = ["184C", "GAS"]
 weight = 31
 flammable = 15
 deadly = true
@@ -56,7 +53,6 @@ state = "liquid"
 color = "#DCEBFF"
 desc = "Methanol. Its flame is almost invisible."
 freeze = "-98C"
-boil = ["65C", "GAS"]
 weight = 25
 deadly = true
 
@@ -256,9 +252,9 @@ weight = 55
 
 [PANI]
 id = 528
-state = "solid"
-color = "#26447A"
-desc = "Polyaniline. Plastic that conducts, but only next to acid."
+state = "metal"
+color = "#1F5B3A"
+desc = "Polyaniline. A plastic that conducts, until base or ammonia turns it into PANB."
 menu = "electronics"
 heat_conduct = 90
 
@@ -408,3 +404,18 @@ state = "powder"
 color = "#E8E8C0"
 desc = "Luminol. Glows blue where there is blood."
 weight = 62
+
+[AZOD]
+id = 545
+state = "powder"
+color = "#FF6A13"
+desc = "Azo dye. Bright orange, crawls towards light, bleached by ozone."
+weight = 60
+
+[PANB]
+id = 546
+state = "solid"
+color = "#8FA8C8"
+desc = "Undoped polyaniline. An insulator until acid turns it into PANI."
+menu = "electronics"
+heat_conduct = 60
