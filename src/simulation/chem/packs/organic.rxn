@@ -14,7 +14,7 @@ BENZ + ETYL => STYR + H2 ; cat=ACID|VITR T=120C.. rate=4% optional | Friedel-Cra
 BENZ + OZON => OXAL + O2 ; rate=1% heat=+30 optional | Ozone cuts the ring into two-carbon pieces, which once proved where its double bonds are
 BENZ + AMNA => ANLN + H2 ; cat=@pgm T=300C.. rate=2% | Direct amination on platinum: C6H6 + NH3 -> C6H5NH2 + H2
 BENZ + BRMN => CARM + ACID ; cat=IRON rate=3% heat=+25 optional | Bromine only touches benzene when iron helps: C6H6 + Br2 -> C6H5Br + HBr
-BENZ + HNO3 => ANLN + WATR + O2 ; cat=TIN T=40C.. rate=3% heat=+40 optional | Nitrate the ring, then tin reduces it: the classic two-step road to aniline
+BENZ + HNO3 => ANLN + WATR ; cat=TIN T=40C.. rate=3% heat=+40 optional | Nitrate the ring, then tin reduces it: the classic two-step road to aniline
 PHNL + FRML => BAKE + WTRV ; cat=ACID|VITR T=70C.. rate=8% heat=+40 optional | Novolac cure, Bakelite's acid route: phenol + formaldehyde -> resin + water
 PHNL + FRML => BAKE + WATR ; cat=BASE T=40C.. rate=2% heat=+15 tint=#C8762A | Resole cure in base gives clear orange Catalin instead of dark Bakelite
 PHNL + BRMN => SNOW + ACID ; rate=20% optional | The orange vanishes and white tribromophenol snows down: C6H5OH + 3 Br2 -> C6H2Br3OH + 3 HBr
@@ -135,7 +135,7 @@ VULC + BENZ => VULC ; rate=3% tint=#4A4A42 heat=-1 | Rubber drinks solvent and s
 LIPD + LAVA(SUFR) => VULC + none ; T=130C.. rate=4% tint=#A87840 | Factice: vegetable oil vulcanised into crumbly rubber, the stuff of erasers
 
 # --- What plastics do
-MWAX => OIL + GAS + ETYL%40 ; T=420C.. rate=3% heat=-25 | Molten polyethylene and wax have the same long chains, and both crack back into oil and gas
+MWAX => OIL + GAS + ETYL%40 ; T=370C.. rate=3% heat=-25 | Molten polyethylene and wax have the same long chains, and both crack back into oil and gas
 POLY => VULC ; hit=NEUT T=..400C rate=5% tint=#E6ECEC | Radiation ties polyethylene chains together and it never melts again, used for heat-shrink tubing
 PTFE + SODM => PTFE + SALT ; cat=AMNA rate=8% tint=#4A3020 | Sodium in ammonia tears fluorine off PTFE: brown, and glue finally sticks
 PTFE => FLRN%40 + CAUS%60 + SMKE ; T=500C.. rate=2% | PTFE takes everything until 500C, then gives off fumes that kill birds
@@ -309,7 +309,7 @@ WOOD => GRPH + H2 ; hit=LASR rate=25% | A laser can write graphene circuits on a
 LIPD + BASE => SOAP + GLYC ; T=50C.. rate=6% heat=+10 | Saponification: fat + 3 lye -> glycerol + 3 soap
 LIPD + SLIM => WAX + GLYC%50 ; T=50C.. rate=5% tint=#D8D4C4 optional | Lime soap, used to make the first cheap candles
 LIPD + CLCM => WAX + H2 ; cat=@water rate=5% tint=#C8C4B8 | Calcium and fat make bath tub scum
-LIPD + H2 => WAX ; cat=@pgm|TIN T=140C.. P=2.. rate=6% heat=+25 tint=#FFF0B8 | Margarine: hydrogen straightens the kinks in oil until it is solid
+LIPD + H2 => WAX ; cat=@pgm|NIKL T=140C.. P=2.. rate=6% heat=+25 tint=#FFF0B8 optional | Margarine: hydrogen straightens the kinks in oil until it is solid
 LIPD + MEOH => DESL + GLYC%40 ; cat=BASE T=50C.. rate=6% | Biodiesel: old frying oil becomes fuel and glycerol
 LIPD + O2 => LIPD + none ; T=15C..100C rate=0.4% tint=#D8A828 | Fat goes rancid
 LIPD + O2 => VULC + none ; cat=RUST|BRMT|LEAD T=10C..80C rate=1% heat=+3 tint=#C89838 optional | Linseed oil does not dry, it reacts: oil paint skins over, faster with a metal drier
@@ -352,7 +352,7 @@ FLSH + MOLD => AMNO + MOLD ; T=..12C rate=0.5% | Dry-aged beef grows a crust of 
 FLSH + CO => FLSH + none ; rate=8% tint=#E02040 optional | Carbon monoxide keeps old meat looking cherry red
 HAIR + BASE => AMNO + H2S%40 ; T=30C.. rate=5% optional | Drain cleaner dissolves hair by breaking its sulfur bridges
 HAIR + H2O2 => HAIR + WATR ; rate=5% tint=#F2DC98 | Peroxide turns hair blond by destroying melanin
-HAIR + CHPL => HAIR + CHPL ; cat=COPR rate=3% tint=#8FD89A | Copper from the pool, not chlorine, turns blond hair green
+HAIR + CUSO => HAIR + none ; cat=@water rate=5% tint=#8FD89A optional | Copper from the pool, not chlorine, turns blond hair green
 HAIR + VULC => HAIR + VULC ; rate=5% zap | Rub hair on rubber and it charges up
 BLOD + H2O2 => FOAM + O2 ; rate=20% heat=+4 tint=#F4C8C8 | Catalase in blood tears peroxide apart, forty million molecules a second
 BLOD + LUMI => BLOD + none + PHOT(blue) ; cat=H2O2|BASE rate=6% tint=#3060FF | Luminol: the iron in even scrubbed blood makes it glow
@@ -369,7 +369,7 @@ MILK + VNGR => GELT + WATR ; T=35C.. rate=8% tint=#FFFDF2 | Vinegar splits warm 
 MILK + SOAP => MILK + SOAP ; rate=8% tint=#FF90C0 | Magic milk: soap breaks the surface and colours race away
 MILK => CARM + WTRV ; T=120C.. rate=2% tint=#C8925A | Dulce de leche: milk sugar and milk protein brown together
 AMNO + AMNO => PRTN + WTRV%50 ; cat=CLST T=80C..150C rate=1% | Clay may have strung the first proteins together
-AMNO + HNO3 => N2 + CTRC%40 ; T=..30C rate=8% optional | Van Slyke counted amino acids by the nitrogen they fizz off
+AMNO + HNO3 => N2 + VNGR%40 ; T=..30C rate=8% optional | Van Slyke counted amino acids by the nitrogen they fizz off
 AMNO + BCTR => AMNA + BCTR ; T=20C..45C rate=1% | Bacteria strip the ammonia off amino acids, the smell of old cheese
 AMNO + CO2 => AMNO + none ; T=..60C rate=3% heat=+3 tint=#E8F0E0 | Amines soak up CO2, which is how smokestacks are scrubbed
 AMNO + O2 => INDG%20 + CO2 ; cat=ACTN T=80C.. rate=3% tint=#6A2A9A | Ninhydrin in acetone shows fingerprints in purple
