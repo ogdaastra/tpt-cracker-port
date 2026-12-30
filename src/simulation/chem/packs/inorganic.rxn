@@ -69,7 +69,6 @@ H2 + AGCL => ACID + SILV ; T=300C.. rate=5% | Hydrogen frees silver from its chl
 CO2 + LAVA(ZINC) => SMKE + ZNOX ; T=900C.. rate=5% | Why zinc smelters fight back-oxidation
 
 # --- Self-heating mixes and incompatible chemicals ---
-KMNO + GEL => MNO2 + FIRE + SMKE%50 ; rate=3% heat=+600 flame=#C060FF | Permanganate and glycerol, silence and then lilac flame
 KMNO + VITR => FIRE + SMKE ; rate=8% heat=+500 press=+2 flame=#60FF60 | Green manganese heptoxide forms and explodes above 55C
 KMNO + H2O2 => MNO2 + O2 + WTRV ; rate=25% heat=+120 press=+3 | Genie in a bottle: permanganate turns peroxide into a jet of steam and oxygen
 KMNO + ACID => MNO2 + CHLR ; rate=8% heat=+30 | Permanganate makes chlorine from hydrochloric acid without any heating
