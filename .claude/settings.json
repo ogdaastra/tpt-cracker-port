@@ -5,8 +5,7 @@
       "Read(./src/eigen/**/*)",
       "Read(./src/music/synth/violin.h)",
       "Read(./web/vendor/**/*)",
-      "Read(./tests/browser/package-lock.json)",
-      "Read(./artifacts/playwright/report/**/*)"
+      "Read(./tests/browser/package-lock.json)"
     ]
   }
 }
