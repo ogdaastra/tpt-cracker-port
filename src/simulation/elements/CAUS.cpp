@@ -1,4 +1,5 @@
 #include "simulation/ElementCommon.h"
+#include "simulation/chem/Reactions.h"
 
 static int update(UPDATE_FUNC_ARGS);
 
@@ -54,7 +55,7 @@ static int update(UPDATE_FUNC_ARGS)
 			if (BOUNDS_CHECK && (rx || ry))
 			{
 				int r = pmap[y+ry][x+rx];
-				if (!r)
+				if (!r || Reactions::Owned(PT_CAUS, TYP(r)))
 					continue;
 				if (TYP(r) == PT_GAS)
 				{
