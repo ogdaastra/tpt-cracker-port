@@ -1,1 +1,410 @@
 # New elements of the organic pack. Ids 500-599 (see docs/CHEMISTRY.md).
+
+# --- Small molecules
+
+[BENZ]
+id = 500
+state = "liquid"
+color = "#EDE6C8"
+desc = "Benzene. Aromatic ring that half of organic chemistry starts from. Burns with a sooty flame."
+freeze = "5.5C"
+boil = ["80C", "GAS"]
+weight = 26
+flammable = 60
+deadly = true
+
+[PHNL]
+id = 501
+state = "powder"
+color = "#F3D9DC"
+desc = "Phenol. Blushes pink in air, kills germs, and sets with FRML into BAKE."
+weight = 62
+flammable = 5
+deadly = true
+
+[ANLN]
+id = 502
+state = "liquid"
+color = "#B58A4A"
+desc = "Aniline. Oily amine that the first synthetic dyes were made from."
+freeze = "-6C"
+boil = ["184C", "GAS"]
+weight = 31
+flammable = 15
+deadly = true
+
+[STYR]
+id = 503
+state = "liquid"
+color = "#F2EFD0"
+desc = "Styrene. Heat makes it turn itself into PSTY, which makes more heat."
+freeze = "-30C"
+weight = 27
+flammable = 40
+
+[ETYL]
+id = 504
+state = "gas"
+color = "#CFE8CF"
+desc = "Ethylene. Ripens fruit and is the start of most plastics."
+flammable = 100
+weight = 1
+
+[MEOH]
+id = 505
+state = "liquid"
+color = "#DCEBFF"
+desc = "Methanol. Its flame is almost invisible."
+freeze = "-98C"
+boil = ["65C", "GAS"]
+weight = 25
+deadly = true
+
+[ACTN]
+id = 506
+state = "liquid"
+color = "#E4F1F7"
+desc = "Acetone. Dissolves plastics and evaporates so fast it chills what it leaves."
+freeze = "-95C"
+weight = 25
+flammable = 80
+
+[FRML]
+id = 507
+state = "gas"
+color = "#D6DDE8"
+desc = "Formaldehyde. Locks proteins and resins together, preserves flesh."
+weight = 2
+flammable = 20
+deadly = true
+
+[GLYC]
+id = 508
+state = "liquid"
+color = "#F6F2E6"
+desc = "Glycerol. Thick, sweet and slow. Every fat is built on it."
+freeze = "-20C"
+weight = 38
+advection = 0.2
+falldown = 2
+loss = 0.6
+
+[UREA]
+id = 509
+state = "powder"
+color = "#FAFAF5"
+desc = "Urea. Makes water cold as it dissolves, feeds plants."
+weight = 60
+
+[TERP]
+id = 510
+state = "liquid"
+color = "#FFB347"
+desc = "Limonene. Orange peel oil. Eats PSTY and confuses ants."
+freeze = "-74C"
+boil = ["176C", "GAS"]
+weight = 25
+flammable = 50
+
+[ISOC]
+id = 511
+state = "liquid"
+color = "#C98F3D"
+desc = "Isocyanate. Foams up wildly with water."
+freeze = "-10C"
+weight = 36
+deadly = true
+
+[CYAC]
+id = 512
+state = "liquid"
+color = "#D8ECFA"
+desc = "Superglue. Sets the moment it meets moisture."
+freeze = "-20C"
+weight = 33
+flammable = 5
+
+[CTRC]
+id = 513
+state = "powder"
+color = "#FFFDE0"
+desc = "Citric acid. Fizzes with BAKS once wet, and lifts rust."
+weight = 64
+
+[OXAL]
+id = 514
+state = "powder"
+color = "#E4E4FF"
+desc = "Oxalic acid. The poison in rhubarb leaves. Removes rust, makes needles with calcium."
+weight = 66
+deadly = true
+
+[VITC]
+id = 515
+state = "powder"
+color = "#FFF2B0"
+desc = "Vitamin C. Gives its electrons to anything that asks."
+weight = 64
+
+[TANN]
+id = 516
+state = "powder"
+color = "#7A4A22"
+desc = "Tannin. Turns hide to leather and rust to ink."
+weight = 58
+flammable = 5
+
+[C60]
+id = 517
+state = "powder"
+color = "#3A2A3F"
+desc = "Buckminsterfullerene. Football-shaped cages of 60 carbon atoms."
+weight = 68
+
+# --- Polymers
+
+[POLY]
+id = 518
+state = "solid"
+color = "#EEF2F2"
+desc = "Polyethylene. Waxy plastic that shrugs off acid."
+menu = "solids"
+melt = ["125C", "MWAX"]
+hardness = 0
+heat_conduct = 60
+
+[PTFE]
+id = 519
+state = "solid"
+color = "#FFFFFF"
+desc = "PTFE. Non-stick, and almost nothing attacks it."
+menu = "solids"
+hardness = 0
+heat_conduct = 50
+
+[PSTY]
+id = 520
+state = "solid"
+color = "#F7F7F7"
+desc = "Polystyrene. Light insulator that collapses in solvents."
+menu = "solids"
+heat_conduct = 5
+hardness = 5
+
+[PMMA]
+id = 521
+state = "solid"
+color = "#DDF3FF"
+desc = "Acrylic. Clear plastic that heat unzips back into vapour."
+menu = "solids"
+heat_conduct = 40
+neutron_pass = true
+hardness = 10
+
+[NYLN]
+id = 522
+state = "solid"
+color = "#F1EDE4"
+desc = "Nylon. Grows as a rope where two liquids meet."
+menu = "solids"
+melt = ["265C", "GLUE"]
+hardness = 30
+heat_conduct = 60
+
+[PURF]
+id = 523
+state = "solid"
+color = "#F4D58D"
+desc = "Polyurethane foam. Swells up, then sets."
+menu = "solids"
+heat_conduct = 3
+hardness = 20
+crush = [15, "DUST"]
+
+[BAKE]
+id = 524
+state = "solid"
+color = "#5A2A17"
+desc = "Bakelite. The first plastic. It never melts, only chars."
+menu = "solids"
+heat_conduct = 20
+hardness = 3
+
+[SILX]
+id = 525
+state = "liquid"
+color = "#E9F3F5"
+desc = "Silicone oil. Slippery, kills foam, burns to sand."
+freeze = "-60C"
+weight = 29
+
+[PVAL]
+id = 526
+state = "liquid"
+color = "#F3F6FF"
+desc = "Polyvinyl alcohol. Borax turns it into slime."
+freeze = "-5C"
+weight = 33
+advection = 0.3
+
+[SAPM]
+id = 527
+state = "powder"
+color = "#FDFDFD"
+desc = "Superabsorbent. Drinks hundreds of times its weight in water, but not saltwater."
+weight = 55
+
+[PANI]
+id = 528
+state = "solid"
+color = "#26447A"
+desc = "Polyaniline. Plastic that conducts, but only next to acid."
+menu = "electronics"
+heat_conduct = 90
+
+[VULC]
+id = 529
+state = "solid"
+color = "#2B2B2B"
+desc = "Vulcanised rubber. Tough and elastic. Burns for ages, shatters when very cold."
+menu = "solids"
+hardness = 2
+heat_conduct = 20
+
+# --- Biochemistry
+
+[AMNO]
+id = 530
+state = "powder"
+color = "#FBF7EC"
+desc = "Amino acids. The letters that proteins are spelled with."
+menu = "life"
+weight = 62
+edible = true
+
+[PRTN]
+id = 531
+state = "liquid"
+color = "#FFF6CC"
+desc = "Protein, like raw egg white. Heat, acid, alcohol or salt sets it."
+menu = "life"
+weight = 33
+freeze = "-2C"
+edible = true
+
+[GELT]
+id = 532
+state = "solid"
+color = "#FFD9A0"
+desc = "Set protein: boiled egg, curd and jelly."
+menu = "life"
+hardness = 30
+edible = true
+heat_conduct = 60
+
+[STCH]
+id = 533
+state = "powder"
+color = "#FFFFFA"
+desc = "Starch. Thickens hot water and goes blue-black with iodine."
+menu = "life"
+weight = 58
+edible = true
+
+[LIPD]
+id = 534
+state = "liquid"
+color = "#FFE9A8"
+desc = "Fat. Turns to soap in base. Never throw water on it when it is hot."
+menu = "life"
+freeze = "5C"
+weight = 24
+edible = true
+
+[ENZM]
+id = 535
+state = "liquid"
+color = "#C8F08F"
+desc = "Enzymes. Speed up a different reaction for every food. Destroyed above 65C."
+menu = "life"
+weight = 32
+freeze = "-2C"
+
+[DNA]
+id = 536
+state = "solid"
+color = "#9FD3FF"
+desc = "DNA. Unzips when hot, damaged by UV, copied by ENZM."
+menu = "life"
+hardness = 30
+
+[CHPL]
+id = 537
+state = "liquid"
+color = "#2E8B2E"
+desc = "Chlorophyll. Green, but glows blood red under UV."
+menu = "life"
+weight = 28
+freeze = "-10C"
+
+[ALGN]
+id = 538
+state = "liquid"
+color = "#CFE0B0"
+desc = "Alginate. Seaweed gum that gels at the touch of calcium."
+menu = "life"
+weight = 34
+freeze = "-2C"
+edible = true
+
+[MOLD]
+id = 539
+state = "powder"
+color = "#6FA38C"
+desc = "Mould. Creeps over food and fights bacteria."
+menu = "life"
+weight = 50
+flammable = 5
+
+[CARM]
+id = 540
+state = "liquid"
+color = "#A5541A"
+desc = "Caramel, and everything else that browns. Burns to carbon."
+menu = "life"
+weight = 45
+advection = 0.2
+edible = true
+
+# --- Dyes and tests
+
+[INDG]
+id = 541
+state = "powder"
+color = "#2B2F8F"
+desc = "Indigo. Has to lose its colour before it can dye."
+weight = 60
+
+[MBLU]
+id = 542
+state = "liquid"
+color = "#1F4FD8"
+desc = "Methylene blue. Goes clear without oxygen, blue again with it."
+weight = 31
+freeze = "-2C"
+
+[ANTH]
+id = 543
+state = "liquid"
+color = "#7B3FA0"
+desc = "Red cabbage juice. Red in acid, green in base."
+weight = 31
+freeze = "-2C"
+boil = ["102C", "WTRV"]
+
+[LUMI]
+id = 544
+state = "powder"
+color = "#E8E8C0"
+desc = "Luminol. Glows blue where there is blood."
+weight = 62
