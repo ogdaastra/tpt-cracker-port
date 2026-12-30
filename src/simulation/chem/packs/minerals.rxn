@@ -172,7 +172,7 @@ MGTT + O2 => RUST ; T=220C.. rate=3% tint=#8E2F25 optional | Magnetite rusting: 
 IRON + WTRV => MGTT + H2 ; T=560C.. rate=3% heat=+20 | Steam-iron hydrogen: Lavoisier's gun barrel experiment
 MGTT + CRBN => LAVA(IRON) + CO ; T=1200C.. rate=3% flame=#FF9040 | Blast furnace: Smelting in a blast furnace
 LIMN + BCTR => MGTT + BCTR ; cat=SUGR rate=0.2% | Magnetotactic bacteria: Microbes grow compass needles
-LIMN + WOOD => LIMN + WOOD ; cat=WATR rate=3% tint=#101018 | Tannin ink: Iron gall black in bog oak
+LIMN + TANN => LIMN + none ; cat=@water rate=5% tint=#101018 optional | Bog ink: iron and tannin turn black, the ink of old manuscripts
 JARO => RUST + SO2 + WTRV ; T=550C.. rate=1% optional | Jarosite to red: Same change the rover ovens saw
 JARO + WATR => LIMN + ACID ; T=20C.. rate=0.2% | Jarosite wash: Stored acidity is released by rain
 JARO + CALC => LIMN + GYPS ; cat=WATR rate=3% press=+0.3 | Jarosite neutral: Limestone drains treat mine water
@@ -190,7 +190,7 @@ CO + MNO2 => CO2 + MNO2 ; T=..80C cat=CUOX rate=15% heat=+15 optional | Hopcalit
 CRND => CRND + PHOT(red) ; light=green|blue|violet rate=10% | Ruby glow: chromium absorbs green and violet and gives back red at 694 nm
 CRND + RUST => CRND ; T=1500C.. cat=RUTL rate=3% tint=#1040C0 optional | Sapphire: Iron-titanium charge transfer
 CRND + LAVA(BMTL) => CRND ; rate=0.2% tint=#E01040 | Ruby in the furnace: Verneuil flame fusion
-CRND + ETHN => CRND + WTRV + GAS ; T=150C.. rate=3% | Activated alumina: C2H5OH -> C2H4 + H2O over hot aluminium oxide
+CRND + ETHN => CRND + ETYL + WTRV ; T=150C.. rate=3% optional | Activated alumina: C2H5OH -> C2H4 + H2O over hot aluminium oxide
 CRND + OLIV => CRMC + CRMC ; T=1400C.. rate=3% tint=#C04080 | Spinel wrap: Magnesium aluminate
 TIN => BRKN(TIN) ; T=..-30C rate=0.1% | Tin pest: Tin pest, beta to alpha tin
 TIN + BRKN(TIN) => BRKN(TIN) + BRKN(TIN) ; T=..-10C rate=0.2% | Tin pest spreads: Tin pest is catching
@@ -255,7 +255,7 @@ NO2 + GAS => SMOG + GAS ; light=any rate=3% optional | Los Angeles smog: Peroxya
 NO + SMKE => SMOG + SMOG ; light=uv rate=3% | Exhaust smog: Particles plus sunlight
 SMOG + WATR => none + ACID ; rate=3% | Smog to acid: Wet scavenging of nitrates
 SMOG => NO2 + CO ; T=60C.. rate=1% tint=#C09050 optional | PAN carrier: PAN falls apart when warm, moving pollution
-OZON + WOOD => SMOG + WOOD ; T=25C.. rate=0.2% tint=#90B0E0 | Terpene blue haze: Blue Ridge Mountains haze
+OZON + TERP => SMOG + none ; rate=5% tint=#90B0E0 optional | Blue haze: ozone and tree resin vapour make the haze of the Blue Ridge Mountains
 SO2 + SMKE => SULA + SULA ; T=..15C cat=FOG rate=3% tint=#807840 optional | London pea soup: 1952 sulfurous smog
 SO2 + NO2 => SULA + NO ; cat=WTRV rate=3% optional | Soot catalysis: Lead chamber chemistry in the sky
 SO2 + OHR => SULA ; rate=15% optional | Hydroxyl on SO2: Gas-phase route to acid rain
@@ -276,8 +276,8 @@ IODV + POTO => none + POTO ; rate=15% tint=#201050 optional | Iodine starch: Blu
 
 # Other worlds
 GAS + N2 => THOL + N2 ; T=..0C light=uv rate=3% | Titan haze: Orange tholin
-GAS + AMNA + THDR => THOL + SUGR + none ; rate=15% tint=#A04020 | Miller-Urey: a spark through methane and ammonia makes the first building blocks of life
-THOL + WATR => none + SWTR ; T=0C.. rate=0.2% | Tholin wash: Tholins hydrolyse into amino acids
+GAS + AMNA + THDR => THOL + AMNO + none ; rate=15% optional | Miller-Urey: a spark through methane and ammonia makes amino acids, the first building blocks of life
+THOL + @purewater => AMNO + @purewater ; T=0C.. rate=0.2% optional | Tholin wash: the orange tar of Titan breaks down into amino acids in water
 THOL + BCTR => BCTR + BCTR ; rate=3% | Tholin feeds life: Soil bacteria can live on tholin
 THOL => CRBN + N2 ; T=600C.. rate=1% | Tholin pyrolysis: Chars to nitrogen-rich soot
 GAS => THOL ; hit=PROT T=..-150C rate=3% tint=#8A3018 | Charon red cap: Trapped methane frost irradiated red
@@ -351,6 +351,7 @@ CEOX + IRON => CEOX + EMBR ; P=3.. rate=3% | Lighter flint: Mischmetal sparks
 CEOX + BGLA => CEOX + GLAS ; cat=WATR rate=0.2% | Glass polish: Telescope mirror polishing
 CO + WTRV => CO2 + H2 ; T=350C.. cat=MGTT rate=3% heat=+15 | Water-gas shift: Iron oxide shift catalyst
 CO + H2 => GAS + WTRV ; T=220C.. P=3.. cat=RUST rate=3% heat=+40 optional | Fischer-Tropsch: n CO + 2n H2 -> (CH2)n + n H2O, fuel from coal gas on iron
+CO + H2 => MEOH + none ; T=230C.. P=20.. cat=CUOX rate=3% temp=50C optional | Methanol synthesis: CO + 2 H2 -> CH3OH on copper, under pressure
 CO2 + H2 => GAS + WTRV ; T=200C.. P=2.. cat=CEOX rate=3% heat=+20 | Sabatier: CO2 + 4 H2 -> CH4 + 2 H2O, how the space station recycles air
 CO2 + H2 => CO + WTRV ; T=600C.. cat=CUOX rate=3% heat=-20 optional | Reverse shift: Endothermic, wins when hot
 CO2 + CRBN => CO + CO ; T=800C.. rate=3% heat=-60 | Boudouard: CO2 eats white-hot coke
