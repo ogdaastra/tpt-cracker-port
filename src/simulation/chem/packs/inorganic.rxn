@@ -263,7 +263,6 @@ FCYN + @sulfur => THIO + SLFD(IRON) ; T=300C.. rate=5% | Porret's route to thioc
 PRBL + BASE => RUST + FCYN ; rate=8% | Lye bleaches the blue to rust, used for tea-toning prints
 PRBL => RUST + CAUS ; T=250C.. rate=3% flame=#FF8020 | Burns like tinder and gives off cyanide
 PRBL + H2O2 => PRBL + O2 ; rate=5% | Prussian blue splits peroxide the way an enzyme does
-PRBL + @caesium => PRBL ; rate=10% | Traps caesium, the Goiania antidote
 FECL + THIO => BLOD ; rate=20% | Blood red iron thiocyanate, the stage blood trick
 FECL + H2S => SLTW + SUFR ; rate=8% | Ferric chloride catches hydrogen sulfide as solid sulfur
 FECL + IRON => SLTW + SLTW ; rate=3% tint=#A0D0A0 | Iron takes the brown out of ferric chloride: 2 FeCl3 + Fe -> 3 FeCl2
@@ -277,7 +276,6 @@ AGNO + ACID => AGCL + HNO3 ; rate=20% | Hydrochloric acid swaps silver nitrate i
 AGNO + H2S => SLFD(SILV) + HNO3 ; rate=20% | Hydrogen sulfide blackens silver nitrate at once
 AGNO => SILV + NO2 + O2 ; T=440C.. rate=5% | Strongly heated silver nitrate leaves a bead of silver: 2 AgNO3 -> 2 Ag + 2 NO2 + O2
 AGNO + CRBN => SILV + CO2 ; T=250C.. rate=25% heat=+500 flame=#FFFFFF | Lunar caustic deflagrates on charcoal
-AGCL => SILV ; light=any rate=2% tint=#504050 | Talbot's photogenic drawing
 AGCL + THIO => none ; cat=@water rate=5% | Fixing the picture: unexposed silver washes out
 AGCL + ZINC => SILV ; cat=ACID rate=5% | Zinc and acid win silver back from its chloride
 PBOX + @iodine => none + PBIO ; cat=VNGR rate=8% tint=#FFD818 | Golden rain, yellow plates tumble down
@@ -425,11 +423,9 @@ TIN + @iodine => CMPD(TIN) + IODV ; T=80C.. rate=6% heat=+100 tint=#F08020 | Tin
 
 # --- Halogen shuffles ---
 @iodine + CHLR => IODV ; rate=5% tint=#A04010 | Iodine monochloride, mistaken for bromine by Liebig
-@iodine + POTO => none + POTO ; rate=20% tint=#101040 | Starch blue-black
+IODN + POTO => none + POTO ; rate=20% tint=#101040 | Starch blue-black
 @iodine + THIO => none ; cat=@water rate=10% | Thiocyanate bleaches the colour out of wet iodine
 @iodine + H2O2 => @iodine + O2 ; cat=@water rate=20% heat=+20 | Iodide-catalysed, elephant's toothpaste
-IODV + SILV => none + AGCL ; rate=5% tint=#E0D060 | Sensitising a daguerreotype plate
-MERC + AGCL => MERC + SILV ; T=60C.. rate=2% tint=#FFFFFF | Developing the daguerreotype over warm mercury
 IODV + H2 => ACID ; T=300C.. cat=PTNM rate=5% | Iodine and hydrogen meet over platinum: H2 + I2 -> 2 HI
 CHLR + @bromine => none + ACID ; cat=SLTW rate=3% | Chlorine water carries bromine away
 CHLR + SALT => CHLR + ACID ; T=50C.. cat=VITR rate=1% | Salt, chlorine and vitriol: the old muriatic acid works
