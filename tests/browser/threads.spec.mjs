@@ -1,4 +1,4 @@
-// The threaded build (section 5 of docs/NEXT-PLANS.md): the page loads powder-mt.* when it is cross-origin
+// The threaded build: the page loads powder-mt.* when it is cross-origin
 // isolated (COOP/COEP headers from vercel.json) and powder.* otherwise. The gravity field is then computed on
 // its own thread. These tests compare the two builds and check the fallback.
 import { test, expect } from '@playwright/test';

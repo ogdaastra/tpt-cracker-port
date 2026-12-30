@@ -21,7 +21,7 @@ const SCENES = {
 		for y = 250, 379 do for x = 10, 600 do sim.partCreate(-1, x, y, elem.DEFAULT_PT_WATR) end end
 		for y = 150, 189 do for x = 10, 600 do sim.partCreate(-1, x, y, elem.DEFAULT_PT_SAND) end end
 		for x = 10, 600, 3 do sim.partCreate(-1, x, 140, elem.DEFAULT_PT_FIRE) end`,
-	// the powder bands again with Newtonian gravity on and black holes (section 5 of docs/NEXT-PLANS.md: what a
+	// the powder bands again with Newtonian gravity on and black holes (what a
 	// gravity thread could save); the gravity field is computed on the main thread in this build
 	powderBandsGravity: `
 		sim.clearSim()
@@ -72,7 +72,7 @@ test('cost of one simulation frame and one rendered frame', async ({ page }) => 
 });
 
 // Rendering cost of each display mode (tpt.display_mode) in the liquids scene; "fancy" blurs every liquid
-// particle, which made it the slowest by far (section 6 of docs/NEXT-PLANS.md).
+// particle, which made it the slowest by far.
 test('cost of one rendered frame in each display mode', async ({ page }) => {
 	test.setTimeout(600_000);
 	await h.openGame(page);
