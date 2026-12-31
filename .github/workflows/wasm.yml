@@ -1,6 +1,5 @@
 name: wasm
-# Builds the WebAssembly version from scratch with the pinned Emscripten SDK and runs the browser tests.
-# No dependency caches: every run proves the sysroot can still be built from the pinned sources.
+# Builds the WebAssembly version with the pinned Emscripten SDK and runs the browser tests.
 on:
   push:
     branches:
@@ -22,108 +21,150 @@ concurrency:
   cancel-in-progress: ${{ github.event_name != 'workflow_dispatch' && github.ref_name != github.event.repository.default_branch }}
 
 jobs:
-  build-and-test:
+  build:
     # A pull request from this repository is already covered by the run for its branch push.
     if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name != github.repository
     runs-on: ubuntu-24.04
-    # build (~30 min on a hosted runner) + the suite over HTTP + the suite from the offline zip
-    timeout-minutes: 90
+    timeout-minutes: 45
+    env:
+      EMSDK_DIR: ${{ github.workspace }}/.cache/emsdk
+      EM_COMPILER_WRAPPER: ccache
+      CCACHE_DIR: ${{ github.workspace }}/.cache/ccache
+      CCACHE_COMPILERCHECK: content # the restored SDK has new file times on every run
+      CCACHE_MAXSIZE: 500M
     steps:
       - uses: actions/checkout@v4
 
-      - uses: actions/setup-python@v5
-        with:
-          python-version: '3.12'
-
-      - uses: actions/setup-node@v4
-        with:
-          node-version: '22'
-
       - name: Install build tools
         run: |
-          python -m pip install 'meson==1.6.1'
+          python3 -m venv "$RUNNER_TEMP/venv"
+          "$RUNNER_TEMP/venv/bin/pip" install -q 'meson==1.6.1'
+          echo "$RUNNER_TEMP/venv/bin" >> "$GITHUB_PATH"
           sudo apt-get update
-          sudo apt-get install -y ninja-build pkg-config wabt
+          sudo apt-get install -y ninja-build pkg-config wabt ccache
 
-      - name: Build dependency sysroot (emsdk pinned in wasm/emsdk-version.txt)
-        env:
-          EMSDK_DIR: ${{ runner.temp }}/emsdk
-        run: ./wasm/build-deps.sh 2>&1 | tee build-deps.log
+      # The pinned SDK and dependency sysroots: built from the pinned sources again whenever one of these files changes
+      - name: Restore the SDK and dependencies
+        id: sysroot
+        uses: actions/cache@v4
+        with:
+          path: |
+            .cache/emsdk
+            !.cache/emsdk/downloads
+            build-wasm-deps
+          key: sysroot-${{ hashFiles('wasm/build-deps.sh', 'wasm/env.sh', 'wasm/flags.sh', 'wasm/emsdk-version.txt') }}
 
+      - name: Build the dependencies (emsdk pinned in wasm/emsdk-version.txt)
+        if: steps.sysroot.outputs.cache-hit != 'true'
+        run: |
+          ./wasm/build-deps.sh 2>&1 | tee build-deps.log
+          WASM_THREADS=1 ./wasm/build-deps.sh 2>&1 | tee build-deps-mt.log
+
+      # ccache reuses a compiled file when neither its source nor any header it includes has changed
+      - uses: actions/cache@v4
+        with:
+          path: .cache/ccache
+          key: ccache-${{ github.run_id }}
+          restore-keys: ccache-
+
+      # The two builds (powder.* and the threaded powder-mt.*) side by side, then dist/ from both
       - name: Build the game and assemble dist/
-        env:
-          EMSDK_DIR: ${{ runner.temp }}/emsdk
-        run: ./wasm/build.sh 2>&1 | tee build-wasm.log
-
-      # The threaded build (powder-mt.*), used by the page when it is cross-origin isolated: its own
-      # sysroot compiled with -pthread, then dist/ is assembled again with both builds.
-      - name: Build the threaded variant
-        env:
-          EMSDK_DIR: ${{ runner.temp }}/emsdk
-          WASM_THREADS: 1
         run: |
-          ./wasm/build-deps.sh 2>&1 | tee build-deps-mt.log
-          ./wasm/build.sh 2>&1 | tee build-wasm-mt.log
-
-      - name: Validate the WebAssembly binaries
-        run: |
+          DIST="$RUNNER_TEMP/dist-1" ./wasm/build.sh > build-wasm.log 2>&1 & single=$!
+          DIST="$RUNNER_TEMP/dist-2" WASM_THREADS=1 ./wasm/build.sh > build-wasm-mt.log 2>&1 || { tail -50 build-wasm-mt.log; exit 1; }
+          wait $single || { tail -50 build-wasm.log; exit 1; }
+          (source wasm/env.sh && ./wasm/assemble-dist.sh build-wasm)
           wasm-validate --enable-all dist/powder.wasm
           wasm-validate --enable-all dist/powder-mt.wasm
           ls -la dist dist/source
+          ccache --show-stats
 
-      - name: Install Playwright and Chromium
-        working-directory: tests/browser
-        run: |
-          npm ci || npm install
-          npx playwright install --with-deps chromium
-
-      - name: Browser tests
-        working-directory: tests/browser
-        run: npx playwright test
-
-      - name: Offline ZIP, tested opened straight from disk (file://)
-        run: |
-          ./wasm/make-offline-zip.sh "$RUNNER_TEMP/cracker1000-mod-wasm-offline.zip"
-          mkdir -p "$RUNNER_TEMP/offline" && unzip -q "$RUNNER_TEMP/cracker1000-mod-wasm-offline.zip" -d "$RUNNER_TEMP/offline"
-          cd tests/browser
-          TPT_BASE_URL="file://$RUNNER_TEMP/offline/cracker1000-mod-wasm/" TPT_START_PATH=index.html \
-            TPT_ARTIFACT_DIR=../../artifacts/browser-offline-file TPT_REPORT_DIR=../../artifacts/playwright-offline-file \
-            npx playwright test --grep-invert "page loads over HTTP|powder.wasm cannot be downloaded"
+      - name: Offline ZIP
+        run: ./wasm/make-offline-zip.sh offline/cracker1000-mod-wasm-offline.zip
 
       - name: Upload offline ZIP
         uses: actions/upload-artifact@v4
         with:
           name: offline-zip
-          path: ${{ runner.temp }}/cracker1000-mod-wasm-offline.zip
+          path: offline/cracker1000-mod-wasm-offline.zip
+          compression-level: 0
           if-no-files-found: error
 
       - name: Upload site
-        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: dist
           path: dist/
-          if-no-files-found: warn
+          compression-level: 1
+          if-no-files-found: error
 
-      - name: Upload logs, screenshots and test report
+      - name: Upload logs
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: test-artifacts
+          name: build-logs
           path: |
             build-deps.log
-            build-wasm.log
             build-deps-mt.log
+            build-wasm.log
             build-wasm-mt.log
-            build-wasm/meson-logs/
-            artifacts/
+            build-wasm*/meson-logs/
+          if-no-files-found: warn
+
+  # The browser tests, dealt out over several machines: the site over HTTP, and the offline ZIP opened straight
+  # from disk (file://)
+  test:
+    needs: build
+    name: test (${{ matrix.site }} ${{ matrix.shard }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        site: [http, offline]
+        shard: [1/3, 2/3, 3/3]
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: ${{ matrix.site == 'http' && 'dist' || 'offline-zip' }}
+          path: ${{ matrix.site == 'http' && 'dist' || 'offline' }}
+
+      - name: Install Playwright and Chromium
+        working-directory: tests/browser
+        run: |
+          npm ci
+          npx playwright install --with-deps --only-shell chromium
+
+      - name: Open the offline ZIP from disk
+        if: matrix.site == 'offline'
+        run: |
+          unzip -q offline/cracker1000-mod-wasm-offline.zip -d "$RUNNER_TEMP/offline"
+          echo "TPT_BASE_URL=file://$RUNNER_TEMP/offline/cracker1000-mod-wasm/" >> "$GITHUB_ENV"
+          echo "TPT_START_PATH=index.html" >> "$GITHUB_ENV"
+
+      - name: Browser tests
+        working-directory: tests/browser
+        run: npm test -- --shard=${{ matrix.shard }}
+
+      - name: Upload screenshots and test report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-artifacts-${{ matrix.site }}-${{ strategy.job-index }}
+          path: artifacts/
           if-no-files-found: warn
 
   # Deploys the tested dist/ as a Vercel preview, reruns the browser tests against it and, only when
   # started manually with production=true, promotes it. Skipped (with a notice) until the repository has
   # a VERCEL_TOKEN secret. Optional: VERCEL_AUTOMATION_BYPASS_SECRET if Deployment Protection is on.
   deploy:
-    needs: build-and-test
+    needs: test
     if: github.event_name != 'pull_request'
     runs-on: ubuntu-24.04
     timeout-minutes: 30
@@ -170,9 +211,9 @@ jobs:
           TPT_ARTIFACT_DIR: ../../artifacts/browser-preview
           TPT_REPORT_DIR: ../../artifacts/playwright-preview
         run: |
-          npm ci || npm install
-          npx playwright install --with-deps chromium
-          npx playwright test
+          npm ci
+          npx playwright install --with-deps --only-shell chromium
+          npm test
 
       - name: Deploy production
         if: steps.creds.outputs.ok == 'true' && github.event_name == 'workflow_dispatch' && inputs.production

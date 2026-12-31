@@ -52,12 +52,12 @@ async function rates(page, seconds = 2) {
 		m.ccall('tpt_set_frame_callback', null, ['number'], [1]);
 	});
 	await loopLua(page, 'SIMFRAMES = 0 if not SIMCOUNTER then SIMCOUNTER = function() SIMFRAMES = SIMFRAMES + 1 end event.register(event.aftersim, SIMCOUNTER) end return 0');
-	await page.waitForTimeout(300);
-	const t0 = Date.now();
+	await h.waitGame(page, 300);
+	const t0 = await page.evaluate(() => performance.now());
 	const s0 = Number(await loopLua(page, 'return SIMFRAMES')), d0 = await page.evaluate(() => window.__draws);
-	await page.waitForTimeout(seconds * 1000);
+	await page.waitForTimeout(seconds * 1000); // real time: this measures
 	const s1 = Number(await loopLua(page, 'return SIMFRAMES')), d1 = await page.evaluate(() => window.__draws);
-	const w = (Date.now() - t0) / 1000;
+	const w = (await page.evaluate(() => performance.now()) - t0) / 1000;
 	await page.evaluate(() => window.tptPage.module.ccall('tpt_set_frame_callback', null, ['number'], [0]));
 	return { simPerSecond: Math.round((s1 - s0) / w), drawnPerSecond: Math.round((d1 - d0) / w) };
 }

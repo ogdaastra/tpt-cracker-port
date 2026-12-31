@@ -23,8 +23,8 @@ async function catalog(page) {
 
 // Starts (or solves) a challenge with a page command and steps the simulation quickly with tpt_benchmark,
 // which runs whole simulation frames (event.aftersim included, so the challenge checks run) without drawing.
-async function play(page, id, mode, maxFrames) {
-	return page.evaluate(async ({ id, mode, maxFrames }) => {
+async function play(page, id, mode, maxFrames, batch) {
+	return page.evaluate(async ({ id, mode, maxFrames, batch }) => {
 		const chal = window.tptPage.challenges;
 		const m = window.tptPage.module;
 		chal.events = []; // the page keeps the last 200 events; start a fresh list for this run
@@ -40,8 +40,8 @@ async function play(page, id, mode, maxFrames) {
 		let frames = 0;
 		const w0 = performance.now();
 		while (frames <= maxFrames) {
-			m.ccall('tpt_benchmark', 'number', ['number', 'number'], [60, 0]);
-			frames += 60;
+			m.ccall('tpt_benchmark', 'number', ['number', 'number'], [batch, 0]);
+			frames += batch;
 			const end = since().find((e) => (e.type === 'won' || e.type === 'lost') && e.id === id);
 			if (end) {
 				// for a failure report: the best progress seen on the way
@@ -51,10 +51,13 @@ async function play(page, id, mode, maxFrames) {
 			await new Promise((r) => setTimeout(r, 0));
 		}
 		return { error: 'no result', stepped: frames };
-	}, { id, mode, maxFrames });
+	}, { id, mode, maxFrames, batch });
 }
 
-test('every challenge: the reference solution wins', async ({ page }) => {
+// The challenges are dealt out over several tests, so they can run at the same time.
+const SHARES = 8;
+for (let share = 0; share < SHARES; share++) {
+test(`every challenge: the reference solution wins (${share + 1} of ${SHARES})`, async ({ page }) => {
 	test.setTimeout(900_000);
 	const log = h.collect(page);
 	await h.openGame(page);
@@ -66,8 +69,8 @@ test('every challenge: the reference solution wins', async ({ page }) => {
 		expect(cat.challenges.filter((x) => x.category === c.id).length, `challenges in ${c.id}`).toBeGreaterThanOrEqual(2);
 	}
 	const failed = [];
-	for (const c of cat.challenges) {
-		const r = await play(page, c.id, 'solve', c.time * 60 + 120);
+	for (const c of cat.challenges.filter((_, k) => k % SHARES === share)) {
+		const r = await play(page, c.id, 'solve', c.time * 60 + 120, 60);
 		results.solutions[c.id] = r;
 		if (r.type !== 'won') {
 			failed.push(`${c.id}: ${JSON.stringify(r)}`);
@@ -82,14 +85,14 @@ test('every challenge: the reference solution wins', async ({ page }) => {
 	await h.expectNoUnexplainedErrors(log);
 });
 
-test('every challenge: doing nothing does not win', async ({ page }) => {
+test(`every challenge: doing nothing does not win (${share + 1} of ${SHARES})`, async ({ page }) => {
 	test.setTimeout(900_000);
 	const log = h.collect(page);
 	await h.openGame(page);
 	const cat = await catalog(page);
 	const won = [];
-	for (const c of cat.challenges) {
-		const r = await play(page, c.id, 'start', c.time * 60 + 120);
+	for (const c of cat.challenges.filter((_, k) => k % SHARES === share)) {
+		const r = await play(page, c.id, 'start', c.time * 60 + 120, 600);
 		results.idle[c.id] = r;
 		if (r.type !== 'lost') {
 			won.push(`${c.id}: ${JSON.stringify(r)}`);
@@ -99,6 +102,7 @@ test('every challenge: doing nothing does not win', async ({ page }) => {
 	await page.evaluate(() => window.tptPage.challenges.command('stop'));
 	await h.expectNoUnexplainedErrors(log);
 });
+}
 
 test('play "First light" by hand from the page; the stars are saved', async ({ page }) => {
 	test.setTimeout(240_000);
@@ -115,7 +119,7 @@ test('play "First light" by hand from the page; the stars are saved', async ({ p
 	await expect(page.locator('#challenge-title')).toHaveText('First light');
 
 	// only the allowed tools are offered (plus the eraser and the sample tool)
-	await page.waitForTimeout(500);
+	await h.waitGame(page, 500);
 	const offered = await page.evaluate(() => JSON.parse(window.tptPage.module.ccall('tpt_element_list', 'string', [], []))
 		.menus.flatMap((m) => m.tools.map((t) => t.id)).sort());
 	expect(offered).toEqual(['DEFAULT_PT_BTRY', 'DEFAULT_PT_METL', 'DEFAULT_PT_NONE', 'DEFAULT_PT_PSCN', 'DEFAULT_UI_SAMPLE']);
@@ -161,7 +165,7 @@ test('play "First light" by hand from the page; the stars are saved', async ({ p
 	await expect(page.locator('#challenge-status')).toContainText('Complete');
 	await h.saveScreenshot(page, 'challenges-won');
 	// the tools are free again after the challenge
-	await page.waitForTimeout(500);
+	await h.waitGame(page, 500);
 	const freeTools = await page.evaluate(() => JSON.parse(window.tptPage.module.ccall('tpt_element_list', 'string', [], []))
 		.menus.reduce((n, m) => n + m.tools.length, 0));
 	expect(freeTools).toBeGreaterThan(400);
@@ -206,7 +210,7 @@ test('ink budget, hints, restart and the in-game challenge window', async ({ pag
 
 	// restart rebuilds the scene and clears the ink
 	await page.click('#challenge-restart');
-	await page.waitForTimeout(500);
+	await h.waitGame(page, 500);
 	expect(await h.luaFile(page, 'return challenges.C.count("BRCK") .. " " .. challenge.ink()')).toBe('0 0');
 
 	// the in-game window: the star button at the bottom of the second side-bar column

@@ -40,7 +40,7 @@ async function gravityPulls(page) {
 	return left;
 }
 
-test('cross-origin isolated page runs the threaded build; gravity moves off the main thread', async ({ page }) => {
+test('@quiet cross-origin isolated page runs the threaded build; gravity moves off the main thread', async ({ page }) => {
 	test.skip(!!process.env.TPT_START_PATH, 'file:// pages are never cross-origin isolated');
 	const log = h.collect(page);
 	await h.openGame(page);

@@ -24,7 +24,7 @@ async function stateHash(page) {
 async function keys(page, key, times) {
 	for (let k = 0; k < times; k++) {
 		await page.keyboard.press(key);
-		await page.waitForTimeout(20);
+		await h.waitGame(page, 20);
 	}
 	await h.waitFrames(page, 4);
 }

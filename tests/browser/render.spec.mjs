@@ -52,13 +52,13 @@ test('display modes draw exactly what they drew before the renderer was sped up'
 	for (const mode of Object.keys(EXPECTED)) {
 		await page.evaluate((m) => window.tptPage.module.ccall('tpt_lua_command', null, ['string'], [`tpt.display_mode(${m})`]), mode);
 		// the mode's name fades out over the picture, and fire takes a moment to settle: wait for a steady frame
-		await page.waitForTimeout(3500);
+		await h.waitGame(page, 3500);
 		let previous = null;
 		for (let k = 0; k < 20; k++) {
 			got[mode] = await frameHash(page);
 			if (got[mode] === previous) break;
 			previous = got[mode];
-			await page.waitForTimeout(300);
+			await h.waitGame(page, 300);
 		}
 	}
 	results.hashes = got;

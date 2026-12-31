@@ -37,7 +37,7 @@ test('sound effects: off by default, on from the Sound button, every kind plays,
 	await expect(page.locator('#btn-sound')).toHaveText('Sound: off');
 	await expect(page.locator('#sound-volume')).toBeHidden();
 	await h.luaFile(page, SCENE);
-	await page.waitForTimeout(1500);
+	await h.waitGame(page, 1500);
 	let s = await soundState(page);
 	expect(s.ctx, 'no AudioContext while sound is off').toBeNull();
 	expect(Object.values(s.played).every((n) => n === 0)).toBe(true);
@@ -48,7 +48,7 @@ test('sound effects: off by default, on from the Sound button, every kind plays,
 	await expect(page.locator('#btn-sound')).toHaveAttribute('aria-pressed', 'true');
 	await expect(page.locator('#sound-volume')).toBeVisible();
 	await h.luaFile(page, SCENE);
-	await page.waitForTimeout(4000);
+	await h.waitGame(page, 4000);
 	s = await soundState(page);
 	results.on = s;
 	expect(s.ctx).toBe('running');
@@ -71,16 +71,16 @@ test('sound effects: off by default, on from the Sound button, every kind plays,
 	// off: the audio stops and nothing more plays
 	await page.click('#btn-sound');
 	await expect(page.locator('#btn-sound')).toHaveText('Sound: off');
-	await page.waitForTimeout(300);
+	await h.waitGame(page, 300);
 	const before = await soundState(page);
-	await page.waitForTimeout(1500);
+	await h.waitGame(page, 1500);
 	const after = await soundState(page);
 	expect(after.ctx).toBe('suspended');
 	expect(after.played).toEqual(before.played);
 
 	// on again, then reload: the choice and the volume are kept, and the audio waits for a click
 	await page.click('#btn-sound');
-	await page.waitForTimeout(300);
+	await h.waitGame(page, 300);
 	await page.reload();
 	await h.openGame(page, { dismissIntro: false });
 	await expect(page.locator('#btn-sound')).toHaveText('Sound: on');
@@ -89,7 +89,7 @@ test('sound effects: off by default, on from the Sound button, every kind plays,
 	await page.keyboard.press('Shift'); // dismisses the mod's intro, and counts as the first key press
 	await h.waitFrames(page, 60);
 	await h.luaFile(page, SCENE);
-	await page.waitForTimeout(2500);
+	await h.waitGame(page, 2500);
 	s = await soundState(page);
 	results.afterReload = s;
 	expect(s.ctx).toBe('running');
