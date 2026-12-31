@@ -9,7 +9,7 @@ import * as h from './helpers.mjs';
 
 const MOD_ELEMENT_OFFSET = 192;
 const results = {};
-test.afterAll(() => h.writeArtifact('added-elements.json', results));
+test.afterEach(() => h.writeArtifact('added-elements.json', results));
 
 // The added elements are the entries after RUBR (MOD_ELEMENT_OFFSET + 50) in the element list.
 function addedElements() {
@@ -24,7 +24,6 @@ function addedElements() {
 async function startPaused(page) {
 	await h.openGame(page);
 	await page.keyboard.press('Space'); // pause
-	await h.lua(page, '0'); // console helpers
 	// sim.NUM_PARTS and sim.elementCount are only refreshed while the simulation runs; count directly
 	await h.luaFile(page, `
 		event.register(event.tick, function() TK = (TK or 0) + 1 end)
@@ -83,7 +82,7 @@ test('every added element exists, is in a menu, and runs without breaking the si
 
 	await page.keyboard.press('Space'); // run
 	const t0 = Number(await h.lua(page, 'TK'));
-	await page.waitForTimeout(8000);
+	await h.waitGame(page, 8000);
 	const t1 = Number(await h.lua(page, 'TK'));
 	await h.saveScreenshot(page, '20-added-elements-after-8s');
 	expect(await page.evaluate(() => window.tptPage.state)).toBe('running');
@@ -132,7 +131,7 @@ test('reactions of new elements: RSST solidifies under PHOT, EXPL blows up WOOD,
 		return 0`);
 	const wood0 = Number(await h.lua(page, 'CNT(elem.DEFAULT_PT_WOOD)'));
 	await page.keyboard.press('Space'); // run
-	await page.waitForTimeout(4000);
+	await h.waitGame(page, 4000);
 	await page.keyboard.press('Space');
 	const wood1 = Number(await h.lua(page, 'CNT(elem.DEFAULT_PT_WOOD)'));
 	await h.saveScreenshot(page, '21-expl-wood');
@@ -221,7 +220,7 @@ test('TPT Ultimata circuits: a VOLT source drives current (RSPK) round a METL lo
 		for x = 299, 312 do sim.partCreate(-1, x, y + 21, elem.DEFAULT_PT_METL) end
 		return 0`);
 	await page.keyboard.press('Space');
-	await page.waitForTimeout(3000);
+	await h.waitGame(page, 3000);
 	await page.keyboard.press('Space');
 	const rspk = Number(await h.lua(page, 'CNT(elem.DEFAULT_PT_RSPK)'));
 	await h.saveScreenshot(page, '22-circuit');
@@ -242,7 +241,7 @@ test('a large block of VOLT that is not a circuit does not freeze the game', asy
 		return 0`);
 	await page.keyboard.press('Space');
 	const t0 = Number(await h.lua(page, 'TK'));
-	await page.waitForTimeout(4000);
+	await h.waitGame(page, 4000);
 	const t1 = Number(await h.lua(page, 'TK'));
 	await page.keyboard.press('Space');
 	results.voltBlock = { ticksIn4s: t1 - t0 };
