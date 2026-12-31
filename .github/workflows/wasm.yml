@@ -16,8 +16,15 @@ on:
 permissions:
   contents: read
 
+# A new push to a branch stops the run for the previous one, so runs don't queue up behind stale commits.
+concurrency:
+  group: wasm-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name != 'workflow_dispatch' && github.ref_name != github.event.repository.default_branch }}
+
 jobs:
   build-and-test:
+    # A pull request from this repository is already covered by the run for its branch push.
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name != github.repository
     runs-on: ubuntu-24.04
     # build (~30 min on a hosted runner) + the suite over HTTP + the suite from the offline zip
     timeout-minutes: 90
