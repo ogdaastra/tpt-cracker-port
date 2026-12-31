@@ -145,7 +145,8 @@ int Simulation::Load(const GameSave * originalSave, bool includePressure, int fu
 			tempPart->type = 0;
 			continue;
 		}
-		if (!elements[type].Enabled)
+		// By what it will become: the save's own id for it can be free here (removed elements, Lua elements)
+		if (!partMap[type] || !elements[partMap[type]].Enabled)
 		{
 			tempPart->type = 0;
 			continue;
