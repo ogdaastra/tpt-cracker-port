@@ -1389,23 +1389,23 @@
 	$('effects-dialog').addEventListener('close', () => canvas.focus());
 
 	// ------------------------------------------------------------------ turbo mode
-	// Off by default. On, the game updates the particles on every core (tpt_turbo, simulation/Turbo.h): a
-	// world with many particles runs faster, and things move a little differently from classic Powder Toy.
-	// Only the threaded build has threads.
-	const TURBO_KEY = 'tptTurbo';
-	const turbo = { on: storageGet(TURBO_KEY) === '1', threads: Math.max(2, Math.min(8, navigator.hardwareConcurrency || 4)), available: false };
+	// On unless the player turned it off. The game leaves settled particles out of the frame (simulation/Sleep.h)
+	// and updates the rest on every core (tpt_turbo, simulation/Turbo.h): many times faster, and things move a
+	// little differently from classic Powder Toy. The single-threaded build does the same on one core.
+	// (a new key: under the old one every visit stored "off", chosen or not)
+	const TURBO_KEY = 'tptTurboMode';
+	const turbo = { on: storageGet(TURBO_KEY) !== '0', threads: 1 };
 	window.tptPage.turbo = turbo;
 
 	function showTurbo() {
 		const b = $('btn-turbo');
-		b.textContent = !turbo.available ? 'Turbo: unavailable' : turbo.on ? `Turbo: on (${turbo.threads} cores)` : 'Turbo: off';
-		b.setAttribute('aria-pressed', String(turbo.on && turbo.available));
+		b.textContent = turbo.on ? `Turbo: on (${turbo.threads} core${turbo.threads === 1 ? '' : 's'})` : 'Turbo: off';
+		b.setAttribute('aria-pressed', String(turbo.on));
 	}
 
 	function setTurbo(on) {
 		turbo.on = on;
-		storageSet(TURBO_KEY, on ? '1' : '0');
-		if (turbo.available && mod) {
+		if (mod) {
 			mod.ccall('tpt_turbo', 'number', ['number'], [on ? turbo.threads : 0]);
 		}
 		showTurbo();
@@ -1413,17 +1413,16 @@
 
 	// first frame: threads only in the threaded build
 	function turboSetup() {
-		turbo.available = wasmFile === 'powder-mt.wasm';
-		const b = $('btn-turbo');
-		b.disabled = !turbo.available;
-		if (!turbo.available) {
-			b.title = 'Turbo needs the threaded version of the game, which this browser or address does not run';
+		if (wasmFile === 'powder-mt.wasm') {
+			turbo.threads = Math.max(2, Math.min(8, navigator.hardwareConcurrency || 4));
 		}
+		$('btn-turbo').disabled = false;
 		setTurbo(turbo.on);
 	}
 
 	$('btn-turbo').addEventListener('click', () => {
 		setTurbo(!turbo.on);
+		storageSet(TURBO_KEY, turbo.on ? '1' : '0');
 		canvas.focus();
 	});
 

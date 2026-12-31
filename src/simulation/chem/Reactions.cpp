@@ -278,6 +278,7 @@ bool Try(const Reaction &reaction, Site site)
 			parts[id].temp = heated(old.temp);
 			if (reaction.tints[n])
 				parts[id].dcolour = reaction.tints[n];
+			sim->NoteChanged(id, site.xs[n], site.ys[n]); // it may rest in turbo mode (Sleep.h)
 			continue;
 		}
 		if (sim->create_part(id, site.xs[n], site.ys[n], product.type) != id)

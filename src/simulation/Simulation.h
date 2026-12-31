@@ -13,6 +13,7 @@
 
 #include "Particle.h"
 #include "Turbo.h"
+#include "Quick.h"
 #include "Stickman.h"
 #include "WallType.h"
 #include "Sign.h"
@@ -47,6 +48,8 @@ class Air;
 class EMField;
 class GameSave;
 class StressField;
+struct SleepState;
+struct SleepPrint;
 
 class Simulation
 {
@@ -90,8 +93,7 @@ public:
 	// last frame did
 	int turboThreads = 0;
 	bool turboSpecial[PT_NUM] = {};
-	std::vector<unsigned int> turboDone; // turboFrameId for the particles updated in parallel this frame
-	unsigned int turboFrameId = 0;
+	std::vector<uint64_t> turboDone; // a bit for each particle: updated in parallel this frame
 	int turboSerialCount = 0; // particles the last turbo frame updated on one thread
 	struct TurboStats
 	{
@@ -110,6 +112,106 @@ public:
 	void TurboUpdateList(const int *list, int count);
 	void TurboFree();
 
+	// The short way through the particle loop, for ordinary particles in turbo mode (Quick.h)
+	bool quickEnabled = true;
+	std::vector<QuickType> quickTypes;
+	unsigned int quickRules = 0; // sleepRules when quickTypes was made
+	void QuickTypes();
+
+	// Settled particles are left out of the frame in turbo mode (Sleep.h, Sleep.cpp)
+	bool sleepEnabled = true;
+	SleepState *sleep = nullptr;
+	uint64_t *sleepAwake = nullptr, *sleepChanged = nullptr, *sleepHeated = nullptr, *sleepAsleep = nullptr; // its bitmaps, null when turbo mode is off
+	bool sleepNoting = false; // particles may be asleep or falling asleep, so changes have to be noted
+	int sleepRowWords = 0;
+	bool sleepPicture = true; // draw the particles asleep from a kept picture (off in tests)
+	unsigned int sleepRules = 0; // counts the times the elements' properties may have changed (init_can_move)
+	bool SleepFrameStart(bool do_life_dec);
+	void SleepReset(); // the particles were replaced, or the rules they settled under changed
+	void NoteOutsideChange(); // tools or scripts may have changed any particle
+	void SleepAir();
+	void SleepHeat();
+	int SleepAudit(std::vector<int> &wrongByType); // checks that updating the sleepers now would change nothing
+	void SleepBlockAir();
+	int SleepingCount() const;
+	void WakeAround(int i, int x, int y);
+	// Something about particle i, at (x, y), changed: it and its neighbours need updating next frame. Neighbours asleep
+	// that come later in the particle loop still have their turn in this one, as they would awake: what flies past
+	// touches them for a single frame.
+	void NoteChanged(int i, int x, int y)
+	{
+		if (!sleepNoting)
+			return;
+		uint64_t pixelBit = uint64_t(1) << (x & 63), partBit = uint64_t(1) << (i & 63);
+		if (turboThread)
+		{
+			turboThread->changed[y * sleepRowWords + (x >> 6)] |= pixelBit;
+			if (!(sleepAwake[i >> 6] & partBit))
+				turboThread->woken.push_back(i);
+		}
+		else
+		{
+			sleepChanged[y * sleepRowWords + (x >> 6)] |= pixelBit;
+			sleepAwake[i >> 6] |= partBit;
+		}
+		if (x && y && x < XRES - 1 && y < YRES - 1)
+		{
+			const uint64_t *row = sleepAsleep + (y - 1) * sleepRowWords + ((x - 1) >> 6);
+			uint64_t near = row[0] | row[sleepRowWords] | row[2 * sleepRowWords];
+			int shift = (x - 1) & 63;
+			near >>= shift;
+			if (shift > 61)
+				near |= (row[1] | row[sleepRowWords + 1] | row[2 * sleepRowWords + 1]) << (64 - shift);
+			if (near & 7)
+				WakeAround(i, x, y);
+		}
+	}
+	// The temperature changed at (x, y) and around it, up to reach pixels away: heat flows there (SleepHeat)
+	void NoteHeat(int x, int y, int reach)
+	{
+		if (!sleepNoting || x < reach || y < reach || x >= XRES - reach || y >= YRES - reach)
+			return;
+		const uint64_t mask = (uint64_t(2) << (2 * reach)) - 1;
+		int shift = (x - reach) & 63, w = (y - reach) * sleepRowWords + ((x - reach) >> 6);
+		uint64_t *bits = turboThread ? turboThread->heated.data() : sleepHeated;
+		for (int row = -reach; row <= reach; row++, w += sleepRowWords)
+		{
+			bits[w] |= mask << shift;
+			if (shift > 63 - 2 * reach)
+				bits[w + 1] |= mask >> (64 - shift);
+		}
+	}
+	// The next particle awake from k on (and not done, if that is given), or one past the last particle (turbo mode)
+	int NextAwake(int k, const uint64_t *done = nullptr) const
+	{
+		auto awake = [&](int w) { return done ? sleepAwake[w] & ~done[w] : sleepAwake[w]; };
+		int last = parts_lastActiveIndex >> 6;
+		int w = k >> 6;
+		if (w > last)
+			return parts_lastActiveIndex + 1;
+		uint64_t bits = awake(w) >> (k & 63);
+		if (bits)
+			return k + __builtin_ctzll(bits);
+		while (++w <= last)
+			if (uint64_t more = awake(w))
+				return w * 64 + __builtin_ctzll(more);
+		return parts_lastActiveIndex + 1;
+	}
+
+private:
+	void SleepTypes();
+	bool SleepAllowed(int i);
+	bool SleepReacts(int i, SleepPrint &limits) const;
+	void SleepCell(int cx, int cy);
+	void SleepHeatRow(int y, RNG &rng);
+	void SleepWakeAll();
+	void SleepFullRecalc(bool do_life_dec);
+	void SleepPlace(bool do_life_dec);
+	void SleepWatch();
+	bool SleepUsable() const;
+	static bool SleepLocalUpdate(const ByteString &id);
+
+public:
 	// The shared counters a particle update changes; in parallel they are kept per thread and added up after
 	void CountElement(int t, int delta)
 	{

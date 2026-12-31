@@ -145,6 +145,18 @@ bool operator ==(const std::vector<sign> &lhs, const std::vector<sign> &rhs)
 	return true;
 }
 
+// Whether count 4-byte items are the same bit for bit
+template<class Item>
+bool SameWords(const Item *a, const Item *b, size_t count)
+{
+	typedef uint32_t __attribute__((may_alias)) Word;
+	auto *wa = reinterpret_cast<const Word *>(a), *wb = reinterpret_cast<const Word *>(b);
+	uint32_t differs = 0;
+	for (size_t k = 0; k < count; k++)
+		differs |= wa[k] ^ wb[k];
+	return !differs;
+}
+
 template<class Item>
 void FillHunkVectorPtr(const Item *oldItems, const Item *newItems, SnapshotDelta::HunkVector<Item> &out, size_t size)
 {
@@ -175,6 +187,15 @@ void FillHunkVectorPtr(const Item *oldItems, const Item *newItems, SnapshotDelta
 	};
 	while (i < size)
 	{
+		// long stretches without a difference, a block at a time (most of a world where little is going on)
+		if constexpr (sizeof(Item) == sizeof(uint32_t))
+		{
+			constexpr size_t block = 64;
+			while (!different && i + block <= size && SameWords(oldItems + i, newItems + i, block))
+				i += block;
+			if (i >= size)
+				break;
+		}
 		markDifferent(!(oldItems[i] == newItems[i]));
 		i += 1U;
 	}

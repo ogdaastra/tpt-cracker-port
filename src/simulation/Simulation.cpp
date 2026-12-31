@@ -1,5 +1,7 @@
 #include "Simulation.h"
 #include "chem/Reactions.h"
+#include "Quick.h"
+#include "Sleep.h"
 #include "Turbo.h"
 
 #include <iostream>
@@ -751,6 +753,7 @@ CoordStack& Simulation::getCoordStackSingleton()
 
 int Simulation::flood_prop(int x, int y, size_t propoffset, PropertyValue propvalue, StructProperty::PropertyType proptype)
 {
+	NoteOutsideChange();
 	int i, x1, x2, dy = 1;
 	int did_something = 0;
 	int r = pmap[y][x];
@@ -1342,6 +1345,7 @@ void Simulation::ApplyDecoration(int x, int y, int colR_, int colG_, int colB_, 
 		colB_ = 255;
 	else if(colB_ < 0)
 		colB_ = 0;
+	NoteOutsideChange();
 	parts[ID(rp)].dcolour = ((colA_<<24)|(colR_<<16)|(colG_<<8)|colB_);
 }
 
@@ -1532,6 +1536,7 @@ int Simulation::Tool(int x, int y, int tool, int brushX, int brushY, float stren
 		cpart = &(parts[ID(r)]);
 	else if ((r = photons[y][x]))
 		cpart = &(parts[ID(r)]);
+	NoteOutsideChange();
 	return tools[tool].Perform(this, cpart, x, y, brushX, brushY, strength);
 }
 
@@ -2441,6 +2446,7 @@ void Simulation::create_arc(int sx, int sy, int dx, int dy, int midpoints, int v
 
 void Simulation::clear_sim(void)
 {
+	SleepReset();
 	debug_currentParticle = 0;
 	emp_decor = 0;
 	emp_trigger_count = 0;
@@ -2540,6 +2546,8 @@ bool Simulation::IsWallBlocking(int x, int y, int type)
 
 void Simulation::init_can_move()
 {
+	SleepReset();
+	sleepRules++;
 	int movingType, destinationType;
 	// can_move[moving type][type at destination]
 	//  0 = No move/Bounce
@@ -2863,6 +2871,9 @@ int Simulation::try_move(int i, int x, int y, int nx, int ny)
 		return 1;
 
 	e = eval_move(parts[i].type, nx, ny, &r);
+	// light, neutrons and the like heat or change what they hit
+	if (r && (elements[parts[i].type].Properties & TYPE_ENERGY))
+		NoteChanged(ID(r), nx, ny);
 
 	// Special override for one way walls
 	if (bmap[ny / CELL][nx / CELL] == WL_ONEWAY) {
@@ -3197,6 +3208,7 @@ int Simulation::try_move(int i, int x, int y, int nx, int ny)
 			parts[ri].x = float(x);
 			parts[ri].y = float(y);
 			pmap[y][x] = PMAP(ri, parts[ri].type);
+			NoteChanged(ri, x, y);
 			return 1;
 		}
 
@@ -3210,7 +3222,10 @@ int Simulation::try_move(int i, int x, int y, int nx, int ny)
 		// This check will never fail unless the pmap array has already been corrupted via another bug
 		// In that case, r's position is inaccurate (not actually at nx/ny) and rx/ry may be out of bounds
 		if (InBounds(rx, ry))
+		{
 			pmap[ry][rx] = PMAP(ri, parts[ri].type);
+			NoteChanged(ri, rx, ry);
+		}
 	}
 	return 1;
 }
@@ -3257,6 +3272,9 @@ bool Simulation::move(int i, int x, int y, float nxf, float nyf)
 	parts[i].y = nyf;
 	if (ny != y || nx != x)
 	{
+		NoteChanged(i, x, y);
+		if (nx >= 0 && ny >= 0 && nx < XRES && ny < YRES)
+			NoteChanged(i, nx, ny);
 		if (pmap[y][x] && ID(pmap[y][x]) == i)
 			pmap[y][x] = 0;
 		if (photons[y][x] && ID(photons[y][x]) == i)
@@ -3521,6 +3539,7 @@ void Simulation::kill_part(int i, bool ignore_iwall)//kills particle number i
 
 	if (x >= 0 && y >= 0 && x < XRES && y < YRES)
 	{
+		NoteChanged(i, x, y);
 		if (pmap[y][x] && ID(pmap[y][x]) == i)
 			pmap[y][x] = 0;
 		else if (photons[y][x] && ID(photons[y][x]) == i)
@@ -3624,6 +3643,7 @@ bool Simulation::part_change_type(int i, int x, int y, int t)
 		CountVanished(parts[i].type);
 	CountAppeared(t);
 	parts[i].type = t;
+	NoteChanged(i, x, y);
 	if (elements[t].Properties & TYPE_ENERGY)
 	{
 		photons[y][x] = PMAP(i, t);
@@ -3672,6 +3692,7 @@ int Simulation::create_part(int p, int x, int y, int t, int v)
 		{
 			return -1;
 		}
+		NoteChanged(index, x, y);
 		parts[index].type = PT_SPRK;
 		parts[index].life = 4;
 		parts[index].ctype = type;
@@ -3737,6 +3758,7 @@ int Simulation::create_part(int p, int x, int y, int t, int v)
 		int oldY = (int)(parts[p].y + 0.5f);
 		if (InBounds(oldX, oldY)) // upstream a5b12b71
 		{
+			NoteChanged(p, oldX, oldY);
 			if (pmap[oldY][oldX] && ID(pmap[oldY][oldX]) == p)
 				pmap[oldY][oldX] = 0;
 			if (photons[oldY][oldX] && ID(photons[oldY][oldX]) == p)
@@ -3756,6 +3778,7 @@ int Simulation::create_part(int p, int x, int y, int t, int v)
 	}
 
 	NoteActiveParticle(i);
+	NoteChanged(i, x, y);
 	if (turboThread && turboSpecial[t])
 		turboThread->specialTouched++;
 
@@ -3997,7 +4020,17 @@ void Simulation::UpdateParticles(int start, int end)
 	CIRCUITS::update_all_circuits();
 
 	Reactions::BeginFrame(this);
-	if (!(turboThreads && start == 0 && end >= NPART - 1 && TurboFrame()))
+	bool wholeFrame = start == 0 && end >= NPART - 1;
+	if (sleep && wholeFrame)
+	{
+		if (quickRules != sleepRules)
+			QuickTypes();
+		SleepAir();
+		SleepHeat();
+		if (!TurboFrame())
+			UpdateParticleLoop<4>(start, end);
+	}
+	else
 		UpdateParticleLoop<0>(start, end);
 
 	emfield->Update();
@@ -4008,10 +4041,68 @@ void Simulation::UpdateParticles(int start, int end)
 		framerender--;
 }
 
+// What the short way needs to know about each element (Quick.h), after their properties may have changed
+void Simulation::QuickTypes()
+{
+	quickRules = sleepRules;
+	quickTypes.assign(PT_NUM, QuickType());
+	auto is = [](int t, std::initializer_list<int> list) { return std::find(list.begin(), list.end(), t) != list.end(); };
+	for (int t = 0; t < PT_NUM; t++)
+	{
+		auto &e = elements[t];
+		auto &q = quickTypes[t];
+		if (is(t, { PT_HSWC, PT_PIPE, PT_PPIP }))
+			q.heat = QuickType::DEPENDS;
+		else
+			q.heat = e.HeatConduct ? QuickType::ORDINARY : QuickType::INSULATES;
+		q.heatCapacity = e.HeatCapacity;
+		// those the loop, up to the element's own update, has rules of their own for
+		if (!t || !e.Enabled || is(t, { PT_HSWC, PT_PIPE, PT_PPIP, PT_FILT, PT_PFLT, PT_BRAY, PT_BIZR, PT_BIZRG, PT_BIZRS, PT_ELEC, PT_POSI, PT_DEUT,
+				PT_PHOT, PT_GEL, PT_SPNG, PT_STKM, PT_STKM2, PT_FIGH, PT_LIFE, PT_LAVA, PT_ICEI, PT_SNOW }) || (e.Properties & PROP_VEHICLE))
+			continue;
+		auto gas = [this](int to) { return IsElementOrNone(to) && (elements[to].Properties & TYPE_GAS); };
+		auto liquid = [this](int to) { return IsElementOrNone(to) && (elements[to].Properties & TYPE_LIQUID); };
+		q.flags = QuickType::PLAIN;
+		if (e.Properties & TYPE_LIQUID)
+			q.flags |= QuickType::LIQUID;
+		if (((e.Properties & TYPE_LIQUID) && gas(e.HighTemperatureTransition)) || is(t, { PT_LNTG, PT_SLTW, PT_SWTR }))
+			q.flags |= QuickType::BOILS;
+		else if (((e.Properties & TYPE_GAS) && liquid(e.LowTemperatureTransition)) || t == PT_WTRV)
+			q.flags |= QuickType::CONDENSES;
+		if ((e.Properties & PROP_CONDUCTS) || t == PT_SPRK)
+			q.flags |= QuickType::CONDUCTS;
+		if (e.Explosive & 2)
+			q.flags |= QuickType::BURSTS;
+		if (is(t, { PT_CLNE, PT_PCLN, PT_BCLN, PT_PBCN, PT_BRKN, PT_LQUD, PT_VIRS, PT_VRSS, PT_VRSG }))
+			q.flags |= QuickType::HOLDS;
+		if (!(e.Properties & TYPE_ENERGY) && !is(t, { PT_CNCT, PT_RCRT, PT_GBMB }) && can_move[t][0] == 2)
+			q.flags |= QuickType::MOVES;
+		q.heatChance = e.HeatConduct;
+		q.gasPressure = t == PT_GAS || t == PT_NBLE;
+		q.airLoss = e.AirLoss;
+		q.airDrag = e.AirDrag;
+		q.loss = e.Loss;
+		q.advection = e.Advection;
+		q.gravity = e.Properties & TYPE_SOLID ? 0.0f : e.Gravity;
+		q.newton = e.Properties & TYPE_SOLID ? 0.0f : e.NewtonianGravity;
+		q.diffusion = e.Diffusion;
+		q.hotAir = e.HotAir;
+		if (e.HighTemperatureTransition > -1)
+			q.highTemp = e.HighTemperature;
+		if (e.LowTemperatureTransition > -1)
+			q.lowTemp = e.LowTemperature;
+		if (e.HighPressureTransition > -1)
+			q.highPressure = e.HighPressure;
+		if (e.LowPressureTransition > -1)
+			q.lowPressure = e.LowPressure;
+	}
+}
+
 // The particle loop of UpdateParticles, apart so that turbo mode (Turbo.cpp) can run it on parts of the
 // world. Mode 0: particles start to end, the usual loop. Mode 1: list[start..end], a tile updated in parallel
 // (turboThread is set); a move longer than TURBO_MAX_MOVE is put off. Mode 2: moves[start..end], the moves put
-// off, made afterwards. Mode 3: like 0, but skipping the particles turbo mode already updated this frame.
+// off, made afterwards. Mode 3: like 0, but only the particles awake (Sleep.h) that turbo mode hasn't updated yet
+// this frame. Mode 4: like 3, when none was updated in parallel. Mode 5: list[start..end] on one thread (SleepAudit).
 template<int Mode>
 void Simulation::UpdateParticleLoop(int start, int end, const int *list, const TurboDeferredMove *moves)
 {
@@ -4027,26 +4118,34 @@ void Simulation::UpdateParticleLoop(int start, int end, const int *list, const T
 	int surround[8];
 	int surround_hconduct[8];
 	bool transitionOccurred;
-	
+	// the short way for ordinary particles (Quick.h)
+	constexpr bool Quick = Mode == 1 || Mode == 3 || Mode == 4;
+	const QuickType *quick = Quick && quickEnabled && !legacy_enable && !aheat_enable && !water_equal_test && gravityMode == 0 ? quickTypes.data() : nullptr;
+	RNG &rng = RNG::Ref();
+
 	//the main particle loop function, goes over all particles.
 	unsigned char update_count;
-	for (int k = start; (Mode == 0 || Mode == 3) ? (k <= end && k <= parts_lastActiveIndex) : k <= end; k++) {
+	for (int k = start; (Mode == 0 || Mode == 3 || Mode == 4) ? (k <= end && k <= parts_lastActiveIndex) : k <= end; k++) {
+		if constexpr (Mode == 3 || Mode == 4)
+		{
+			// particles asleep are passed over; one woken or made by this very loop further on is not
+			k = NextAwake(k, Mode == 3 ? turboDone.data() : nullptr);
+			if (k > end || k > parts_lastActiveIndex)
+				break;
+		}
 		if constexpr (Mode == 1)
 		{
 			i = list[k];
-			turboDone[i] = turboFrameId;
+			turboThread->done[i >> 6] |= uint64_t(1) << (i & 63);
 		}
 		else if constexpr (Mode == 2)
 			i = moves[k].i;
+		else if constexpr (Mode == 5)
+			i = list[k];
 		else
 			i = k;
 		if constexpr (Mode == 3)
-		{
-			if (turboDone[i] == turboFrameId)
-				continue;
-			if (parts[i].type)
-				turboSerialCount++;
-		}
+			turboSerialCount += parts[i].type != 0;
 		if (parts[i].type)
 		{
 			if constexpr (Mode == 2)
@@ -4084,6 +4183,150 @@ void Simulation::UpdateParticleLoop(int start, int end, const int *list, const T
 				kill_part(i);
 				continue;
 			}
+
+			if constexpr (Quick)
+				if (quick && (quick[t].flags & QuickType::PLAIN) && !anyTimeDilation && !emfield->isEnabled && !stressField->enabled &&
+					!bmap[y/CELL][x/CELL] && stasis->strength[y/STASIS_CELL][x/STASIS_CELL] == 0)
+				{
+					// The same steps as below, without what can't concern this particle
+					auto &q = quick[t];
+					auto &p = parts[i];
+					const int cx = x / CELL, cy = y / CELL, cell = cy * (XRES / CELL) + cx;
+					float &airX = vx[cy][cx], &airY = vy[cy][cx], &pressure = pv[cy][cx];
+					airX = airX * q.airLoss + q.airDrag * p.vx;
+					airY = airY * q.airLoss + q.airDrag * p.vy;
+					if (q.hotAir)
+					{
+						auto push = [&](float &at) {
+							if (!q.gasPressure)
+								at += q.hotAir;
+							else if (at < 3.5f)
+								at += q.hotAir * (3.5f - at);
+						};
+						push(pressure);
+						if (y + CELL < YRES)
+							push(pv[cy + 1][cx]);
+						if (x + CELL < XRES)
+						{
+							push(pv[cy][cx + 1]);
+							if (y + CELL < YRES)
+								push(pv[cy + 1][cx + 1]);
+						}
+					}
+					pGravX = 0;
+					pGravY = q.gravity;
+					if (q.newton)
+					{
+						pGravX += q.newton * gravx[cell];
+						pGravY += q.newton * gravy[cell];
+					}
+					float velX = p.vx * q.loss, velY = p.vy * q.loss;
+					velX += q.advection * airX + pGravX;
+					velY += q.advection * airY + pGravY;
+					if ((q.flags & QuickType::HOLDS) && (p.ctype == PT_JCB1 ||
+						(p.ctype > 0 && p.ctype < PT_NUM && (elements[p.ctype].Properties & PROP_VEHICLE))))
+						p.ctype = PT_NONE;
+					if (q.diffusion)
+					{
+						velX += q.diffusion * (2.0f * rng.uniform01() - 1.0f);
+						velY += q.diffusion * (2.0f * rng.uniform01() - 1.0f);
+					}
+					p.vx = velX;
+					p.vy = velY;
+
+					transitionOccurred = false;
+					const int *here = &pmap[y][x];
+					const int around[8] = { here[-XRES - 1], here[-1], here[XRES - 1], here[-XRES], here[XRES], here[-XRES + 1], here[1], here[XRES + 1] };
+					surround_space = nt = 0;
+					for (int at : around)
+					{
+						surround_space += !TYP(at);
+						nt += TYP(at) != t;
+					}
+
+					if (q.flags & QuickType::LIQUID)
+					{
+						// warm liquid rises
+						int toX = x, toY = y - 2;
+						if (gravx[cell] || gravy[cell])
+						{
+							toX = int(std::round(0.0f + -2.0f * gravx[cell] + x));
+							toY = int(std::round(-2.0f + -2.0f * gravy[cell] + y));
+						}
+						if ((toX != x || toY != y) && toX >= 0 && toX < XRES && toY >= 0 && toY < YRES)
+							if (int above = pmap[toY][toX]; above && TYP(above) == t && p.temp > parts[ID(above)].temp)
+							{
+								if (sleepNoting && p.temp > parts[ID(above)].temp + SLEEP_TEMP)
+								{
+									NoteHeat(x, y, 1);
+									NoteHeat(toX, toY, 1);
+								}
+								std::swap(p.temp, parts[ID(above)].temp);
+							}
+					}
+					if (q.heat && rng.chance(q.heatChance, 250))
+					{
+						Particle *with[8];
+						int others = 0;
+						c_heat = 0;
+						float capacity = 0;
+						for (int at : around)
+						{
+							if (!at || !TYP(at))
+								continue;
+							auto &other = parts[ID(at)];
+							auto &oq = quick[other.type];
+							float hc = oq.heatCapacity;
+							if (oq.heat != QuickType::ORDINARY)
+							{
+								if (oq.heat == QuickType::INSULATES || IsHeatInsulator(other))
+									continue;
+								hc = HeatCapacityOf(other);
+							}
+							with[others++] = &other;
+							c_heat += other.temp * hc;
+							capacity += hc;
+						}
+						c_heat += p.temp * q.heatCapacity;
+						capacity += q.heatCapacity;
+						pt = c_heat / capacity;
+						if (sleepNoting)
+						{
+							float most = fabsf(p.temp - pt);
+							for (int k = 0; k < others; k++)
+								most = std::max(most, fabsf(with[k]->temp - pt));
+							if (most > SLEEP_TEMP)
+								NoteHeat(x, y, 2);
+						}
+						pt = p.temp = restrict_flt(pt, MIN_TEMP, MAX_TEMP);
+						for (int k = 0; k < others; k++)
+							with[k]->temp = pt;
+						ctemph = ctempl = pt;
+						if (q.flags & QuickType::BOILS)
+							ctemph -= 2.0f * pressure;
+						else if (q.flags & QuickType::CONDENSES)
+							ctempl -= 2.0f * pressure;
+						if (ctemph >= q.highTemp || ctempl < q.lowTemp)
+							goto quick_transition;
+					}
+					else
+					{
+						if (!(air->bmap_blockairh[cy][cx] & 0x8))
+							air->bmap_blockairh[cy][cx]++;
+						p.temp = restrict_flt(p.temp, MIN_TEMP, MAX_TEMP);
+					}
+					if (q.flags & QuickType::CONDUCTS)
+					{
+						// the wall next to it, if it is at the edge of its cell
+						int wx = cx + ((x % CELL == CELL - 1) - (x % CELL == 0)), wy = cy + ((y % CELL == CELL - 1) - (y % CELL == 0));
+						if (bmap[wy][wx] || emap[wy][wx] == 12)
+							goto quick_walls;
+					}
+					if (((q.flags & QuickType::BURSTS) && pressure > 2.5f) || pressure > q.highPressure || pressure < q.lowPressure ||
+						fabs(gravy[cell]) + fabs(gravx[cell]) > q.highPressure / 4.0f)
+						goto quick_walls;
+					goto quick_update;
+				}
 
 			// Time dilation: skip update (after the off-screen check, which keeps x and y inside the maps)
 			if (anyTimeDilation && !(elements[t].Properties & PROP_NO_TIME) &&
@@ -4231,6 +4474,11 @@ void Simulation::UpdateParticleLoop(int start, int end, const int *list, const T
 						r = pmap[offsetY][offsetX];
 						if (!(!r || parts[i].type != TYP(r))) {
 							if (parts[i].temp>parts[ID(r)].temp) {
+								if (sleepNoting && parts[i].temp > parts[ID(r)].temp + SLEEP_TEMP)
+								{
+									NoteHeat(x, y, 1);
+									NoteHeat(offsetX, offsetY, 1);
+								}
 								swappage = parts[i].temp;
 								parts[i].temp = parts[ID(r)].temp;
 								parts[ID(r)].temp = swappage;
@@ -4266,7 +4514,8 @@ void Simulation::UpdateParticleLoop(int start, int end, const int *list, const T
 #endif
 					}
 					c_heat = 0.0f;
-					float hc_total = 0.0f;
+					float hc_total;
+					hc_total = 0.0f;
 #ifdef REALISTIC
 					float c_Cm = 0.0f;
 #endif
@@ -4322,10 +4571,20 @@ void Simulation::UpdateParticleLoop(int start, int end, const int *list, const T
 					c_Cm += 96.645/elements[t].HeatConduct*gel_scale*fabs(elements[t].Weight);
 					parts[i].temp = restrict_flt(pt, MIN_TEMP, MAX_TEMP);
 #else
-					float hcSelf = HeatCapacityOf(parts[i]);
+					float hcSelf;
+					hcSelf = HeatCapacityOf(parts[i]);
 					c_heat += parts[i].temp * hcSelf;
 					hc_total += hcSelf;
 					pt = c_heat / hc_total;
+					if (sleepNoting)
+					{
+						// (two pixels around, because the neighbours of the neighbours have to notice too)
+						float most = fabsf(parts[i].temp - pt);
+						for (j=0; j<8; j++)
+							most = std::max(most, fabsf(parts[surround_hconduct[j]].temp - pt));
+						if (most > SLEEP_TEMP)
+							NoteHeat(x, y, 2);
+					}
 					pt = parts[i].temp = restrict_flt(pt, MIN_TEMP, MAX_TEMP);
 					for (j=0; j<8; j++)
 					{
@@ -4333,6 +4592,7 @@ void Simulation::UpdateParticleLoop(int start, int end, const int *list, const T
 					}
 #endif
 
+				quick_transition:
 					ctemph = ctempl = pt;
 					// change boiling point with pressure
 					if (((elements[t].Properties&TYPE_LIQUID) && IsElementOrNone(elements[t].HighTemperatureTransition) && (elements[elements[t].HighTemperatureTransition].Properties&TYPE_GAS))
@@ -4630,6 +4890,7 @@ void Simulation::UpdateParticleLoop(int start, int end, const int *list, const T
 			{
 				//wire_placed = 1;
 			}
+		quick_walls:
 			//spark updates from walls
 			if ((elements[t].Properties&PROP_CONDUCTS) || t==PT_SPRK)
 			{
@@ -4731,6 +4992,7 @@ void Simulation::UpdateParticleLoop(int start, int end, const int *list, const T
 				transitionOccurred = true;
 			}
 
+		quick_update:
 			// reactions of the chemistry packs, before the element's own behaviour (chem/Reactions.h)
 			if (Reactions::Step(this, i, x, y, t, currentTick))
 			{
@@ -4780,6 +5042,53 @@ killed:
 
 			if (!parts[i].vx&&!parts[i].vy)//if its not moving, skip to next particle, movement code it next
 				continue;
+
+			if constexpr (Quick)
+				if (quick && (quick[t].flags & QuickType::MOVES) && parts[i].type == t && edgeMode != 2 && !bmap[y/CELL][x/CELL])
+				{
+					// Nothing in the way: a move within its pixel, or through empty ones into an empty one
+					auto &p = parts[i];
+					fin_xf = p.x + p.vx;
+					fin_yf = p.y + p.vy;
+					mv = fmaxf(fabsf(p.vx), fabsf(p.vy));
+					if (mv <= TURBO_MAX_MOVE && fin_xf >= CELL && fin_yf >= CELL && fin_xf < XRES - CELL - 1 && fin_yf < YRES - CELL - 1)
+					{
+						fin_x = (int)(fin_xf+0.5f);
+						fin_y = (int)(fin_yf+0.5f);
+						bool same = fin_x == x && fin_y == y;
+						bool clear = same || (!pmap[fin_y][fin_x] && !bmap[fin_y/CELL][fin_x/CELL]);
+						if (clear && mv >= ISTP)
+						{
+							dx = p.vx*ISTP/mv;
+							dy = p.vy*ISTP/mv;
+							float atX = p.x, atY = p.y;
+							for (mv -= ISTP; mv > 0.0f && clear; mv -= ISTP)
+							{
+								atX += dx;
+								atY += dy;
+								int ax = (int)(atX+0.5f), ay = (int)(atY+0.5f);
+								clear = !pmap[ay][ax] && !bmap[ay/CELL][ax/CELL];
+							}
+						}
+						if (clear)
+						{
+							p.flags &= ~FLAG_STAGNANT;
+							p.x = fin_xf;
+							p.y = fin_yf;
+							if (!same)
+							{
+								NoteChanged(i, x, y);
+								NoteChanged(i, fin_x, fin_y);
+								if (pmap[y][x] && ID(pmap[y][x]) == i)
+									pmap[y][x] = 0;
+								if (photons[y][x] && ID(photons[y][x]) == i)
+									photons[y][x] = 0;
+								pmap[fin_y][fin_x] = PMAP(i, t);
+							}
+							goto movedone;
+						}
+					}
+				}
 
 		turbo_move:
 			mv = fmaxf(fabsf(parts[i].vx), fabsf(parts[i].vy));
@@ -5411,6 +5720,7 @@ int Simulation::GetParticleType(ByteString type)
 
 void Simulation::RecalcFreeParticles(bool do_life_dec)
 {
+	SleepReset();
 	int x, y, t;
 	int lastPartUsed = 0;
 	int lastPartUnused = -1;
@@ -5693,6 +6003,13 @@ void Simulation::CheckStacking()
 	force_stacking_check = false;
 	for (int y = 0; y < YRES; y++)
 	{
+		// (most rows have no stack at all, and this looks at many pixels at a time)
+		const unsigned int *row = pmap_count[y];
+		unsigned int most = 0;
+		for (int x = 0, n = XRES; x < n; x++)
+			most = std::max(most, row[x]);
+		if (most <= 5)
+			continue;
 		for (int x = 0; x < XRES; x++)
 		{
 			// Use a threshold, since some particle stacking can be normal (e.g. BIZR + FILT)
@@ -5786,6 +6103,7 @@ void Simulation::BeforeSim()
 		luacon_ci->HandleEvent(LuaEvents::beforesim, new BeforeSimEvent());
 #endif
 
+		air->fast = turboThreads > 0;
 		air->update_air();
 
 		if(aheat_enable)
@@ -5823,23 +6141,29 @@ void Simulation::BeforeSim()
 		gravWallChanged = false;
 	}
 
-	if (debug_currentParticle == 0 && !(turboThreads > 1 && TurboRecalc(true)))
+	if (debug_currentParticle == 0 && !SleepFrameStart(true))
 		RecalcFreeParticles(true);
 
 	if (!sys_pause || framerender)
 	{
 		// decrease wall conduction, make walls block air and ambient heat
-		int x, y;
-		for (y = 0; y < YRES/CELL; y++)
+		// (plain rows of bytes without branches, so that the compiler can do many cells at a time)
+		for (int y = 0; y < YRES/CELL; y++)
 		{
-			for (x = 0; x < XRES/CELL; x++)
+			const unsigned char *__restrict wall = bmap[y];
+			unsigned char *__restrict power = emap[y];
+			unsigned char *__restrict block = air->bmap_blockair[y];
+			unsigned char *__restrict blockHeat = air->bmap_blockairh[y];
+			for (int x = 0, n = XRES/CELL; x < n; x++)
 			{
-				if (emap[y][x])
-					emap[y][x] --;
-				air->bmap_blockair[y][x] = (bmap[y][x]==WL_WALL || bmap[y][x]==WL_WALLELEC || bmap[y][x]==WL_BLOCKAIR || (bmap[y][x]==WL_EWALL && !emap[y][x]));
-				air->bmap_blockairh[y][x] = (bmap[y][x]==WL_WALL || bmap[y][x]==WL_WALLELEC || bmap[y][x]==WL_BLOCKAIR || bmap[y][x]==WL_GRAV || (bmap[y][x]==WL_EWALL && !emap[y][x])) ? 0x8:0;
+				power[x] -= power[x] != 0;
+				unsigned char stops = (wall[x] == WL_WALL) | (wall[x] == WL_WALLELEC) | (wall[x] == WL_BLOCKAIR) | ((wall[x] == WL_EWALL) & (power[x] == 0));
+				block[x] = stops;
+				blockHeat[x] = (stops | (wall[x] == WL_GRAV)) ? 0x8 : 0;
 			}
 		}
+
+		SleepBlockAir();
 
 		// check for stacking and create BHOL if found
 		if (force_stacking_check || RNG::Ref().chance(1, 10))
@@ -6016,6 +6340,7 @@ void Simulation::AfterSim()
 Simulation::~Simulation()
 {
 	TurboFree();
+	delete sleep;
 	delete grav;
 	delete air;
 	delete stasis;
@@ -6224,3 +6549,5 @@ static_assert(ce_log2(XRES_MAX) + ce_log2(YRES_MAX) + PMAPBITS <= 31, "not enoug
 template void Simulation::UpdateParticleLoop<1>(int, int, const int *, const TurboDeferredMove *);
 template void Simulation::UpdateParticleLoop<2>(int, int, const int *, const TurboDeferredMove *);
 template void Simulation::UpdateParticleLoop<3>(int, int, const int *, const TurboDeferredMove *);
+template void Simulation::UpdateParticleLoop<4>(int, int, const int *, const TurboDeferredMove *);
+template void Simulation::UpdateParticleLoop<5>(int, int, const int *, const TurboDeferredMove *);

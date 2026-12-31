@@ -1995,6 +1995,7 @@ int LuaScriptInterface::simulation_clearRect(lua_State * l)
 
 int LuaScriptInterface::simulation_resetTemp(lua_State * l)
 {
+	luacon_sim->NoteOutsideChange();
 	bool onlyConductors = luaL_optint(l, 1, 0);
 	for (int i = 0; i < luacon_sim->parts_lastActiveIndex; i++)
 	{
@@ -3203,6 +3204,7 @@ void LuaScriptInterface::LuaSetProperty(lua_State* l, StructProperty property, i
 
 void LuaScriptInterface::LuaSetParticleProperty(lua_State* l, int particleID, StructProperty property, intptr_t propertyAddress, int stackPos)
 {
+	luacon_sim->NoteOutsideChange();
 	if (property.Name == "type")
 	{
 		luacon_sim->part_change_type(particleID, int(luacon_sim->parts[particleID].x+0.5f), int(luacon_sim->parts[particleID].y+0.5f), luaL_checkinteger(l, 3));

@@ -11,9 +11,9 @@ powder_files = files(
 	'lua/TPTSTypes.cpp',
 )
 
-render_files = files(
-	'PowderToyRenderer.cpp',
-)
+render_files = []
+render_main = files('PowderToyRenderer.cpp')
+bench_main = files('SimBench.cpp')
 
 font_files = files(
 	'PowderToyFontEditor.cpp',
