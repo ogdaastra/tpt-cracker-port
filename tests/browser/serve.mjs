@@ -27,12 +27,14 @@ export function startServer(root, port = 0) {
 			res.writeHead(404, { 'Content-Type': 'text/plain' });
 			return res.end('not found');
 		}
-		const headers = { 'Content-Type': MIME[path.extname(file)] || 'application/octet-stream', 'Content-Length': fs.statSync(file).size };
+		// read in one go: a test may replace a file while it is being asked for
+		const body = fs.readFileSync(file);
+		const headers = { 'Content-Type': MIME[path.extname(file)] || 'application/octet-stream', 'Content-Length': body.length };
 		for (const rule of rules) {
 			if (rule.re.test(url.pathname)) for (const h of rule.headers) headers[h.key] = h.value;
 		}
 		res.writeHead(200, headers);
-		fs.createReadStream(file).pipe(res);
+		res.end(body);
 	});
 	return new Promise((resolve) => server.listen(port, '127.0.0.1', () => resolve({ server, url: `http://127.0.0.1:${server.address().port}/` })));
 }
