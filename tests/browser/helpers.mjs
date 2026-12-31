@@ -30,11 +30,14 @@ export function isExplained(text) {
 }
 
 // Attach collectors before navigation. Returns arrays that keep filling while the page lives.
-export function collect(page) {
+export function collect(page, { expectedFailure = null } = {}) {
 	const out = { console: [], pageErrors: [], failedRequests: [], badResponses: [], requests: [] };
 	page.on('console', (m) => out.console.push({ type: m.type(), text: m.text() }));
 	page.on('pageerror', (e) => out.pageErrors.push(String(e && e.stack || e)));
-	page.on('requestfailed', (r) => out.failedRequests.push(`${r.url()} ${r.failure() && r.failure().errorText}`));
+	page.on('requestfailed', (r) => {
+		const failure = `${r.url()} ${r.failure() && r.failure().errorText}`;
+		if (!expectedFailure || !expectedFailure.test(failure)) out.failedRequests.push(failure);
+	});
 	page.on('response', (r) => {
 		out.requests.push({ url: r.url(), status: r.status(), type: r.headers()['content-type'] || '' });
 		if (r.status() >= 400) out.badResponses.push(`${r.status()} ${r.url()}`);
