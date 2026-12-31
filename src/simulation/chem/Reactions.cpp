@@ -267,16 +267,16 @@ bool Try(const Reaction &reaction, Site site)
 		int id = site.ids[n];
 		auto old = parts[id];
 		auto product = reaction.products[n];
+		if (!product.type || (reaction.yields[n] < 100 && !rng.chance(reaction.yields[n], 100)))
+		{
+			sim->kill_part(id);
+			continue;
+		}
 		if (product.type == KEEP)
 		{
 			parts[id].temp = heated(old.temp);
 			if (reaction.tints[n])
 				parts[id].dcolour = reaction.tints[n];
-			continue;
-		}
-		if (!product.type || (reaction.yields[n] < 100 && !rng.chance(reaction.yields[n], 100)))
-		{
-			sim->kill_part(id);
 			continue;
 		}
 		if (sim->create_part(id, site.xs[n], site.ys[n], product.type) != id)
