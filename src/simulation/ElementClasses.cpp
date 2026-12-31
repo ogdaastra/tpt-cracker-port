@@ -1,4 +1,5 @@
 #include "ElementCommon.h"
+#include "chem/Reactions.h"
 
 std::vector<Element> const &GetElements()
 {
@@ -11,6 +12,7 @@ std::vector<Element> const &GetElements()
 #define ELEMENT_NUMBERS_CALL
 #include "ElementNumbers.h"
 #undef ELEMENT_NUMBERS_CALL
+			Reactions::LoadElements(elements);
 		}
 	};
 

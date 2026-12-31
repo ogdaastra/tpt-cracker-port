@@ -1,4 +1,5 @@
 #include "simulation/ElementCommon.h"
+#include "simulation/chem/Reactions.h"
 
 static int update(UPDATE_FUNC_ARGS);
 static int graphics(GRAPHICS_FUNC_ARGS);
@@ -61,6 +62,8 @@ static int update(UPDATE_FUNC_ARGS)
 				if (!r)
 					continue;
 				int rt = TYP(r);
+				if (Reactions::Owned(PT_ACID, rt))
+					continue;
 				if (rt != PT_ACID && rt != PT_CAUS)
 				{
 					if (rt == PT_PLEX || rt == PT_NITR || rt == PT_GUNP || rt == PT_RBDM || rt == PT_LRBD)

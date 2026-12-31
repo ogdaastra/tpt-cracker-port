@@ -1,5 +1,6 @@
 #include "common/tpt-minmax.h"
 #include "simulation/ElementCommon.h"
+#include "simulation/chem/Reactions.h"
 
 int Element_FIRE_update(UPDATE_FUNC_ARGS);
 void Element_FIRE_create(ELEMENT_CREATE_FUNC_ARGS);
@@ -316,7 +317,7 @@ int Element_FIRE_update(UPDATE_FUNC_ARGS)
 				}
 
 				if ((surround_space || sim->elements[rt].Explosive) &&
-				    sim->elements[rt].Flammable && RNG::Ref().chance(int(sim->elements[rt].Flammable + (sim->pv[(y+ry)/CELL][(x+rx)/CELL] * 10.0f)), 1000) &&
+				    sim->elements[rt].Flammable && !Reactions::Owned(t, rt) && RNG::Ref().chance(int(sim->elements[rt].Flammable + (sim->pv[(y+ry)/CELL][(x+rx)/CELL] * 10.0f)), 1000) &&
 				    //exceptions, t is the thing causing the spark and rt is what's burning
 				    (t != PT_SPRK || (rt != PT_RBDM && rt != PT_LRBD && rt != PT_INSL)) &&
 				    (t != PT_PHOT || rt != PT_INSL) &&
