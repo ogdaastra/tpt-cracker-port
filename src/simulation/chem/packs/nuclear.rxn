@@ -3,6 +3,8 @@
 # ones come straight from fission or an accelerator (ACEL); graphite, beryllium and liquid hydrogen slow them down.
 # Most metals turn into LAVA(themselves) when hot, so reactions inside stars and bombs are written for LAVA(X).
 
+group @hot_cadmium = CADM LAVA(CADM)
+group @any_virus = VIRS VRSS VRSG
 group @hot_lithium = LITH LAVA(LITH)
 group @hot_phosphorus = PHOS LAVA(PHOS)
 group @hot_lead = LEAD LAVA(LEAD)
@@ -99,7 +101,7 @@ WATR => H2O2 + H2 ; hit=ALPH rate=6% | Alpha radiolysis of water: Dense alpha tr
 GOLD => GOLD + ALPH ; hit=ALPH rate=2% heat=+3 | Rutherford scattering: One in thousands bounces straight back, which revealed the nucleus
 BSMH => POLO + NEUT*2 + PHOT(violet) ; hit=ALPH rate=4% | Astatine for medicine: Bi-209(a,2n)At-211, which decays to polonium-211
 URAN => PLUT + NEUT + ELEC ; hit=ALPH rate=3% | Plutonium by alpha beam: U-238(a,n)Pu-241
-AMER => CALF + NEUT*2 ; hit=ALPH rate=1% | Berkelium step: Berkeley, 1949: americium plus alphas made berkelium, which leads on to californium
+AMER => CALF + NEUT*2 ; hit=ALPH rate=0.04% | Berkelium step: Berkeley, 1949: americium plus alphas made berkelium, which leads on to californium
 ICEI => O2 + HELI + H2 ; hit=ALPH T=..220K rate=3% | Ganymede's thin air: Radiation splits ice on Jupiter's moons and leaves a faint oxygen atmosphere
 NBLE => NBLE + ELEC ; hit=ALPH keep rate=15% | Ionisation chamber: Each alpha knocks loose thousands of electrons along its track
 AMER + SMKE => AMER ; rate=3% zap | Smoke detector: Smoke soaks up the ions that americium makes, and the drop trips the alarm
@@ -115,13 +117,13 @@ N2 => CRBN + ALPH + POSI ; hit=PROT v=1.5.. rate=5% | Carbon-11: N-14(p,a)C-11
 CRBN => N2 + POSI + PHOT(violet) ; hit=PROT T=3000K.. rate=8% heat=+300 | First step of the CNO cycle: C-12(p,g)N-13, how stars heavier than the Sun burn hydrogen
 D2 => HE3 + PHOT(violet) ; hit=PROT T=1500K.. rate=12% heat=+700 | Deuterium burning: Lights up protostars before real hydrogen burning begins
 LAVA(BERY) => HELI + POSI + NTRI*2 + ALPH ; hit=PROT T=4500K.. rate=3% | Boron-8 neutrinos: A rare solar branch that makes most of the neutrinos we can detect
-BERY => D2 + ALPH*2 + NEUT ; hit=PROT T=..4000K v=1.8.. rate=10% | Accelerator neutron source: Be-9 falls apart under protons
+BERY => D2 + ALPH*2 + NEUT ; hit=PROT T=..1550K v=1.8.. rate=10% | Accelerator neutron source: Be-9 falls apart under protons
 FLRN => O2 + ALPH + PHOT(violet) ; hit=PROT v=1.. rate=10% heat=+200 | Fluorine gamma lines: F-19(p,a)O-16 gives 6 and 7 MeV gammas used to calibrate detectors
 NEON => SODM + PHOT(violet) ; hit=PROT T=3500K.. rate=5% heat=+250 | Neon to sodium: The neon-sodium cycle in giant stars
 LAVA(SODM) => NEON + ALPH ; hit=PROT T=4500K.. rate=8% heat=+350 | Sodium back to neon: Na-23(p,a)Ne-20 closes the neon-sodium cycle
 LAVA(ALUM) => SLCN + PHOT(violet) ; hit=PROT T=5000K.. rate=5% heat=+400 | Aluminium to silicon in stars: Al-27(p,g)Si-28
 FLSH => FLSH ; hit=PROT v=..2.5 rate=25% heat=+120 | Bragg peak: A proton drops most of its energy where it stops, so therapy beams spare the tissue in front
-VIRS => none ; hit=PROT keep rate=25% heat=+5 | Proton beam kills virus: Heavy ionisation shreds genetic material
+@any_virus => none ; hit=PROT keep rate=25% heat=+5 | Proton beam kills virus: Heavy ionisation shreds genetic material
 SICN => SLCN + H2 ; hit=PROT T=670K.. rate=5% press=+0.5 | Hydrogen splits a wafer: Implanted hydrogen blisters and lifts off a thin slice, the Smart Cut process
 GOLD => QGPP ; hit=PROT v=7.. rate=20% press=+15 temp=9999K | Quark-gluon plasma: Heavy nuclei hit at near light speed melt into free quarks
 COPR => ZINC + NEUT + POSI ; hit=PROT v=2.. rate=3% | Proton knocks copper to zinc: Cu-63(p,n)Zn-63, a common beam-stop activation
@@ -177,7 +179,7 @@ LAVA(CRBN) + LAVA(CRBN) => NEON + none + ALPH ; T=8800K.. P=110.. rate=3% heat=+
 NEON => O2 + ALPH ; light=uv|violet T=9200K.. P=60.. rate=10% heat=+300 | Neon burning: Gammas strip neon back to oxygen, and the loose alpha feeds what is left
 O2 + O2 => SLCN + none + ALPH ; T=9400K.. P=120.. rate=3% heat=+1500 press=+15 | Oxygen burning: O-16 pairs make silicon and helium
 LAVA(SLCN) + HELI => LAVA(IRON) + none + PHOT(red)*2 ; T=9500K.. P=130.. rate=5% heat=+300 | Silicon burning: The last fuel, spent in about one day before a star's core falls in
-LAVA(LITH) + H2 => HELI + HELI ; T=3500K.. P=40.. rate=5% heat=+900 | Brown dwarf lithium test: Lithium still showing in a dim star means it is too light to be a true one
+LAVA(LITH) + H2 => HELI + HELI ; T=3500K.. P=46.. rate=5% heat=+900 | Brown dwarf lithium test: Lithium still showing in a dim star means it is too light to be a true one
 LAVA(LITH) + D2 => ALPH + ALPH ; T=4500K.. P=30.. rate=8% heat=+3000 press=+14 | Lithium-6 and deuterium: 22 MeV with no neutrons in the main branch
 LID => ALPH + NEUT + D2 ; T=4500K.. P=35.. rate=12% heat=+3500 press=+25 | Thermonuclear ignition: Solid fusion fuel lit by the squeeze and heat of a fission primary
 D2 + TRIT => HELI + none + NEUT ; T=..1500K P=..2 spark rate=1% heat=+30 | Sealed neutron tube: Oil wells are logged with pencil-sized accelerators that fuse a little gas at a time
@@ -187,7 +189,7 @@ D2 + O2 => DEUT + none + FIRE ; T=850K.. P=..20 rate=15% heat=+900 press=+2 | He
 
 # Decay and storage
 TRIT => HE3 + ELEC ; T=..3000K rate=0.02% | Tritium decay: Half-life 12.3 years, the main source of helium-3
-AMER => NEPT + ALPH + PHOT(violet) ; rate=0.004% | Americium decay: Am-241 becomes neptunium-237 over 432 years
+AMER => NEPT + ALPH + PHOT(violet) ; rate=0.001% | Americium decay: Am-241 becomes neptunium-237 over 432 years
 RADM => RADN + ALPH ; rate=0.01% heat=+60 | Radium decay: Radium keeps itself warmer than its surroundings
 RADN => POLO + ALPH ; rate=0.04% | Radon to polonium: Rn-222 lasts 3.8 days, then its solid daughters stick to whatever is near
 POLO => LEAD + ALPH ; rate=0.02% heat=+150 | Polonium to lead: Po-210 becomes lead-206, the end of the uranium chain
@@ -252,7 +254,7 @@ LEAD + BSMH => LBE + LBE ; T=398K.. rate=5% heat=-10 | Eutectic melting: Two met
 LBE + IRON => LBE + BRMT ; T=620K..760K rate=0.6% | Liquid metal cracks steel: Liquid lead-bismuth creeps along grain edges and embrittles steel
 LBE + O2 => LEAD ; T=780K.. rate=2% heat=+40 tint=#C9A227 | Coolant slag: Too much oxygen makes lead oxide crust that blocks the channels
 POLO + LBE => none + LBE ; T=420K.. rate=5% heat=+30 | Polonium dissolves in coolant: Lead polonide keeps most of the poison in the metal
-CADM + CORM => SMKE + CORM ; T=1040K.. rate=10% | Cadmium rods melt: Control metal boils away before the fuel melts, leaving nothing to stop the reaction
+@hot_cadmium + CORM => SMKE + CORM ; T=1040K.. rate=10% | Cadmium rods melt: Control metal boils away before the fuel melts, leaving nothing to stop the reaction
 TCHN + O2 => none + SMKE ; T=580K.. rate=3% tint=#E8D7A0 | Technetium boils off: Its oxide Tc2O7 boils at 311 C and escapes from waste melters
 BERY + O2 => CRMC + FIRE + PHOT(any) ; T=1250K.. rate=5% heat=+900 | Beryllium burns: Beryllium powder gives more heat per gram than almost any metal
 @hot_sand + LAVA(COPR) => TRNT ; T=1500K.. P=50.. rate=10% tint=#A6403A | Quasicrystal from a bomb: Red trinitite holds a five-fold crystal that should not exist, found in 2021
@@ -306,7 +308,7 @@ WATR => ICEI + WTRV ; T=268K..280K P=..-4 rate=2% heat=-4 | Triple point: In a v
 DRIC + ETHN => CO2 + ETHN ; T=196K.. rate=10% heat=-15 | Dry ice slush bath: A lab bath that holds at -72 C
 DRIC + WATR => CO2 + WATR + FOG ; T=225K.. rate=10% press=+0.6 heat=-8 | Dry ice geyser: The fog is water, not carbon dioxide
 RBDM => BOSE ; T=..0.5K rate=5% temp=0.0002K | Ultracold rubidium: JILA, 1995: 2000 atoms fell into a single quantum state
-BOSE => RBDM ; T=1K.. rate=25% | Condensate warms up: A millionth of a degree is enough to ruin it
+BOSE => RBDM ; T=1K.. rate=3% | Condensate warms up: A millionth of a degree is enough to ruin it
 BOSE + MGNT => EMBR + MGNT + EMBR*2 ; spark rate=25% press=-3 | Bosenova: Flip the field and the condensate implodes, then bursts like a tiny supernova
 BOSE + BOSE => LRBD + BOSE ; P=1.. rate=2% heat=+3 | Three-body loss: Crowded atoms bond into molecules, and the energy throws them out
 HELI + LAVA(IRON) => HELI + LAVA(IRON) ; T=1300K.. rate=20% heat=-60 | Helium cools the quench: Helium carries heat six times better than air and cools sprayed metal drops into glass

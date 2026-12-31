@@ -56,7 +56,7 @@ desc = "Liquid helium. The coldest coolant, boils with a rush of gas."
 boil = ["4.4K", "HELI"]
 temp = "1.8K"
 weight = 5
-heat_conduct = 251
+heat_conduct = 8
 menu = "liquids"
 
 [LHYD]
@@ -95,6 +95,7 @@ color = "#C77DFF"
 desc = "Muon. A heavy electron that can cause fusion in cold gas."
 life = 400
 speed = 3.5
+penetrates = true
 menu = "radioactive"
 
 [LID]
