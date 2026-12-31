@@ -6,6 +6,7 @@
 <title>Cracker1000's Mod</title>
 <meta name="description" content="Cracker1000's Mod for The Powder Toy (v55.1), compiled to WebAssembly and running in your browser.">
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="book.css">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#171a1f">
 <link rel="icon" href="icons/icon-192.png" type="image/png">
@@ -20,6 +21,7 @@
 		<button type="button" id="btn-export" disabled title="Your saves and stamps: open, rename, download or delete them">My saves…</button>
 		<button type="button" id="btn-record" disabled title="Record a video or GIF of the game, or take a screenshot">Record…</button>
 		<button type="button" id="btn-challenges" disabled title="Puzzles to solve with a limited set of elements">Challenges…</button>
+		<button type="button" id="btn-book" disabled title="Every new reaction, the best ones first: search them, and get the ingredients in hand">Reactions…</button>
 		<button type="button" id="btn-rewind" disabled aria-controls="rewind-bar" aria-expanded="false" title="Go back up to 30 seconds (Shift+Backspace)">Rewind</button>
 		<button type="button" id="btn-sound" disabled aria-pressed="false" title="Sound effects for sparks, fire, explosions, steam and acid">Sound: off</button>
 		<input type="range" id="sound-volume" min="0" max="100" value="60" aria-label="Sound volume" title="Sound volume" hidden>
@@ -62,6 +64,17 @@
 		<button type="button" id="challenge-stop">Stop</button>
 	</span>
 	<p id="challenge-text"></p>
+</section>
+
+<section id="recipe-bar" aria-label="Reaction to try" hidden>
+	<strong id="recipe-title"></strong>
+	<span id="recipe-tiles"></span>
+	<span id="recipe-how" role="status"></span>
+	<span class="recipe-actions">
+		<button type="button" id="recipe-done" title="Tick it off in the book">It worked</button>
+		<button type="button" id="recipe-back">Back to the book</button>
+		<button type="button" id="recipe-close">Close</button>
+	</span>
 </section>
 
 <nav id="touch-bar" aria-label="Touch controls" hidden>
@@ -141,6 +154,31 @@
 			<ul id="challenge-list"></ul>
 		</div>
 		<p class="dialog-buttons"><button value="close">Close</button></p>
+	</form>
+</dialog>
+
+<dialog id="book-dialog" aria-labelledby="book-title">
+	<form method="dialog">
+		<div class="book-head">
+			<h2 id="book-title">Reactions</h2>
+			<span id="book-score" class="hint"></span>
+			<button value="close">Close</button>
+			<div class="book-tools">
+				<input type="search" id="book-search" placeholder="Element or word, such as WATR or glow" aria-label="Search all reactions" autocomplete="off" spellcheck="false" autofocus>
+				<button type="button" id="book-element" title="Show every element again" hidden></button>
+				<select id="book-effect" aria-label="What it does or needs"><option value="">Any kind</option></select>
+				<label><input type="checkbox" id="book-untried"> Not tried yet</label>
+				<button type="button" id="book-random">Surprise me</button>
+			</div>
+		</div>
+		<div class="book-body">
+			<nav id="book-chapters" aria-label="Chapters"></nav>
+			<div class="book-page">
+				<p id="book-count" class="hint" role="status"></p>
+				<p id="book-about" hidden></p>
+				<ul id="book-list" aria-label="Reactions"></ul>
+			</div>
+		</div>
 	</form>
 </dialog>
 
@@ -231,5 +269,6 @@
 
 <script src="vendor/gifenc.js"></script>
 <script src="tpt-web.js"></script>
+<script src="book.js"></script>
 </body>
 </html>
