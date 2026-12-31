@@ -76,7 +76,6 @@ void SearchController::Exit()
 	searchView->CloseActiveWindow();
 	if (onDone)
 		onDone();
-	//HasExited = true;
 }
 
 SearchController::~SearchController()

@@ -1103,7 +1103,7 @@ int GameController::GetNumMenus(bool onlyEnabled)
 	if (onlyEnabled)
 	{
 		// Only the classic side-bar column: scripts use this number to put their own buttons above the
-		// menu buttons (manager.lua, tptmp.lua), and the menus from SC_ORGANIC on are in a second column.
+		// menu buttons (manager.lua), and the menus from SC_ORGANIC on are in a second column.
 		std::vector<Menu*> menuList = gameModel->GetMenuList();
 		for (int i = 0; i < (int)menuList.size() && i < SC_ORGANIC; i++)
 			if (menuList[i]->GetVisible())

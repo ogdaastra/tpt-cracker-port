@@ -291,7 +291,6 @@ void Textbox::Tick(float dt)
 	unsigned long time_pls = Platform::GetTime();
 	if ((keyDown || characterDown) && repeatTime <= time_pls)
 	{
-		//OnVKeyPress(keyDown, characterDown, false, false, false);
 		repeatTime = Platform::GetTime()+30;
 	}
 }
