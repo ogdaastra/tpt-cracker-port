@@ -430,7 +430,7 @@ IODN + POTO => none + POTO ; rate=20% tint=#101040 | Starch blue-black
 @iodine + THIO => none ; cat=@water rate=10% | Thiocyanate bleaches the colour out of wet iodine
 @iodine + H2O2 => @iodine + O2 ; cat=@water rate=20% heat=+20 | Iodide-catalysed, elephant's toothpaste
 IODV + H2 => ACID ; T=300C.. cat=PTNM rate=5% | Iodine and hydrogen meet over platinum: H2 + I2 -> 2 HI
-CHLR + @bromine => none + ACID ; cat=SLTW rate=3% | Chlorine water carries bromine away
+CHLR + @bromine => none + ACID ; cat=DSTW rate=3% | Chlorine water carries bromine away
 CHLR + SALT => CHLR + ACID ; T=50C.. cat=VITR rate=1% | Salt, chlorine and vitriol: the old muriatic acid works
 @bromine + IRON => none + FECL ; T=50C.. rate=6% heat=+100 tint=#601008 | Warm iron dissolves in bromine to a dark bromide
 @bromine + H2 => ACID ; T=150C.. cat=PTNM rate=8% heat=+60 | Bromine and hydrogen over platinum make hydrobromic acid
@@ -478,7 +478,7 @@ VITR + PBOX + LEAD => WATR + CMPD(LEAD) + CMPD(LEAD) ; rate=1% tint=#FFFFFF zap 
 VITR + ALUM => VITR + ALUM ; spark rate=5% tint=#C0C0E0 | Anodising: current thickens the oxide skin of aluminium
 VITR + PTNM => H2O2 + PTNM ; T=..10C spark rate=5% | Persulfate route, the original peroxide plant
 BASE + NIKL => O2 + NIKL + H2 ; spark rate=15% | Alkaline electrolyser
-BASE + @sodium => SODM + @sodium + O2 ; T=320C.. spark rate=3% | Current through melted lye frees sodium, as Davy did in 1807
+BASE + GRPH => SODM + GRPH + O2 ; T=320C.. spark rate=3% | Current through melted lye frees sodium, as Davy did in 1807
 HFAC + NIKL => FLRN + NIKL + H2 ; spark rate=5% | Moissan's cell, the only way to free fluorine
 MGOX + GRPH => MGSM + CO2 ; spark cat=LAVA(SALT) rate=5% | Electrolytic magnesium, dissolved in molten salt because magnesia will not melt
 LAVA(ALUM) + CRBN => LAVA(ALUM) + CO2 ; spark cat=O2 rate=5% | Hall-Heroult anodes burning away
