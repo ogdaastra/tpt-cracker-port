@@ -23,7 +23,8 @@ function handler(req, res) {
 		res.writeHead(404, { 'Content-Type': 'text/plain' });
 		return res.end('not found');
 	}
-	res.writeHead(200, { 'Content-Type': MIME[path.extname(file)] || 'application/octet-stream', 'Cache-Control': 'no-cache' });
+	res.writeHead(200, { 'Content-Type': MIME[path.extname(file)] || 'application/octet-stream', 'Cache-Control': 'no-cache',
+		'Cross-Origin-Opener-Policy': 'same-origin', 'Cross-Origin-Embedder-Policy': 'require-corp' });
 	fs.createReadStream(file).pipe(res);
 }
 
