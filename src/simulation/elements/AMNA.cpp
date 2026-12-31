@@ -61,11 +61,6 @@ static int update(UPDATE_FUNC_ARGS) {
 				parts[ID(r)].temp += 1.0f;
 				return 1;
 			}
-			else if (sim->elements[rt].Properties & PROP_WATER) {
-				sim->part_change_type(ID(r), x + rx, y + ry, PT_SOAP);
-				sim->part_change_type(i, x, y, PT_SOAP);
-				return 1;
-			}
 			else if (rt == PT_PLNT)
 				sim->part_change_type(ID(r), x + rx, y + ry, PT_VINE);
 		}
