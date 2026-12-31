@@ -1,1 +1,516 @@
 # New elements of the inorganic pack. Ids 400-499 (see docs/CHEMISTRY.md).
+
+[MGSM]
+id = 400
+state = "metal"
+color = "#C8CCD0"
+desc = "Magnesium ribbon. Conducts. Burns blinding white."
+melt = "650C"
+hardness = 20
+heat_conduct = 240
+menu = "metals"
+
+[KALI]
+id = 401
+state = "powder"
+color = "#B8B4C8"
+desc = "Potassium. Soft, lilac flame, worse tempered than sodium."
+melt = "63.5C"
+conducts = true
+weight = 26
+falldown = 1
+menu = "metals"
+
+[SILV]
+id = 402
+state = "metal"
+color = "#E4E6EA"
+desc = "Silver. Best conductor here, tarnishes."
+melt = "961C"
+hardness = 2
+menu = "metals"
+
+[NIKL]
+id = 403
+state = "metal"
+color = "#B9B49A"
+desc = "Nickel. Corrosion resistant, hydrogen catalyst."
+melt = "1455C"
+hardness = 4
+menu = "metals"
+
+[CHRM]
+id = 404
+state = "metal"
+color = "#D6DEE6"
+desc = "Chromium. Mirror bright, shrugs off nitric acid."
+melt = "1907C"
+hardness = 2
+menu = "metals"
+
+[MNGN]
+id = 405
+state = "powder"
+color = "#8E8680"
+desc = "Manganese. Brittle, steel additive."
+melt = "1246C"
+hardness = 10
+weight = 88
+conducts = true
+menu = "metals"
+
+[GALM]
+id = 406
+state = "liquid"
+color = "#C4CCD8"
+desc = "Gallium. Stays liquid well below its melting point. Eats aluminium from the inside."
+freeze = "5C"
+temp = "25C"
+conducts = true
+weight = 88
+heat_conduct = 200
+menu = "liquids"
+
+[NAKA]
+id = 407
+state = "liquid"
+color = "#D0D0D8"
+desc = "NaK, the sodium-potassium alloy that stays liquid at room temperature. Conducts."
+freeze = "-12.6C"
+conducts = true
+weight = 27
+heat_conduct = 230
+menu = "liquids"
+
+[IODN]
+id = 408
+state = "powder"
+color = "#3A2A4A"
+desc = "Iodine crystals. Sublime to violet vapour when warm."
+sublime = ["95C", "IODV"]
+weight = 85
+
+[IODV]
+id = 409
+state = "gas"
+color = "#8A3FC0"
+desc = "Iodine vapour. Settles back as IODN when cool."
+condense = ["60C", "IODN"]
+diffusion = 0.5
+gravity = 0.03
+weight = 3
+deadly = true
+menu = "gases"
+
+[BRMV]
+id = 410
+state = "gas"
+color = "#A03008"
+desc = "Bromine vapour. Runs back to liquid when cool."
+condense = ["50C", "BRMN"]
+gravity = 0.05
+weight = 3
+deadly = true
+menu = "gases"
+
+[BRMN]
+id = 411
+state = "liquid"
+color = "#8A2408"
+desc = "Bromine. Heavy red-brown liquid."
+freeze = "-7C"
+boil = ["59C", "BRMV"]
+weight = 60
+deadly = true
+menu = "liquids"
+
+[HNO3]
+id = 412
+state = "liquid"
+color = "#F0E8A0"
+desc = "Nitric acid."
+freeze = "-42C"
+boil = ["121C", "NO2"]
+weight = 32
+deadly = true
+menu = "liquids"
+
+[VITR]
+id = 413
+state = "liquid"
+color = "#E8E4D0"
+desc = "Oil of vitriol, concentrated sulfuric acid. Thirsty."
+freeze = "-15C"
+weight = 45
+deadly = true
+falldown = 2
+advection = 0.4
+menu = "liquids"
+
+[HFAC]
+id = 414
+state = "liquid"
+color = "#D8F0E8"
+desc = "Hydrofluoric acid. The one acid glass cannot hold."
+freeze = "-60C"
+boil = ["112C", "CAUS"]
+weight = 31
+deadly = true
+menu = "liquids"
+
+[CLF3]
+id = 415
+state = "liquid"
+color = "#D8F0A0"
+desc = "Chlorine trifluoride. Sets fire to sand, water and firebrick."
+freeze = "-76C"
+temp = "5C"
+weight = 44
+deadly = true
+menu = "liquids"
+
+[NO2]
+id = 416
+state = "gas"
+color = "#A04A18"
+desc = "Nitrogen dioxide, brown fume. Pales to N2O4 when cold."
+condense = "-11C"
+gravity = 0.04
+weight = 2
+deadly = true
+menu = "gases"
+
+[SO2]
+id = 417
+state = "gas"
+color = "#D8D8C0"
+desc = "Sulfur dioxide."
+condense = "-10C"
+freeze = "-72C"
+gravity = 0.05
+weight = 2
+deadly = true
+menu = "gases"
+
+[H2S]
+id = 418
+state = "gas"
+color = "#C8C890"
+desc = "Hydrogen sulfide. Flammable, blackens metals."
+condense = "-60C"
+freeze = "-85C"
+deadly = true
+menu = "gases"
+
+[KMNO]
+id = 419
+state = "powder"
+color = "#4A0A50"
+desc = "Potassium permanganate."
+weight = 78
+
+[DCHR]
+id = 420
+state = "powder"
+color = "#F07818"
+desc = "Ammonium dichromate. The tabletop volcano."
+weight = 76
+
+[NITE]
+id = 421
+state = "powder"
+color = "#F0F0E8"
+desc = "Saltpetre, potassium nitrate."
+weight = 74
+
+[KCLO]
+id = 422
+state = "powder"
+color = "#F8F8FF"
+desc = "Potassium chlorate. Very eager oxidiser."
+weight = 76
+
+[RUST]
+id = 423
+state = "powder"
+color = "#A0421C"
+desc = "Iron oxide."
+melt = "1565C"
+weight = 85
+
+[CUOX]
+id = 424
+state = "powder"
+color = "#201818"
+desc = "Copper oxide."
+melt = "1326C"
+weight = 88
+
+[ZNOX]
+id = 425
+state = "powder"
+color = "#F4F4F0"
+desc = "Zinc oxide. Turns yellow when hot, white again when cold."
+weight = 84
+
+[MGOX]
+id = 426
+state = "powder"
+color = "#FAFAFA"
+desc = "Magnesia. Refractory, does not melt."
+weight = 72
+heat_conduct = 60
+hardness = 2
+
+[PBOX]
+id = 427
+state = "powder"
+color = "#E08020"
+desc = "Litharge, lead oxide."
+melt = "888C"
+weight = 92
+
+[MNO2]
+id = 428
+state = "powder"
+color = "#2A2420"
+desc = "Manganese dioxide. Catalyst and battery filler."
+weight = 84
+
+[CHOX]
+id = 429
+state = "powder"
+color = "#3E7A3A"
+desc = "Chromium oxide, fluffy green."
+melt = "2435C"
+weight = 60
+gravity = 0.12
+advection = 0.9
+
+[SLFD]
+id = 430
+state = "powder"
+color = "#1C1C22"
+desc = "Metal sulfide, black."
+melt = "1180C"
+weight = 86
+
+[AGNO]
+id = 431
+state = "powder"
+color = "#F0F4F8"
+desc = "Silver nitrate, lunar caustic."
+weight = 80
+
+[AGCL]
+id = 432
+state = "powder"
+color = "#F4F0F4"
+desc = "Silver chloride. Darkens in light."
+melt = "455C"
+weight = 84
+
+[CUSO]
+id = 433
+state = "powder"
+color = "#1E6AE0"
+desc = "Copper sulfate, blue crystals (holds water)."
+weight = 74
+
+[CUSA]
+id = 434
+state = "powder"
+color = "#E8ECF0"
+desc = "Copper sulfate dried out, white. Goes blue at a hint of water."
+weight = 76
+
+[CBCL]
+id = 435
+state = "powder"
+color = "#D04A80"
+desc = "Cobalt chloride. Pink when damp, blue when dry."
+weight = 77
+
+[FECL]
+id = 436
+state = "liquid"
+color = "#8A5A10"
+desc = "Ferric chloride etchant."
+freeze = "-50C"
+weight = 40
+conducts = true
+menu = "liquids"
+
+[PBIO]
+id = 437
+state = "powder"
+color = "#FFD818"
+desc = "Lead iodide, golden plates."
+weight = 70
+gravity = 0.08
+advection = 0.8
+
+[CARB]
+id = 438
+state = "powder"
+color = "#686058"
+desc = "Calcium carbide."
+melt = "2160C"
+weight = 74
+
+[AZID]
+id = 439
+state = "powder"
+color = "#F0F0F0"
+desc = "Sodium azide, the airbag charge."
+weight = 72
+menu = "explosives"
+
+[NTI3]
+id = 440
+state = "powder"
+color = "#40281C"
+desc = "Nitrogen triiodide. A touch sets it off once dry."
+weight = 70
+menu = "explosives"
+
+[WGLS]
+id = 441
+state = "liquid"
+color = "#DCE8EC"
+desc = "Water glass, sodium silicate solution."
+freeze = "-5C"
+weight = 48
+falldown = 2
+advection = 0.3
+menu = "liquids"
+
+[GRDN]
+id = 442
+state = "solid"
+color = "#60C0A0"
+desc = "Chemical garden tendril. Hollow mineral tube, takes the colour of its metal."
+hardness = 0
+
+[PRBL]
+id = 443
+state = "powder"
+color = "#10306A"
+desc = "Prussian blue."
+weight = 70
+
+[FCYN]
+id = 444
+state = "powder"
+color = "#F0E060"
+desc = "Potassium ferrocyanide, yellow prussiate."
+weight = 72
+hardness = 0
+
+[THIO]
+id = 445
+state = "powder"
+color = "#F4F4F4"
+desc = "Potassium thiocyanate."
+weight = 72
+
+[HGSC]
+id = 446
+state = "powder"
+color = "#E8E8E0"
+desc = "Mercury thiocyanate."
+weight = 82
+
+[SNKE]
+id = 447
+state = "solid"
+color = "#C0A050"
+desc = "Pharaoh's serpent. Light brittle foam."
+crush = [2, "DUST"]
+hardness = 5
+heat_conduct = 10
+
+[CAUR]
+id = 448
+state = "liquid"
+color = "#F0B818"
+desc = "Chloroauric acid, dissolved gold."
+freeze = "-30C"
+weight = 42
+deadly = true
+menu = "liquids"
+
+[NICB]
+id = 449
+state = "gas"
+color = "#D0D8D8"
+desc = "Nickel carbonyl. Deadly, plates nickel on anything hot."
+condense = "43C"
+temp = "50C"
+deadly = true
+menu = "gases"
+
+[VAN5]
+id = 450
+state = "liquid"
+color = "#F0D020"
+desc = "Vanadium solution, +5, yellow. Reducing it runs through blue and green to violet."
+freeze = "-10C"
+weight = 33
+menu = "liquids"
+hardness = 0
+
+[VAN4]
+id = 451
+state = "liquid"
+color = "#3060D0"
+desc = "Vanadium solution, +4, blue."
+freeze = "-10C"
+weight = 33
+menu = "liquids"
+hardness = 0
+
+[VAN3]
+id = 452
+state = "liquid"
+color = "#308050"
+desc = "Vanadium solution, +3, green."
+freeze = "-10C"
+weight = 33
+menu = "liquids"
+hardness = 0
+
+[VAN2]
+id = 453
+state = "liquid"
+color = "#8040C0"
+desc = "Vanadium solution, +2, violet. Air turns it back."
+freeze = "-10C"
+weight = 33
+menu = "liquids"
+hardness = 0
+
+[CUAM]
+id = 454
+state = "liquid"
+color = "#1420A0"
+desc = "Copper ammine, Schweizer's reagent. Deep blue, dissolves cellulose."
+freeze = "-15C"
+weight = 31
+deadly = true
+menu = "liquids"
+
+[CMPD]
+id = 455
+state = "powder"
+color = "#D8D8D8"
+desc = "Metal compound. Its ctype is the metal inside, its colour depends on what made it."
+weight = 80
+
+[PRIM]
+id = 456
+state = "powder"
+color = "#E0E0D8"
+desc = "Primary explosive: azides, acetylides, fulminating gold. A knock sets it off. Its ctype is the metal."
+weight = 72
+menu = "explosives"
