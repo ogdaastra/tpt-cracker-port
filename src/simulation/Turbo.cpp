@@ -1,6 +1,7 @@
 // Turbo mode: the particle update on several threads. How it works and why it is safe: Turbo.h.
 #include "Simulation.h"
 #include "Turbo.h"
+#include "Sleep.h"
 #include "ElementClasses.h"
 #include "Gravity.h"
 #include "magnetics/magnetics.h"
@@ -139,13 +140,16 @@ struct WorkerArg
 void SortPiece(TurboState &st, int, int chunk)
 {
 	auto *sim = st.sim;
-	int n = st.lastActive + 1;
-	int i0 = int(int64_t(n) * chunk / TURBO_CHUNKS), i1 = int(int64_t(n) * (chunk + 1) / TURBO_CHUNKS);
+	// pieces of the bitmap of particles awake
+	int n = (st.lastActive >> 6) + 1;
+	int w0 = int(int64_t(n) * chunk / TURBO_CHUNKS), w1 = int(int64_t(n) * (chunk + 1) / TURBO_CHUNKS);
 	const int cw = XRES / CELL;
 	auto &special = st.chunkSpecial[chunk];
 	special.clear();
-	for (int i = i0; i < i1; i++)
+	for (int w = w0; w < w1; w++)
+	for (uint64_t bits = sim->sleepAwake[w]; bits; bits &= bits - 1)
 	{
+		int i = w * 64 + __builtin_ctzll(bits);
 		auto &p = sim->parts[i];
 		int t = p.type;
 		if (!t)
@@ -177,12 +181,15 @@ void RecalcPiece(TurboState &st, int, int chunk)
 		piece.elementCount.assign(PT_NUM, 0);
 	bool lifeDec = st.lifeDec && (!sim->sys_pause || sim->framerender);
 	auto &elements = sim->elements;
+	auto *sleep = sim->sleep && sim->sleep->visiting ? sim->sleep : nullptr;
 	for (int i = i0; i < i1; i++)
 	{
 		auto &p = sim->parts[i];
 		int t = p.type;
 		if (!t)
 		{
+			if (sleep && (__atomic_load_n(&sleep->awake[i >> 6], __ATOMIC_RELAXED) >> (i & 63) & 1))
+				__atomic_fetch_and(&sleep->awake[i >> 6], ~(uint64_t(1) << (i & 63)), __ATOMIC_RELAXED); // a word may be shared
 			if (piece.freeTail < 0)
 				piece.freeHead = i;
 			else
@@ -194,6 +201,8 @@ void RecalcPiece(TurboState &st, int, int chunk)
 		bool inBounds = x >= 0 && y >= 0 && x < XRES && y < YRES;
 		piece.lastUsed = i;
 		piece.count++;
+		if (sleep && inBounds && (__atomic_load_n(&sleep->awake[i >> 6], __ATOMIC_RELAXED) >> (i & 63) & 1))
+			sleep->Visit(sleep->visitors[chunk], i, t, x, y);
 		if (recount && t >= 0 && t < PT_NUM && elements[t].Enabled)
 			piece.elementCount[t]++;
 		// the same as RecalcFreeParticles from here
@@ -520,8 +529,8 @@ bool Simulation::TurboFrame()
 	// fields that act on everything at once, and water equalisation, keep the whole frame on one thread
 	if (emfield->isEnabled || stressField->enabled || water_equal_test)
 		return false;
-	// too few particles to be worth sorting into tiles (NUM_PARTS: counted by RecalcFreeParticles this frame)
-	if (NUM_PARTS < TURBO_MIN_PARTICLES)
+	// too few particles to be worth sorting into tiles (those asleep aren't updated)
+	if (!sleep || sleep->awakeCount < TURBO_MIN_PARTICLES)
 		return false;
 	auto &st = TurboStateFor();
 
@@ -690,6 +699,8 @@ bool Simulation::TurboFrame()
 		ts.soundVanished.assign(PT_NUM, 0);
 		ts.lastActive = -1;
 		ts.specialTouched = 0;
+		ts.woken.clear();
+		ts.changed.resize(sleep->changed.size());
 	}
 
 	double t1 = TurboNow();
@@ -723,6 +734,11 @@ bool Simulation::TurboFrame()
 		}
 		parts_lastActiveIndex = std::max(parts_lastActiveIndex, ts.lastActive);
 		specialTouched += ts.specialTouched;
+		for (size_t w = 0; w < ts.changed.size(); w++)
+			sleep->changed[w] |= ts.changed[w];
+		std::fill(ts.changed.begin(), ts.changed.end(), 0);
+		for (int i : ts.woken)
+			sleepAwake[i >> 6] |= uint64_t(1) << (i & 63);
 	}
 	int parallelParticles = 0, deferredMoves = 0;
 	for (auto it = st.tiles.rbegin(); it != st.tiles.rend(); ++it)

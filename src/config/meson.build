@@ -7,3 +7,6 @@ endif
 if get_option('build_font')
 	subdir('font')
 endif
+if get_option('build_bench')
+	subdir('bench')
+endif

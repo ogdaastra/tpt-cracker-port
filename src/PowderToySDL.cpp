@@ -1647,6 +1647,7 @@ extern "C"
 			return 0;
 		auto *sim = webGameController->GetModel()->GetSimulation();
 		int pushed = 0;
+		sim->NoteOutsideChange();
 		for (int i = 0; i <= sim->parts_lastActiveIndex; i++)
 		{
 			auto &part = sim->parts[i];

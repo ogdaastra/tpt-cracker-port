@@ -47,6 +47,7 @@ class Air;
 class EMField;
 class GameSave;
 class StressField;
+struct SleepState;
 
 class Simulation
 {
@@ -110,6 +111,65 @@ public:
 	void TurboUpdateList(const int *list, int count);
 	void TurboFree();
 
+	// Settled particles are left out of the frame in turbo mode (Sleep.h, Sleep.cpp)
+	bool sleepEnabled = true;
+	SleepState *sleep = nullptr;
+	uint64_t *sleepAwake = nullptr, *sleepChanged = nullptr; // its bitmaps, null when turbo mode is off
+	int sleepRowWords = 0;
+	bool sleepPicture = true; // draw the particles asleep from a kept picture (off in tests)
+	unsigned int sleepRules = 0; // counts the times the elements' properties may have changed (init_can_move)
+	bool SleepFrameStart(bool do_life_dec);
+	void SleepReset(); // the particles were replaced, or the rules they settled under changed
+	void NoteOutsideChange(); // tools or scripts may have changed any particle
+	void SleepAir();
+	int SleepAudit(std::vector<int> &wrongByType); // checks that updating the sleepers now would change nothing
+	void SleepBlockAir();
+	// Something about particle i, at (x, y), changed: it and its neighbours need updating next frame
+	void NoteChanged(int i, int x, int y)
+	{
+		if (!sleepAwake)
+			return;
+		uint64_t pixelBit = uint64_t(1) << (x & 63), partBit = uint64_t(1) << (i & 63);
+		if (turboThread)
+		{
+			turboThread->changed[y * sleepRowWords + (x >> 6)] |= pixelBit;
+			if (!(sleepAwake[i >> 6] & partBit))
+				turboThread->woken.push_back(i);
+		}
+		else
+		{
+			sleepChanged[y * sleepRowWords + (x >> 6)] |= pixelBit;
+			sleepAwake[i >> 6] |= partBit;
+		}
+	}
+	// The next particle awake from k on, or one past the last particle (turbo mode)
+	int NextAwake(int k) const
+	{
+		int last = parts_lastActiveIndex >> 6;
+		int w = k >> 6;
+		if (w > last)
+			return parts_lastActiveIndex + 1;
+		uint64_t bits = sleepAwake[w] >> (k & 63);
+		if (bits)
+			return k + __builtin_ctzll(bits);
+		while (++w <= last)
+			if (sleepAwake[w])
+				return w * 64 + __builtin_ctzll(sleepAwake[w]);
+		return parts_lastActiveIndex + 1;
+	}
+
+private:
+	void SleepTypes();
+	bool SleepAllowed(int i);
+	void SleepCell(int cx, int cy);
+	void SleepWakeAll();
+	void SleepFullRecalc(bool do_life_dec);
+	void SleepPlace(bool do_life_dec);
+	void SleepWatch();
+	bool SleepUsable() const;
+	static bool SleepLocalUpdate(const ByteString &id);
+
+public:
 	// The shared counters a particle update changes; in parallel they are kept per thread and added up after
 	void CountElement(int t, int delta)
 	{

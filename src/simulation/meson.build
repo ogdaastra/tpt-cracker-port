@@ -1,5 +1,6 @@
 simulation_files = files(
 	'Air.cpp',
+	'AirFast.cpp',
 	'Element.cpp',
 	'ElementClasses.cpp',
 	'GOLString.cpp',
@@ -11,6 +12,7 @@ simulation_files = files(
 	'SimulationData.cpp',
 	'ToolClasses.cpp',
 	'Simulation.cpp',
+	'Sleep.cpp',
 	'Turbo.cpp',
 	'SnapshotDelta.cpp',
 	'Rewind.cpp',

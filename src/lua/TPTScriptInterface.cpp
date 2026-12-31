@@ -260,6 +260,7 @@ AnyType TPTScriptInterface::tptS_set(std::deque<String> * words)
 	AnyType value = eval(words);
 
 	Simulation * sim = m->GetSimulation();
+	sim->NoteOutsideChange();
 	unsigned char * partsBlock = (unsigned char*)&sim->parts[0];
 
 	int returnValue = 0;
@@ -524,6 +525,7 @@ AnyType TPTScriptInterface::tptS_load(std::deque<String> * words)
 
 AnyType TPTScriptInterface::tptS_bubble(std::deque<String> * words)
 {
+	m->GetSimulation()->NoteOutsideChange();
 	//Arguments from stack
 	PointType bubblePosA = eval(words);
 	ui::Point bubblePos = bubblePosA.Value();
@@ -559,6 +561,7 @@ AnyType TPTScriptInterface::tptS_bubble(std::deque<String> * words)
 
 AnyType TPTScriptInterface::tptS_reset(std::deque<String> * words)
 {
+	m->GetSimulation()->NoteOutsideChange();
 	//Arguments from stack
 	StringType reset = eval(words);
 	String resetStr = reset.Value();

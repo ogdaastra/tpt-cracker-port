@@ -137,10 +137,9 @@ test('turbo: the Turbo button turns it on and off, says how many cores, and is k
 	await h.openGame(page);
 	const button = page.locator('#btn-turbo');
 	await expect(button).toBeEnabled();
-	await expect(button).toHaveText('Turbo: off');
-	expect(await call(page, 'tpt_turbo', 'number', ['number'], [-1])).toBe(0);
-	await button.click();
 	const threads = await page.evaluate(() => window.tptPage.turbo.threads);
+	expect(threads).toBeGreaterThan(1);
+	// on unless turned off, which is kept
 	await expect(button).toHaveText(`Turbo: on (${threads} cores)`);
 	await expect(button).toHaveAttribute('aria-pressed', 'true');
 	expect(await call(page, 'tpt_turbo', 'number', ['number'], [-1])).toBe(threads);
@@ -150,17 +149,24 @@ test('turbo: the Turbo button turns it on and off, says how many cores, and is k
 	await h.waitFrames(page, 20);
 	expect((await turboInfo(page)).frames, 'frames ran in turbo mode').toBeGreaterThan(before);
 	await h.saveScreenshot(page, '44-turbo-on');
-	await page.reload();
-	await page.waitForFunction(() => window.tptPage && window.tptPage.state === 'running', null, { timeout: 60_000 });
-	await expect(button).toHaveText(`Turbo: on (${threads} cores)`);
-	expect(await call(page, 'tpt_turbo', 'number', ['number'], [-1])).toBe(threads);
 	await button.click();
 	await expect(button).toHaveText('Turbo: off');
 	expect(await call(page, 'tpt_turbo', 'number', ['number'], [-1])).toBe(0);
+	await page.reload();
+	await page.waitForFunction(() => window.tptPage && window.tptPage.state === 'running', null, { timeout: 60_000 });
+	await expect(button).toHaveText('Turbo: off');
+	expect(await call(page, 'tpt_turbo', 'number', ['number'], [-1])).toBe(0);
+	await button.click();
+	await expect(button).toHaveText(`Turbo: on (${threads} cores)`);
+	expect(await call(page, 'tpt_turbo', 'number', ['number'], [-1])).toBe(threads);
 });
 
-test('turbo: the single-threaded build has no Turbo button to press', async ({ page }) => {
+test('turbo: the single-threaded build runs it on one core', async ({ page }) => {
 	await h.openGame(page, { query: 'threads=0' });
-	await expect(page.locator('#btn-turbo')).toBeDisabled();
-	await expect(page.locator('#btn-turbo')).toHaveText('Turbo: unavailable');
+	const button = page.locator('#btn-turbo');
+	await expect(button).toHaveText('Turbo: on (1 core)');
+	expect(await call(page, 'tpt_turbo', 'number', ['number'], [-1])).toBe(1);
+	await button.click();
+	await expect(button).toHaveText('Turbo: off');
+	expect(await call(page, 'tpt_turbo', 'number', ['number'], [-1])).toBe(0);
 });

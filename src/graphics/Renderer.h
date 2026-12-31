@@ -3,6 +3,7 @@
 #include "Config.h"
 #include "simulation/WorldGrid.h"
 
+#include <cstdint>
 #include <vector>
 
 #include "Graphics.h"
@@ -185,6 +186,14 @@ public:
 
 private:
 	int gridSize;
+
+	// The picture of the particles asleep (simulation/Sleep.h): each is worked out once, then only the particles
+	// awake are drawn one by one. painted: pixels whose colour in sleepPicture is right.
+	std::vector<pixel> sleepPicture;
+	std::vector<uint64_t> painted, drawn; // by pixel; by particle
+	std::vector<unsigned char> paintedCache; // graphicscache as it was when they were painted
+	unsigned int paintedWith[6] = {};
+	bool DrawSleepers();
 };
 
 #endif
