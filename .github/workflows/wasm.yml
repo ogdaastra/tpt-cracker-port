@@ -26,6 +26,9 @@ jobs:
     if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name != github.repository
     runs-on: ubuntu-24.04
     timeout-minutes: 45
+    defaults:
+      run:
+        shell: bash # with pipefail, so `| tee` doesn't hide a failure
     env:
       EMSDK_DIR: ${{ github.workspace }}/.cache/emsdk
       EM_COMPILER_WRAPPER: ccache
@@ -46,7 +49,7 @@ jobs:
       # The pinned SDK and dependency sysroots: built from the pinned sources again whenever one of these files changes
       - name: Restore the SDK and dependencies
         id: sysroot
-        uses: actions/cache@v4
+        uses: actions/cache/restore@v4
         with:
           path: |
             .cache/emsdk
@@ -60,8 +63,19 @@ jobs:
           ./wasm/build-deps.sh 2>&1 | tee build-deps.log
           WASM_THREADS=1 ./wasm/build-deps.sh 2>&1 | tee build-deps-mt.log
 
+      - name: Keep the SDK and dependencies
+        if: steps.sysroot.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: |
+            .cache/emsdk
+            !.cache/emsdk/downloads
+            build-wasm-deps
+          key: ${{ steps.sysroot.outputs.cache-primary-key }}
+
       # ccache reuses a compiled file when neither its source nor any header it includes has changed
-      - uses: actions/cache@v4
+      - name: Restore compiled files
+        uses: actions/cache/restore@v4
         with:
           path: .cache/ccache
           key: ccache-${{ github.run_id }}
@@ -79,8 +93,14 @@ jobs:
           ls -la dist dist/source
           ccache --show-stats
 
+      - name: Keep compiled files
+        uses: actions/cache/save@v4
+        with:
+          path: .cache/ccache
+          key: ccache-${{ github.run_id }}-${{ github.run_attempt }}
+
       - name: Offline ZIP
-        run: ./wasm/make-offline-zip.sh offline/cracker1000-mod-wasm-offline.zip
+        run: ./wasm/make-offline-zip.sh "$PWD/offline/cracker1000-mod-wasm-offline.zip"
 
       - name: Upload offline ZIP
         uses: actions/upload-artifact@v4
