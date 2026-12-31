@@ -84,6 +84,47 @@ test('side bar: the second column switches to the new menus, the classic column 
 	await h.expectNoUnexplainedErrors(log);
 });
 
+test('stacked elements: a full menu opens in rows that stay still, a pick closes them, the floor can be drawn on', async ({ page }) => {
+	const log = h.collect(page);
+	await h.openGame(page);
+	const list = Object.fromEntries((await elementList(page)).map((m) => [m.id, m.tools.map((t) => t.id)]));
+	const move = async (x, y, frames = 6) => {
+		const p = await h.gamePoint(page, x, y);
+		await page.mouse.move(p.x, p.y);
+		await h.waitFrames(page, frames);
+	};
+	// 19 to a row, the first element at the bottom right
+	const at = (i) => [588 - (i % 19) * 31, 394 - Math.floor(i / 19) * 19];
+	const life = list[18];
+	const last = life.length - 1;
+	expect(life.length).toBeGreaterThan(19);
+	await h.lua(page, 'tpt.set_pause(1) or sim.clearSim() or 0');
+
+	await move(637, 143); // Life and Nature
+	await h.saveScreenshot(page, 'categories-stacked');
+	await move(400, 250); // through the play area on the way down, without the rows closing
+	for (const i of [18, 19, last]) {
+		await move(...at(last)); // the elements don't move with the mouse
+		await move(...at(i));
+		await h.click(page, ...at(i));
+		expect((await activeTools(page))[0], `element ${i}`).toBe(life[i]);
+		await h.waitFrames(page, 40);
+		await move(300, 200);
+		await move(...at(0)); // the bottom row opens the rows again
+	}
+	await h.click(page, ...at(last), 'right');
+	expect((await activeTools(page))[1]).toBe(life[last]);
+	expect(Number(await h.lua(page, '(function() local n = 0 for i in sim.parts() do n = n + 1 end return n end)()')), 'picking draws nothing').toBe(0);
+
+	// closed after the pick: the same place is play area again
+	await h.waitFrames(page, 40);
+	await h.lua(page, '(function() tpt.selectedl = "DEFAULT_PT_DMND" return 0 end)()');
+	await h.click(page, ...at(last));
+	expect(Number(await h.lua(page, '(function() local n = 0 for i in sim.parts() do n = n + 1 end return n end)()'))).toBeGreaterThan(0);
+	expect((await activeTools(page))[0]).toBe('DEFAULT_PT_DMND');
+	await h.expectNoUnexplainedErrors(log);
+});
+
 test('element browser: search, select for both mouse buttons, keys stay out of the game', async ({ page }) => {
 	const log = h.collect(page);
 	await h.openGame(page);

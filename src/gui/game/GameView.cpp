@@ -43,6 +43,11 @@
 // these buttons at fixed coordinates).
 #define CLASSIC_W (SCREENW + BARSIZE)
 
+// Element buttons sit in rows of TOOL_COLUMNS, first element at the bottom right. The bottom row is always there;
+// the rows above it cover the bottom of the play area, so they only show while an element is being picked.
+constexpr int TOOL_COLUMNS = 19;
+constexpr int TOOL_ROW_HEIGHT = 19;
+
 #ifdef GetUserName
 # undef GetUserName // dammit windows
 #endif
@@ -224,13 +229,6 @@ GameView::GameView():
 
 	int currentX = 1;
 	//Set up UI
-
-	scrollBar = new ui::Button(ui::Point(0,SCREENH+21), ui::Point(SCREENW, 2), "");
-	scrollBar->Appearance.BorderHover = ui::Colour(200, 200, 200);
-	scrollBar->Appearance.BorderActive = ui::Colour(200, 200, 200);
-	scrollBar->Appearance.HorizontalAlign = ui::Appearance::AlignCentre;
-	scrollBar->Appearance.VerticalAlign = ui::Appearance::AlignMiddle;
-	AddComponent(scrollBar);
 
 	searchButton = new ui::Button(ui::Point(currentX, Size.Y-16), ui::Point(17, 15), "", "Find & open a simulation. Hold Ctrl to load offline saves.");  //Open
 	searchButton->SetIcon(IconOpen);
@@ -587,7 +585,6 @@ void GameView::NotifyToolListChanged(GameModel * sender)
 	}
 	toolButtons.clear();
 	std::vector<Tool*> toolList = sender->GetToolList();
-	int currentX = 0;
 	for (size_t i = 0; i < toolList.size(); i++)
 	{
 		auto *tool = toolList[i];
@@ -599,17 +596,10 @@ void GameView::NotifyToolListChanged(GameModel * sender)
 			tempTexture = ((DecorationTool*)tool)->GetIcon(tool->GetToolID(), 26, 14);
 
 		if(tempTexture)
-			tempButton = new ToolButton(ui::Point(currentX, SCREENH+1), ui::Point(30, 18), "", tool->GetIdentifier(), tool->GetDescription());
+			tempButton = new ToolButton(ui::Point(0, 0), ui::Point(30, 18), "", tool->GetIdentifier(), tool->GetDescription());
 		else
-			tempButton = new ToolButton(ui::Point(currentX, SCREENH+1), ui::Point(30, 18), tool->GetName(), tool->GetIdentifier(), tool->GetDescription());
+			tempButton = new ToolButton(ui::Point(0, 0), ui::Point(30, 18), tool->GetName(), tool->GetIdentifier(), tool->GetDescription());
 
-		tempButton->clipRectX = 1;
-		tempButton->clipRectY = SCREENH + 1;
-		tempButton->clipRectW = SCREENW - 1;
-		tempButton->clipRectH = 18;
-
-		//currentY -= 17;
-		currentX -= 31;
 		tempButton->tool = tool;
 		tempButton->SetActionCallback({ [this, tempButton] {
 			auto *tool = tempButton->tool;
@@ -656,6 +646,8 @@ void GameView::NotifyToolListChanged(GameModel * sender)
 
 				if (tempButton->GetSelectionState() >= 0 && tempButton->GetSelectionState() <= 3)
 					c->SetActiveTool(tempButton->GetSelectionState(), tool);
+				toolPicked = true;
+				toolRowsCloseIn = 15; // long enough that a double click doesn't draw behind the closed rows
 			}
 		} });
 
@@ -689,7 +681,12 @@ void GameView::NotifyToolListChanged(GameModel * sender)
 	if (sender->GetActiveMenu() != SC_DECO)
 		lastMenu = sender->GetActiveMenu();
 
-	updateToolButtonScroll();
+	if (toolRowsMenu != sender->GetActiveMenu())
+	{
+		toolRowsMenu = sender->GetActiveMenu();
+		toolPicked = false;
+	}
+	layoutToolButtons();
 }
 
 void GameView::NotifyColourSelectorVisibilityChanged(GameModel * sender)
@@ -1040,70 +1037,68 @@ int GameView::Record(bool record)
 	return recordingFolder;
 }
 
-void GameView::updateToolButtonScroll()
+int GameView::upperToolRowsHeight()
 {
-	if (toolButtons.size())
+	int rows = (int(toolButtons.size()) + TOOL_COLUMNS - 1) / TOOL_COLUMNS;
+	return toolRowsOpen && rows > 1 ? (rows - 1) * TOOL_ROW_HEIGHT + 2 : 0;
+}
+
+bool GameView::mouseOverUpperToolRows()
+{
+	return currentMouse.X >= 0 && currentMouse.X < SCREENW && currentMouse.Y < SCREENH && currentMouse.Y >= SCREENH - upperToolRowsHeight();
+}
+
+void GameView::layoutToolButtons()
+{
+	for (int i = 0; i < int(toolButtons.size()); i++)
 	{
-		int x = currentMouse.X;
-		int y = currentMouse.Y;
-
-		int offsetDelta = 0;
-
-		int newInitialX = CLASSIC_W - 56;
-		int totalWidth = (toolButtons[0]->Size.X + 1) * toolButtons.size();
-		int scrollSize = (int)(((float)(SCREENW - BARSIZE))/((float)totalWidth) * ((float)SCREENW - BARSIZE));
-
-		if (scrollSize > SCREENW - 1)
-			scrollSize = SCREENW - 1;
-		
-		if (totalWidth > SCREENW - 15)
-		{			
-			int mouseX = x;
-
-			float overflow = 0;
-			float mouseLocation = 0;
-
-			if (mouseX > SCREENW)
-				mouseX = SCREENW;
-
-			// if (mouseX < 15) // makes scrolling a little nicer at edges but apparently if you put hundreds of elements in a menu it makes the end not show ...
-			// 	mouseX = 15;
-
-			scrollBar->Visible = true;
-
-			scrollBar->Position.X = (int)(((float)mouseX / (float)SCREENW) * (float)(SCREENW - scrollSize)) + 1;
-
-			overflow = (float)(totalWidth - (SCREENW - BARSIZE));
-			mouseLocation = (float)(SCREENW - 3)/(float)((SCREENW - 2) - mouseX); // mouseLocation adjusted slightly in case you have 200 elements in one menu
-
-			newInitialX += (int)(overflow/mouseLocation);
-		}
+		auto *button = toolButtons[i];
+		int row = i / TOOL_COLUMNS;
+		button->Position = ui::Point(CLASSIC_W - 56 - (i % TOOL_COLUMNS) * 31, SCREENH + 1 - row * TOOL_ROW_HEIGHT);
+		button->Visible = button->Enabled = row == 0 || toolRowsOpen;
+		// the button may have appeared or disappeared under a mouse that isn't moving
+		auto local = currentMouse - button->Position;
+		if (button->Visible && local.X >= 0 && local.Y >= 0 && local.X < button->Size.X && local.Y < button->Size.Y)
+			button->OnMouseEnter(local.X, local.Y);
 		else
-		{
-			scrollBar->Visible = false;
-		}
-
-		scrollBar->Size.X = scrollSize - 1;
-
-		offsetDelta = toolButtons[0]->Position.X - newInitialX;
-
-		for (auto *button : toolButtons)
-		{
-			button->Position.X -= offsetDelta;
-		}
-
-		// Ensure that mouseLeave events are make their way to the buttons should they move from underneath the mouse pointer
-		if (toolButtons[0]->Position.Y < y && toolButtons[0]->Position.Y + toolButtons[0]->Size.Y > y)
-		{
-			for (auto *button : toolButtons)
-			{
-				if (button->Position.X < x && button->Position.X + button->Size.X > x)
-					button->OnMouseEnter(x, y);
-				else
-					button->OnMouseLeave(x, y);
-			}
-		}
+			button->OnMouseLeave(local.X, local.Y);
 	}
+}
+
+// Opens the upper rows while the mouse is on the bottom row or on the active menu's button, and closes them shortly
+// after it has left, when an element is picked, or as soon as something is drawn.
+void GameView::updateToolRows(float dt)
+{
+	bool wasOpen = toolRowsOpen;
+	bool overBottomRow = currentMouse.X >= 0 && currentMouse.X < SCREENW && currentMouse.Y >= SCREENH && currentMouse.Y <= SCREENH + TOOL_ROW_HEIGHT;
+	bool overMenuButton = false;
+	for (auto *button : menuButtons)
+	{
+		auto local = currentMouse - button->Position;
+		if (button->GetToggleState() && local.X >= 0 && local.Y >= 0 && local.X < button->Size.X && local.Y < button->Size.Y)
+			overMenuButton = true;
+	}
+
+	if (int(toolButtons.size()) <= TOOL_COLUMNS || isMouseDown || selectMode != SelectNone || (zoomEnabled && !zoomCursorFixed))
+	{
+		toolRowsOpen = false;
+	}
+	else if (!toolPicked && (overBottomRow || overMenuButton || mouseOverUpperToolRows()))
+	{
+		toolRowsOpen = true;
+		toolRowsCloseIn = overMenuButton ? 60 : 15; // the way from a menu button to the elements can cross the play area
+	}
+	else if (toolRowsOpen)
+	{
+		toolRowsCloseIn -= std::min(dt, 5.0f);
+		if (toolRowsCloseIn <= 0)
+			toolRowsOpen = false;
+	}
+	if (!toolRowsOpen && !overBottomRow)
+		toolPicked = false;
+
+	if (toolRowsOpen != wasOpen)
+		layoutToolButtons();
 }
 
 void GameView::OnMouseMove(int x, int y, int dx, int dy)
@@ -1151,7 +1146,7 @@ void GameView::OnMouseMove(int x, int y, int dx, int dy)
 		delayedActiveMenu = -1;
 	}
 
-	updateToolButtonScroll();
+	updateToolRows(0);
 }
 
 void GameView::OnMouseDown(int x, int y, unsigned button)
@@ -1159,6 +1154,8 @@ void GameView::OnMouseDown(int x, int y, unsigned button)
 	currentMouse = ui::Point(x, y);
 	if (altBehaviour && !shiftBehaviour && !ctrlBehaviour)
 		button = SDL_BUTTON_MIDDLE;
+	if (mouseOverUpperToolRows())
+		return;
 	if  (!(zoomEnabled && !zoomCursorFixed))
 	{
 		if (selectMode != SelectNone)
@@ -1204,6 +1201,7 @@ void GameView::OnMouseDown(int x, int y, unsigned button)
 			{
 				c->DrawFill(toolIndex, c->PointTranslate(currentMouse));
 			}
+			updateToolRows(0);
 		}
 	}
 }
@@ -1321,7 +1319,7 @@ void GameView::ToolTip(ui::Point senderPosition, String toolTip)
 	{
 		this->toolTip = toolTip;
 		toolTipPosition = ui::Point(CLASSIC_W-27-Graphics::textwidth(toolTip), senderPosition.Y+3);
-		if(toolTipPosition.Y+10 > Size.Y-MENUSIZE)
+		if(toolTipPosition.Y+10 > Size.Y-MENUSIZE-upperToolRowsHeight())
 			toolTipPosition = ui::Point(CLASSIC_W-27-Graphics::textwidth(toolTip), Size.Y-MENUSIZE-10);
 		isToolTipFadingIn = true;
 	}
@@ -1704,6 +1702,7 @@ void GameView::OnTick(float dt)
 		selectMode = SelectNone;
 	if (zoomEnabled && !zoomCursorFixed)
 		c->SetZoomPosition(currentMouse);
+	updateToolRows(dt);
 
 	if (skipDraw)
 	{
@@ -1875,16 +1874,7 @@ void GameView::DoExit()
 void GameView::DoDraw()
 {
 	Window::DoDraw();
-	constexpr std::array<int, 9> fadeout = { { // * Gamma-corrected.
-		255, 195, 145, 103, 69, 42, 23, 10, 3
-	} };
 	auto *g = GetGraphics();
-	for (auto x = 0U; x < fadeout.size(); ++x)
-	{
-		g->draw_line(x, SCREENH + 1, x, SCREENH + 18, 0, 0, 0, fadeout[x]);
-		g->draw_line(SCREENW - x, SCREENH + 1, SCREENW - x, SCREENH + 18, 0, 0, 0, fadeout[x]);
-	}
-
 	c->Tick();
 	{
 		int x = 0;
@@ -2105,7 +2095,7 @@ void GameView::OnDraw()
 		ren->clearScreen(1.0f);
 		ren->RenderBegin();
 		ren->SetSample(c->PointTranslate(currentMouse).X, c->PointTranslate(currentMouse).Y);
-		if (showBrush && selectMode == SelectNone && (!zoomEnabled || zoomCursorFixed) && activeBrush && (isMouseDown || (currentMouse.X >= 0 && currentMouse.X < SCREENW && currentMouse.Y >= 0 && currentMouse.Y < SCREENH)))
+		if (showBrush && !mouseOverUpperToolRows() && selectMode == SelectNone && (!zoomEnabled || zoomCursorFixed) && activeBrush && (isMouseDown || (currentMouse.X >= 0 && currentMouse.X < SCREENW && currentMouse.Y >= 0 && currentMouse.Y < SCREENH)))
 		{
 			ui::Point finalCurrentMouse = c->PointTranslate(currentMouse);
 			ui::Point initialDrawPoint = drawPoint1;
@@ -2515,14 +2505,14 @@ void GameView::OnDraw()
 	if(toolTipPresence && toolTipPosition.X!=-1 && toolTipPosition.Y!=-1 && toolTip.length())
 	{
 		if (toolTipPosition.Y == Size.Y - MENUSIZE - 10)
-			g->drawtext_outline(toolTipPosition.X, toolTipPosition.Y, toolTip, 255, 255, 255, toolTipPresence > 51 ? 255 : toolTipPresence * 5);
+			g->drawtext_outline(toolTipPosition.X, toolTipPosition.Y - upperToolRowsHeight(), toolTip, 255, 255, 255, toolTipPresence > 51 ? 255 : toolTipPresence * 5);
 		else
 			g->drawtext(toolTipPosition.X, toolTipPosition.Y, toolTip, 255, 255, 255, toolTipPresence > 51 ? 255 : toolTipPresence * 5);
 	}
 
 	if(buttonTipShow > 0)
 	{
-		g->drawtext(16, Size.Y-MENUSIZE-24, buttonTip, 255, 255, 255, buttonTipShow>51?255:buttonTipShow*5);
+		g->drawtext(16, Size.Y-MENUSIZE-24-upperToolRowsHeight(), buttonTip, 255, 255, 255, buttonTipShow>51?255:buttonTipShow*5);
 	}
 
 	//Introduction text
@@ -2535,6 +2525,18 @@ void GameView::OnDraw()
 	// Clear menu areas, to ensure particle graphics don't overlap
 	memset(g->vid+(WINDOWW*SCREENH), 0, (PIXELSIZE*WINDOWW)*MENUSIZE);
 	g->clearrect(SCREENW, 1, WINDOWW-SCREENW, SCREENH-1);
+
+	if (int rowsHeight = upperToolRowsHeight())
+	{
+		g->fillrect(0, SCREENH - rowsHeight, SCREENW, rowsHeight, 0, 0, 0, 225);
+		g->draw_line(0, SCREENH - rowsHeight, SCREENW - 1, SCREENH - rowsHeight, 120, 120, 120, 255);
+	}
+	else if (int(toolButtons.size()) > TOOL_COLUMNS)
+	{
+		// an arrow left of the bottom row: there are more elements above
+		for (int i = 0; i < 4; i++)
+			g->draw_line(7 - i, SCREENH + 8 + i, 7 + i, SCREENH + 8 + i, 200, 200, 200, 255);
+	}
 }
 
 ui::Point GameView::lineSnapCoords(ui::Point point1, ui::Point point2)

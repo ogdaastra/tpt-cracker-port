@@ -89,7 +89,6 @@ private:
 	std::vector<ToolButton*> toolButtons;
 	std::vector<ui::Component*> notificationComponents;
 	std::deque<std::pair<String, int> > logEntries;
-	ui::Button * scrollBar;
 	ui::Button * searchButton;
 	ui::Button * reloadButton;
 	SplitButton * saveSimulationButton;
@@ -123,7 +122,14 @@ private:
 
 	SimulationSample sample;
 
-	void updateToolButtonScroll();
+	bool toolRowsOpen = false;
+	bool toolPicked = false; // keeps the rows from reopening until the mouse leaves the bottom row
+	float toolRowsCloseIn = 0; // in 60ths of a second
+	int toolRowsMenu = -1;
+	int upperToolRowsHeight();
+	bool mouseOverUpperToolRows();
+	void layoutToolButtons();
+	void updateToolRows(float dt);
 
 	void SetSaveButtonTooltips();
 
