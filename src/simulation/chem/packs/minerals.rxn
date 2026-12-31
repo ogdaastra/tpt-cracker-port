@@ -1,1 +1,376 @@
 # Reactions of the minerals pack (see docs/CHEMISTRY.md).
+group @rocklava = LAVA(STNE) LAVA(ROCK) LAVA(BSLT)
+
+# Lime and carbonates
+CALC => QLIM + CO2 ; T=840C.. rate=1% heat=-60 | Lime kiln: CaCO3 -> CaO + CO2
+QLIM + WATR => SLIM + WTRV ; rate=15% heat=+500 press=+1 | Slaking: CaO + H2O -> Ca(OH)2, strongly exothermic
+SLIM + WATR => WATR%98 + SLIM ; T=40C.. rate=15% heat=-3 | Milk of lime: hot slaked lime crumbles and boils up, so water seeps through to the quicklime under it
+SLIM + CO2 => CALC + WTRV ; T=..400C rate=0.2% heat=+5 | Mortar curing: Ca(OH)2 + CO2 -> CaCO3 + H2O
+SLIM + CBNW => HRDW + WATR ; rate=3% tint=#FFFFFF | Limewater test: Excess CO2 clears milky limewater into bicarbonate
+CALC + CBNW => none + HRDW ; T=..60C rate=0.2% | Cave carving: CaCO3 + CO2 + H2O -> Ca(HCO3)2
+HRDW => CALC + WTRV + CO2 ; T=85C.. rate=1% | Kettle scale: Bicarbonate decomposes on boiling
+HRDW + CALC => CALC + CALC + WATR%30 ; T=..60C rate=0.05% | Stalactites: Ca(HCO3)2 -> CaCO3 + CO2 + H2O, one drip at a time
+HRDW + SOAP => WATR + GEL ; rate=3% tint=#D8D8D0 | Soap scum: Calcium stearate curd
+HRDW + SLIM => WATR + CALC ; rate=3% | Clark softening: Adding lime removes lime: Ca(HCO3)2 + Ca(OH)2 -> 2 CaCO3
+HRDW + ALGE => CALC + ALGE ; light=any rate=3% | Stromatolite: Photosynthesis strips CO2, so mats turn to stone
+HRDW + ZEOL => SLTW + ZEOL ; rate=3% tint=#BFA8E0 | Zeolite softener: Ca2+ swapped for Na+
+HRDW + NATR => CALC + SLTW ; rate=15% | Tufa tower: Calcium springs meeting a soda lake (Mono Lake)
+HRDW + SLTW => CALC + SLTW ; T=28C.. rate=0.2% | Whiting event: Warm seawater turns white with aragonite needles
+CALC + SULA => GYPS + CO2 ; rate=3% tint=#C8C2B4 | Marble cancer: CaCO3 + H2SO4 -> CaSO4.2H2O + CO2
+CALC + SO2 => GYPS + CO2 ; cat=RUST rate=3% tint=#3A3630 optional | Black crust: Iron dust catalyses SO2 oxidation on building stone
+QLIM => QLIM + PHOT ; T=2100C.. rate=1% flame=#FFFFF0 | Limelight: Candoluminescence, the original stage light
+CALC + LAVA(CLST) => CMNT + CMNT + CO2 ; T=1000C.. rate=3% flame=#FFB060 | Portland clinker: limestone and molten clay fuse into cement (alite, 3 CaO.SiO2)
+SLIM + BSLT => CNCT + CNCT ; cat=SLTW rate=0.2% heat=+10 | Roman marine concrete: Volcanic ash, lime and seawater grow tobermorite
+SLIM + NATR => CALC + BASE ; cat=WATR rate=3% | Causticising: Ca(OH)2 + Na2CO3 -> CaCO3 + 2 NaOH
+SLIM + SO2 => GYPS + WTRV ; rate=15% heat=+20 optional | Flue gas scrubber: Wet limestone desulfurisation
+NATR + SAND => LAVA(GLAS) + LAVA(GLAS) + CO2 ; T=850C.. rate=3% press=+0.5 | Soda-lime glass: Soda drops the melting point of silica
+NATR + FLSH => NATR + FLSH ; rate=0.2% tint=#7A5A3A | Mummy: natron draws the water out of flesh and turns its fat to soap
+NATR + BCTR => NATR + BCTR ; cat=SLTW rate=3% tint=#D03A4A | Natron lake blood: Haloalkaliphile bacteria redden Lake Natron
+NATR + CO2 => BAKS + BAKS ; cat=WTRV rate=0.2% | Baking soda from natron: Na2CO3 + CO2 + H2O -> 2 NaHCO3 (Solvay last step)
+SIDR => MGTT + CO + CO2 ; T=450C.. rate=1% | Siderite roast: 3 FeCO3 -> Fe3O4 + 2 CO2 + CO
+SIDR + O2 => LIMN + CO2 ; T=..200C rate=0.2% tint=#C08A2E | Bog spring rust: Oxidative weathering
+SIDR + OZON => RUST + CO2 ; rate=3% optional | Banded iron: Ferrous carbonate oxidised straight to hematite
+IRON + CBNW => SIDR + H2 ; P=5.. rate=0.2% | Siderite in brine: Sweet corrosion inside oil pipelines
+MLCH => CUOX + CO2 + WTRV ; T=220C.. rate=1% tint=#101010 optional | Malachite roast: Cu2CO3(OH)2 -> 2 CuO + CO2 + H2O
+COPR + CBNW => MLCH + H2 ; rate=0.2% | Copper roof patina: Slow carbonate verdigris
+MLCH + VNGR => none + CO2 ; rate=3% tint=#1FA8A0 | Verdigris: Copper acetate, the pigment verdigris
+MLCH + BCOL => LAVA(COPR) + CO2 ; T=1085C.. rate=3% flame=#30E080 | Campfire smelting: How copper smelting was probably discovered
+CALC + VNGR => none + CO2 ; rate=3% press=+0.3 | Pearl in vinegar: Cleopatra's pearl
+SLIM + DRIC => CALC + CO2 ; rate=3% heat=+40 | Dry ice skin: Carbonation outpaces sublimation
+QLIM + FOG => SLIM ; rate=15% heat=+90 | Quicklime desiccant: Pulls fog out of the air
+QLIM + OIL => SLIM + FIRE ; cat=WATR rate=3% heat=+300 | Fire at sea: Greek-fire style ignition by slaking lime
+SLIM + SWTR => CALC + SUGR ; cat=CO2 rate=3% | Lime-burnt sugar: Carbonatation in sugar refining
+
+# Silicates
+OLIV + WTRV => SERP + H2 ; T=200C.. rate=3% heat=+60 press=+0.5 | Serpentinisation: Fe-olivine + water -> serpentine + magnetite + H2
+OLIV + CBNW => OPAL + HRDW ; rate=0.2% | Enhanced weathering: Mg2SiO4 locks up CO2
+OLIV + O2 => RUST + PQRT ; T=700C.. rate=3% tint=#8E2F25 optional | Green beach rust: Iddingsite and hematite rims
+SERP + CO2 => SERP + GAS ; T=100C.. cat=MGTT rate=0.2% | Eternal flame: Abiotic methane, as at Chimaera in Turkey
+SERP => OLIV + WTRV ; T=600C.. rate=1% press=+4 | Serpentine dehydration: Triggers deep earthquakes in subducting slabs
+SERP + ACID => OPAL + SLTW ; rate=0.2% heat=+10 | Asbestos digestion: Acid leaves a silica ghost of the fibre
+LAVA + SLTW => BSLT + WTRV ; rate=15% press=+2 | Pillow lava: Undersea lava freezes into basalt pillows
+BSLT + CBNW => CALC + WATR ; T=20C.. P=3.. rate=0.2% | Basalt carbfix: CarbFix turns CO2 into rock in Iceland
+BSLT + ACID => CLST + RUST ; rate=0.2% tint=#9A4A30 optional | Basalt red weathering: Laterite soil
+BSLT + WTRV => ZEOL + WTRV ; T=120C.. rate=0.2% | Palagonite: Volcanic glass alters to zeolite
+OPAL + ALGE => ALGE + ALGE ; cat=SLTW rate=0.2% tint=#A0C860 | Diatom bloom: Diatoms build shells from dissolved silica
+OPAL => PQRT + WTRV ; T=300C.. rate=1% press=+1 | Opal cracking: Crazing: water leaves and the gem shatters
+WOOD + HRDW => OPAL + WATR ; P=2.. rate=0.2% tint=#A8704A | Petrified wood: Silica replaces cellulose cell by cell
+OPAL + BASE => QRTZ + BASE ; T=90C.. P=5.. rate=0.2% | Opal ripening: under pressure, alkali reorders opal into quartz
+SAND + BASE => QRTZ + BASE ; T=110C.. P=10.. rate=0.2% | Hydrothermal quartz: sand dissolves in hot pressurised alkali and regrows as crystal, how watch quartz is made
+SAND + THDR => GLAS + THDR ; rate=15% heat=+900 flame=#FFFFFF | Fulgurite: Lightning fuses sand into glass tubes
+QRTZ => PQRT + PHOT ; P=120.. rate=5% press=-20 flame=#FFE0B0 | Stishovite shock: Shock metamorphism at impact craters
+QRTZ + QRTZ => QRTZ + QRTZ + PHOT ; P=25.. rate=3% | Triboluminescent quartz: Fracturing charges the faces and flashes
+PQRT + BASE => GEL + GEL ; T=90C.. rate=3% | Water glass: Sodium silicate
+GEL + MLCH => OPAL + MLCH ; rate=3% tint=#20C0A0 | Chemical garden: Osmotic silicate tubes climbing upward
+GEL + ACID => OPAL + SLTW ; rate=3% | Silica gel drying: Acidified water glass sets
+LAVA(CLST) + NATR => CRMC + CO2 ; T=700C.. rate=3% flame=#FFD0A0 | Soda firing: soda vapour glazes molten clay
+BRCK + LAVA(SALT) => CRMC + HCLG ; cat=WTRV rate=3% | Salt glaze: 2 NaCl + H2O + clay -> sodium glaze + 2 HCl, the finish on old stoneware
+ZEOL + WTRV => ZEOL ; T=..150C rate=3% heat=+45 | Zeolite boiling stone: Adsorption heat
+ZEOL => ZEOL + WTRV ; T=300C.. rate=1% tint=#F0E8FF | Zeolite swelling release: The name means boiling stone
+ZEOL + LCSM => LAVA(GLAS) + none ; T=600C.. rate=3% | Vitrified waste: zeolite traps caesium and melts into glass that keeps it
+ZEOL + AMNA => ZEOL ; T=..60C rate=3% tint=#E8F0C0 | Zeolite ammonia trap: Cat litter chemistry
+CLST + SLIM => CNCT + CNCT ; T=60C.. cat=BASE rate=3% | Geopolymer: Alkali-activated aluminosilicate
+ROCK + CBNW => CLST + HRDW ; rate=0.2% | Kaolin from granite: Feldspar hydrolysis
+LAVA(CLST) + CRND => CRMC + CRMC ; T=1200C.. rate=3% flame=#FFE8D0 | Mullite needles: 3 Al2O3 + 2 SiO2 -> 3Al2O3.2SiO2, the strength of porcelain
+GLAS + WTRV => OPAL + WTRV ; T=200C.. P=3.. rate=0.2% | Obsidian hydration: Used to date obsidian tools
+BSLT => BSLT ; hit=PROT rate=3% tint=#5A5A62 | Lunar water: Solar wind protons make OH in moon rock
+OLIV => OLIV ; hit=PROT rate=5% tint=#4A4038 | Space weathering: solar wind coats olivine in iron specks and darkens asteroids
+QLIM + PQRT => CRMC + CRMC ; T=900C.. rate=3% flame=#FFC080 | Quicklime skarn: Wollastonite, CaSiO3
+
+# Evaporites, phosphates and glowing minerals
+GYPS + THDR => PLAS + none + WTRV + PHOT(any) ; rate=15% press=+1 | Lightning on gypsum: the crystal water flashes to steam
+GYPS => PLAS + WTRV ; T=150C.. rate=1% | Plaster of Paris: CaSO4.2H2O -> CaSO4.1/2H2O + 3/2 H2O
+PLAS + @water => GYPS + none ; T=..60C rate=1% heat=+15 | Plaster sets: CaSO4.1/2H2O + 3/2 H2O -> CaSO4.2H2O, warm to the touch
+GYPS + FIRE => PLAS + WTRV ; rate=15% heat=-200 | Fire door: gypsum spends the heat of the fire on boiling off its water, why plasterboard slows fires
+GYPS + BCTR => CALC + H2S ; cat=OIL rate=0.2% optional | Gypsum to sulfur: Sulfate reducers make salt-dome sulfur
+GYPS + LAVA(CLST) => CMNT + SO2 ; T=1000C.. rate=3% optional | Mueller-Kuehne process: gypsum and clay give cement and sulfur dioxide together
+SLTW + CALC => SLTW + GYPS ; T=50C.. cat=H2S rate=0.2% optional | Selenite cave: Naica giant crystals, fed by sulfidic brine
+BORX => GLAS + WTRV ; T=740C.. rate=1% press=+1 | Borax puff: Swells, then melts to a clear bead
+BORX + CUOX => GLAS ; T=740C.. rate=3% tint=#20B8D8 optional | Borax bead copper: Blue-green bead test
+BORX + MNO2 => GLAS ; T=740C.. rate=3% tint=#9040B0 optional | Borax bead manganese: Amethyst bead test
+BORX + RUST => GLAS ; T=740C.. rate=3% tint=#C8B040 optional | Borax bead iron: Yellow to bottle-green bead test
+BORX + BRMT => none + LAVA(IRON) ; T=900C.. rate=3% flame=#FFA040 | Forge welding flux: Dissolves scale so iron can weld
+BORX + GLUE => none + RUBR ; cat=WATR rate=3% | Slime: Borate cross-links polymer chains
+BORX + ETHN => BORX + FIRE ; T=80C.. rate=3% flame=#40FF40 | Green borate fire: Trimethyl borate flame
+BORX + LAVA(GLAS) => none + LAVA(CRMC) ; rate=3% | Borosilicate: Heat-shock-proof glass
+BORX => BORX ; hit=NEUT rate=15% heat=+30 | Neutron poison: Boron-10 captures the neutron
+FLUO => FLUO + PHOT(blue) ; hit=UVRD rate=15% | Fluorescence: fluorite gives UV back as blue light, and the effect is named after it
+FLUO => FLUO + PHOT(green) ; T=150C..350C rate=0.1% | Thermoluminescence: warmth frees electrons trapped long ago, and they glow
+FLUO + URAN => FLUO + URAN + FLRN ; rate=0.005% tint=#2A1040 | Fetid fluorite: uranium radiation frees fluorine gas, the only place it occurs in nature
+FLUO + SULA => GYPS + HFAC ; T=150C.. rate=3% optional | HF from fluorspar: CaF2 + H2SO4 -> CaSO4 + 2 HF
+FLUO + @rocklava => LAVA(GLAS) + @rocklava ; rate=3% heat=+20 | Flux: fluorite thins molten rock, and its name comes from fluere, to flow
+FLUO + APAT => FLUO + CRMC ; cat=WATR rate=0.2% | Fluoride tooth armour: Fluorapatite resists acid
+APAT + SULA => GYPS + PHOS ; rate=3% | Superphosphate: First artificial fertiliser
+APAT + CRBN => LAVA(PHOS) + CO ; T=1400C.. cat=SAND|LAVA(SAND)|LAVA(GLAS) rate=3% flame=#B0FFB0 | Phosphorus furnace: 2 Ca3(PO4)2 + 6 SiO2 + 10 C -> P4 + 10 CO + 6 CaSiO3
+APAT + PLNT => none + PLNT ; cat=BCTR rate=0.2% tint=#30D040 | Bone feeds roots: Microbes release phosphate
+APAT + SWTR => none + ACID ; cat=BCTR rate=0.2% | Acid tooth decay: Lactic acid from sugar
+HACK => HACK ; hit=UVRD rate=15% tint=#8A30C0 | Hackmanite darkens: UV moves an electron from sulfide into a chlorine gap, and the stone turns violet
+HACK => HACK ; light=blue|green|yellow|red rate=5% tint=#DCD6E6 | Hackmanite fades: visible light frees the electron again
+HACK + LAVA(SUFR) => HACK + none ; T=400C..1000C rate=3% tint=#1030C0 | Ultramarine: trapped S3- radicals give lapis lazuli its blue
+ROCK + SLTW => SAND + SLTW ; T=30C.. cat=GYPS rate=0.2% | Salt weathering: Crystals growing in pores burst stone
+SALT => SALT ; hit=UVRD T=..30C rate=3% tint=#4060D0 | Blue salt: radiation knocks electrons into chlorine gaps (F-centres)
+SALT => SALT + PHOT(blue)%10 ; T=200C..230C rate=0.1% tint=#FFFFFF | Salt bleaches: heat empties the colour centres with a faint glow
+
+# Burning ice
+CLTR + FIRE => WATR + FIRE ; rate=15% heat=-20 flame=#FF9050 | Burning ice: Methane hydrate burns while melting
+CLTR => WATR + GAS ; T=4C.. P=..5 rate=1% press=+3 | Clathrate gun: Sudden methane release from the sea floor
+GAS + @purewater => CLTR + CLTR ; T=..10C P=3.. rate=3% heat=+8 | Hydrate plug: cold gas under pressure freezes into methane hydrate and blocks pipelines
+CLTR + CO2 => DRIC + GAS ; T=..4C P=4.. rate=3% heat=+4 | CO2 swap: CO2 pushes methane out of the cage
+CLTR + AMNA => WATR + GAS ; T=-60C.. rate=15% | Ammonia antifreeze: Ammonia breaks clathrates, thought to refill Titan's air
+CLTR + SLTW => WATR + GAS ; T=-5C.. rate=3% | Salt melts hydrate: Salt inhibitor
+CLTR + BCTR => WATR + HRDW ; cat=SLTW rate=0.2% | Methanogen seep: Methane-eating microbes build carbonate chimneys
+
+# Sulfide ores
+PYRT + BRCK => PYRT + BRCK + EMBR ; P=4.. rate=3% | Flint and pyrite: Percussion sparks, stone age lighter
+PYRT + O2 => RUST + SO2 ; T=400C.. rate=3% heat=+120 optional | Pyrite roasting: 4 FeS2 + 11 O2 -> 2 Fe2O3 + 8 SO2
+PYRT + WATR => LIMN + ACID ; cat=O2 rate=0.2% tint=#E08020 | Acid mine drainage: Yellow boy streams
+PYRT + BCTR => JARO + BCTR ; cat=WATR rate=0.2% heat=+10 | Biomining: Acidithiobacillus eats pyrite
+PYRT + AQRG => LIMN + GOLD ; rate=0.2% | Fool's gold gold: Invisible gold is locked in pyrite lattices
+PYRT => MGTT + LAVA(SUFR) ; T=700C.. rate=1% press=+1 | Pyrite splits: FeS2 -> FeS + S, then the iron oxidises
+IRON + H2S => PYRT + H2 ; T=100C.. rate=0.2% optional | Pyritised fossil: How ammonites turn to gold colour
+PYRT + CO => PYRT + SUGR ; T=90C.. P=8.. cat=H2S rate=0.2% optional | Origin of life: Waechtershaeuser's iron-sulfur world
+PYRT => PYRT ; light=any rate=3% zap | Pyrite solar cell: FeS2 absorbs light a thousand times better than silicon
+PYRT + FOG => SULA + none ; rate=1% | Pyrite disease: damp air turns museum fossils into iron sulfate and acid
+H2S + SLTW => PYRT + SLTW + SMKE%20 ; T=90C.. cat=BSLT rate=3% optional | Black smoker: hot sulfide hits seawater on basalt and builds a chimney of iron sulfides
+CHPY + O2 => CHPY ; T=..200C rate=3% tint=#7040C0 | Peacock ore: Bornite tarnish iridescence
+CHPY + SAND => LAVA(COPR) + LAVA(STNE) + SO2 ; T=900C.. rate=3% heat=+80 optional | Copper matte: sand takes the iron away as slag, copper and SO2 are left
+CHPY + ACID => JARO + MLCH ; cat=BCTR rate=0.2% | Copper bioleach: A fifth of the world's copper comes this way
+CHPY + O2 => CUOX + SO2 ; T=500C.. rate=3% heat=+90 optional | Chalcopyrite roast: Partial roasting
+PYRT + COPR => CHPY + none ; T=90C.. cat=SLTW rate=0.2% | Vent chimney wall: in hot brine copper replaces half the iron of pyrite
+GALN => GALN + PHOT(green) ; spark rate=1% | Cat's whisker: a wire on galena made the first crystal radio, and the first glowing diode
+GALN + O2 => LAVA(LEAD) + SO2 ; T=800C.. rate=3% heat=+60 optional | Galena roast: Roast-reaction smelting
+GALN + H2O2 => GALN + WATR ; rate=3% tint=#FFFFFF | Peroxide restores paint: PbS to PbSO4 whitens blackened paintings
+LEAD + H2S => GALN + H2 ; rate=3% optional | Lead paint blackening: Why old white paint goes black
+GALN => GALN ; light=any T=..0C rate=3% zap | Infrared eye: PbS infrared detectors work best cold
+CNBR + O2 => MERC + SO2 ; T=350C.. rate=3% heat=+30 optional | Mercury retort: HgS + O2 -> Hg + SO2
+MERC + SUFR => CNBR ; T=60C.. rate=3% | Vermilion synthesis: Alchemists' red from silver and yellow
+CNBR => CNBR ; light=any cat=SALT rate=3% tint=#2A2024 | Vermilion blackening: Chloride and light darken Pompeii reds
+CNBR + IRON => MERC + PYRT ; T=300C.. rate=3% | Cinnabar iron retort: Iron steals the sulfur
+CNBR + BASE => MERC + H2S ; T=80C.. P=3.. rate=0.2% optional | Quicksilver spring: Hot alkaline springs carry mercury
+REAL => SUFR ; light=any rate=3% tint=#F0D030 | Realgar crumbles: Light turns red As4S4 into yellow pararealgar
+REAL + O2 => SMKE + SO2 ; T=300C.. rate=3% flame=#C0D8FF optional | Realgar smoke: White arsenic smoke
+REAL + GUNP => PHOT + SO2 ; T=200C.. rate=15% flame=#FFFFFF optional | Bengal light: Indian white fire signal flare
+MOLY => MOLY + H2 ; hit=PROT rate=10% zap | Hydrogen evolution: 2 H+ + 2 e- -> H2 at the edges of MoS2 flakes, which work like the enzyme hydrogenase
+MOLY + O2 => SMKE + SO2 ; T=600C.. rate=3% optional | Molybdenite roast: 2 MoS2 + 7 O2 -> 2 MoO3 + 4 SO2, oxide leaves as white smoke
+MOLY + PSTE => MOLY + GEL ; rate=3% | Space grease: Dry lubricant loosens a paste
+MOLY + DESL => MOLY + OIL + H2S ; T=150C.. cat=H2 rate=3% optional | Hydrodesulfurisation: R-S-R + 2 H2 -> 2 RH + H2S, on hot molybdenum sulfide
+H2S + SO2 => SUFR + WTRV ; T=..300C rate=15% tint=#F0E040 optional | Sulfur vent: Claus reaction, builds yellow fumarole crystals
+SUFR + @rocklava => SO2 + @rocklava ; cat=O2 rate=15% flame=#3060FF optional | Blue lava: S + O2 -> SO2, the electric blue fires of Kawah Ijen
+LAVA(SUFR) + @purewater => RUBR + WTRV ; rate=15% | Plastic sulfur: melt quenched in water keeps its long chains and stays rubbery
+SUFR + BASE => H2S + SLTW ; T=90C.. rate=3% tint=#E0A020 optional | Sulfur lake froth: Polysulfide disproportionation
+
+# Oxides and rust
+RUST + CO => IRON + CO2 ; T=900C.. rate=3% flame=#FF7030 optional | Bloomery: Direct iron reduction
+RUST + CO => MGTT + CO2 ; T=350C..700C rate=3% optional | Low-heat reduction: First step of reduction, red to black
+RUST + H2 => IRON + WTRV ; T=800C.. rate=3% optional | Hydrogen steel: Fossil-free steelmaking
+RUST + JARO => RUST + RUST ; T=40C.. cat=WATR rate=1% tint=#6A3040 optional | Blueberries: Martian hematite concretions
+LIMN => RUST + WTRV ; T=280C.. rate=1% tint=#B03020 optional | Ochre to red: Stone age painters baked yellow ochre red
+LIMN + H2S => PYRT + WTRV ; rate=0.2% optional | Phantom water leak: Black mud under every swamp
+LIMN + BCOL => SIDR + CO ; T=200C..700C rate=0.2% | Bog iron: Swamp iron ore
+IRON + BCTR => LIMN + BCTR ; cat=WATR rate=0.2% tint=#E07020 | Bacteria rust: Rusticles on the Titanic
+MGTT + THDR => MGTT + THDR ; rate=15% zap tint=#404870 | Lodestone: Lightning magnetises magnetite
+MGTT + O2 => RUST ; T=220C.. rate=3% tint=#8E2F25 optional | Magnetite rusting: Martite
+IRON + WTRV => MGTT + H2 ; T=560C.. rate=3% heat=+20 | Steam-iron hydrogen: Lavoisier's gun barrel experiment
+MGTT + CRBN => LAVA(IRON) + CO ; T=1200C.. rate=3% flame=#FF9040 | Blast furnace: Smelting in a blast furnace
+LIMN + BCTR => MGTT + BCTR ; cat=SUGR rate=0.2% | Magnetotactic bacteria: Microbes grow compass needles
+LIMN + TANN => LIMN + none ; cat=@water rate=5% tint=#101018 optional | Bog ink: iron and tannin turn black, the ink of old manuscripts
+JARO => RUST + SO2 + WTRV ; T=550C.. rate=1% optional | Jarosite to red: Same change the rover ovens saw
+JARO + WATR => LIMN + ACID ; T=20C.. rate=0.2% | Jarosite wash: Stored acidity is released by rain
+JARO + CALC => LIMN + GYPS ; cat=WATR rate=3% press=+0.3 | Jarosite neutral: Limestone drains treat mine water
+VIVI => VIVI ; light=any rate=3% tint=#1E3FA0 | Vivianite exposure: Fe2+ to Fe3+ charge transfer blue
+LIMN + PHOS => VIVI + VIVI ; T=..40C cat=BCTR rate=0.2% | Bog blue: Blue crystals on mammoth tusks
+VIVI + O2 => LIMN + LAVA(PHOS) ; T=150C.. rate=3% | Vivianite burns out: fully oxidised, the blue iron phosphate falls apart to rust
+APAT + LIMN => VIVI ; cat=MUD rate=0.2% | Drowned bone: Grave wax and blue bones
+MNO2 + H2O2 => MNO2 + FOAM + O2 ; rate=15% heat=+60 press=+2 optional | Elephant toothpaste: Catalytic peroxide breakdown
+ROCK + MNO2 => ROCK + MNO2 ; cat=BCTR rate=0.2% tint=#2A2022 optional | Desert varnish: Manganese-fixing microbes blacken rock
+MNO2 + LAVA(GLAS) => none + LAVA(GLAS) ; rate=3% tint=#F4F0F8 optional | Glassmaker's soap: Cancels the green of iron in glass
+GLAS => GLAS ; light=uv cat=MNO2 rate=0.2% tint=#B090D0 optional | Solarised glass: Old bottles turn purple in the desert
+SLTW + MNO2 => MNO2 + MNO2 ; T=..5C P=8.. rate=0.2% optional | Deep sea nodule: Grows millimetres in a million years
+SLTW + MNO2 => H2 + MNO2 + O2 ; T=..5C P=15.. cat=IRON rate=0.2% zap optional | Dark oxygen: Claimed seawater splitting by nodules
+CO + MNO2 => CO2 + MNO2 ; T=..80C cat=CUOX rate=15% heat=+15 optional | Hopcalite mask: Gas mask catalyst works at room temperature
+CRND => CRND + PHOT(red) ; light=green|blue|violet rate=10% | Ruby glow: chromium absorbs green and violet and gives back red at 694 nm
+CRND + RUST => CRND ; T=1500C.. cat=RUTL rate=3% tint=#1040C0 optional | Sapphire: Iron-titanium charge transfer
+CRND + LAVA(BMTL) => CRND ; rate=0.2% tint=#E01040 | Ruby in the furnace: Verneuil flame fusion
+CRND + ETHN => CRND + ETYL + WTRV ; T=150C.. rate=3% optional | Activated alumina: C2H5OH -> C2H4 + H2O over hot aluminium oxide
+CRND + OLIV => CRMC + CRMC ; T=1400C.. rate=3% tint=#C04080 | Spinel wrap: Magnesium aluminate
+TIN => BRKN(TIN) ; T=..-30C rate=0.1% | Tin pest: Tin pest, beta to alpha tin
+TIN + BRKN(TIN) => BRKN(TIN) + BRKN(TIN) ; T=..-10C rate=0.2% | Tin pest spreads: Tin pest is catching
+
+# Volcanoes
+HRDW + BSLT => OPAL + BSLT ; T=80C.. rate=3% | Hot spring sinter: Geyserite terraces
+@rocklava + COAL => @rocklava + CO ; cat=WTRV rate=3% flame=#4060FF | Burning seam: C + H2O -> CO + H2 where lava meets coal
+LAVA(BSLT) + SNOW => GLAS + WTRV ; rate=15% press=+3 | Pele's glass: Littoral explosions
+HCLG + AMNA => SMKE + SMKE ; T=..330C rate=15% tint=#F4F4F4 | Salammoniac smoke: NH3 + HCl -> NH4Cl, two clear gases make a white cloud
+SO2 + THDR => SULA + THDR ; rate=15% flame=#C0A0FF optional | Volcanic lightning: Eruption plumes electrify and oxidise
+SULA => SULA ; light=any rate=3% heat=-15 | Volcanic winter: Stratospheric sulfate reflects sunlight
+SO2 + WATR => none + ACID ; T=..60C rate=0.2% optional | Acid crater lake: SO2 dissolving and oxidising
+HCLG + WTRV => ACID ; T=..100C rate=3% | Laze: Lava haze where lava meets the sea
+SALT + @rocklava => HCLG + @rocklava ; cat=WTRV rate=3% press=+1 | Lava and sea salt: 2 NaCl + H2O + SiO2 -> 2 HCl + Na2SiO3
+CO2 + LAVA(OLIV) => DMND + LAVA(OLIV) ; T=1000C.. P=60.. rate=0.2% | Kimberlite: carbonate melt deep in the mantle gives up its carbon as diamond, CO2 -> C + O2
+DMND + OLIV => CO2 + OLIV ; T=1200C.. P=..20 cat=O2 rate=0.2% | Diamond burnback: Diamonds resorb if they rise slowly
+LAVA + NATR => LAVA(NATR) + NATR ; T=500C.. rate=3% tint=#1A1A1A | Carbonatite: Ol Doinyo Lengai, black lava that whitens
+LAVA(NATR) + WTRV => NATR + WTRV ; T=..400C rate=3% tint=#FFFFFF | White lava: Carbonatite turns white overnight
+LAVA(OLIV) + WATR => OLIV + WTRV ; rate=15% press=+2 flame=#D0FF60 | Komatiite: Spinifex texture
+LAVA + CO2 => SPNG ; P=..-2 rate=3% press=+2 | Pumice raft: Froths under decompression and floats
+LQUD(SO2) => SNOW ; T=..-72C rate=1% tint=#F0F0C0 optional | Io frost: sulfur dioxide snow, as on the volcanic moon of Jupiter
+BSLT + FLRN => SAND + HFAC ; rate=3% heat=+40 optional | Fluorine poison ash: Laki eruption fluorosis
+BSLT + SNOW => MGTT + SNOW ; rate=0.05% | Black sand: moving ice grinds basalt down to its magnetite grains
+
+# Ozone layer and upper air
+O2 => OZON ; hit=UVRD rate=10% | Ozone is born: O2 + hv -> 2 O, then O + O2 -> O3
+OZON => O2 ; hit=UVRD rate=25% heat=+12 | Ozone shield: O3 + hv -> O2 + O, UV turned into warmth
+OZON => O2 ; T=120C.. rate=1% heat=+20 | Ozone cold decay: Thermal decay
+O2 + THDR => OZON + THDR ; rate=3% flame=#A0C0FF | Lightning smell: Fresh smell of a storm
+O2 => OZON ; spark cat=GLAS rate=1% | Silent discharge: Siemens ozone tube
+CFC => CLOX ; hit=UVRD rate=10% | Freon breaks: CF2Cl2 + hv -> CF2Cl + Cl, only in hard UV
+OZON + CLOX => O2 + CLOX ; T=..0C rate=15% | Ozone hole: Catalytic cycle, chlorine survives
+OZON + CHLR => O2 + CLOX ; light=any rate=3% | Chlorine attacks ozone: Cl + O3 -> ClO + O2
+OZON + BRMV => O2 + BRMV ; light=any rate=15% optional | Halon: Br + O3 -> BrO + O2, about fifty times worse for ozone than chlorine
+CLOX + NO2 => HCLG ; T=-60C.. rate=3% optional | Chlorine parking: Reservoir formation, ClONO2
+HCLG + SNOW => CLOX + SNOW ; T=..-70C light=uv rate=3% | Reservoir reopening: Polar stratospheric cloud surfaces free chlorine
+NO2 + SNOW => none + RIME ; T=..-70C rate=3% tint=#FFB0E0 optional | Mother-of-pearl clouds: Mother-of-pearl clouds, denitrification
+OZON + NO => O2 + NO2 + PHOT(red) ; rate=15% optional | NO cycle: Chemiluminescent, used in NOx meters
+OZON + NO2 => O2 + NO ; light=uv rate=3% optional | Supersonic jet: The 1970s Concorde worry
+OZON + WTRV => O2 + OHR ; light=uv rate=5% | Hydroxyl is born: O3 + hv -> O(1D) + O2, then O(1D) + H2O -> 2 OH
+SALT + OZON => SALT + BRMV ; T=..-5C cat=ICEI rate=3% tint=#C07050 optional | Bromine explosion: Arctic spring ozone loss over sea ice
+OZON + RUBR => O2 + BRKN(RUBR) ; rate=0.2% | Ozone cracking: O3 cuts the C=C bonds of rubber, why old tyres split
+OZON + MERC => O2 + MERC ; T=..60C rate=3% tint=#606068 | Ozone mercury tail: Mercury loses its meniscus and sticks to glass
+OZON + PLNT => O2 + PLNT ; rate=0.2% tint=#D8D090 | Ozone bleaches: Leaf stippling
+OZON + H2O2 => O2 + OHR ; rate=3% | Peroxone: Advanced oxidation water treatment
+OZON + BCTR => O2 ; rate=15% | Ozone kills germs: Water works disinfection
+CFC + FIRE => HCLG + SMKE ; T=400C.. rate=3% flame=#30FF90 | Freon fire: Beilstein green and phosgene hazard
+CFC + SODM => SALT + CRBN ; rate=3% heat=+300 press=+5 | Freon sodium: How stockpiles of CFC are destroyed
+SODM + OZON => SODM + O2 + PHOT(yellow) ; T=..0C rate=3% | Sodium airglow: Meteor sodium layer at 90 km
+O2 => O2 + PHOT(green) ; hit=PROT P=..-1 rate=3% | Green aurora: solar protons excite oxygen, which shines at 557.7 nm
+N2 => N2 + PHOT(blue) ; hit=PROT P=..-1 rate=3% | Blue aurora: struck nitrogen ions shine at 427.8 nm
+N2 + PLSM => N2 + PLSM ; P=..0 rate=3% flame=#FFC860 | Afterglow nitrogen: Active nitrogen, Lewis-Rayleigh glow
+
+# Smog and air chemistry
+N2 + O2 => NO + NO ; T=1500C.. rate=3% heat=-50 | Zeldovich NOx: Thermal nitric oxide in engines
+N2 + THDR => NO + THDR ; cat=O2 rate=15% | Lightning fixation: Storms fertilise the ground
+NO + O2 => NO2 ; T=..200C rate=3% tint=#A8501E optional | Brown cloud: 2 NO + O2 -> 2 NO2
+NO2 => NO + OZON ; light=any rate=3% optional | NO2 photolysis: The engine of city ozone
+NO2 => NO2 ; T=..-10C rate=1% tint=#F0E8D0 optional | NO2 cold fade: Dimerises to colourless N2O4
+NO2 + WATR => NO + ACID ; rate=3% optional | Nitric acid rain: 3 NO2 + H2O -> 2 HNO3 + NO
+NO2 + GAS => SMOG + GAS ; light=any rate=3% optional | Los Angeles smog: Peroxyacyl nitrates
+NO + SMKE => SMOG + SMOG ; light=uv rate=3% | Exhaust smog: Particles plus sunlight
+SMOG + WATR => none + ACID ; rate=3% | Smog to acid: Wet scavenging of nitrates
+SMOG => NO2 + CO ; T=60C.. rate=1% tint=#C09050 optional | PAN carrier: PAN falls apart when warm, moving pollution
+OZON + TERP => SMOG + none ; rate=5% tint=#90B0E0 optional | Blue haze: ozone and tree resin vapour make the haze of the Blue Ridge Mountains
+SO2 + SMKE => SULA + SULA ; T=..15C cat=FOG rate=3% tint=#807840 optional | London pea soup: 1952 sulfurous smog
+SO2 + NO2 => SULA + NO ; cat=WTRV rate=3% optional | Soot catalysis: Lead chamber chemistry in the sky
+SO2 + OHR => SULA ; rate=15% optional | Hydroxyl on SO2: Gas-phase route to acid rain
+GAS + OHR => CO + WTRV ; rate=3% | Hydroxyl eats methane: Why methane lives only about ten years
+CO + OHR => CO2 + H2 ; rate=3% | Hydroxyl on CO: Main cleaner of carbon monoxide
+NO2 + OHR => ACID ; rate=3% optional | Hydroxyl on NO2: Ends the radical chain as nitric acid
+H2S + OHR => SO2 + WTRV ; rate=3% optional | Hydroxyl on H2S: Swamp gas oxidation
+OHR + OHR => H2O2 ; rate=15% | Hydroxyl fades: Radicals pair up
+OHR => WTRV ; rate=1% | Hydroxyl decay: Lives about a second
+SULA + AMNA => SMOG ; rate=15% tint=#E8E8F0 | Ammonium haze: Ammonium sulfate particles
+NO2 + AMNA => SMOG + SMOG ; T=..10C cat=FOG|SNOW|ICEI rate=3% optional | Beijing winter haze: HNO3 + NH3 -> NH4NO3 particles on cold damp days
+NO + AMNA => N2 + WTRV ; T=850C..1100C rate=3% heat=+20 | Thermal deNOx: Only works in a narrow temperature window
+SMOG + SLIM => none + CALC ; rate=3% | Lime drinks smog: Alkaline dust neutralises city air
+SULA + WTRV => CLUD + none ; T=..70C rate=1% | Cloud nuclei: steam condenses on sulfate particles into cloud
+IODV + OZON => CLUD + O2 ; light=any rate=3% optional | Sea iodine haze: Kelp iodine makes coastal cloud
+ALGE + OZON => ALGE + IODV ; cat=SLTW rate=3% optional | Kelp stress: Seaweed breathes out iodine
+IODV + POTO => none + POTO ; rate=15% tint=#201050 optional | Iodine starch: Blue-black amylose complex
+
+# Other worlds
+GAS + N2 => THOL + N2 ; T=..0C light=uv rate=3% | Titan haze: Orange tholin
+GAS + AMNA + THDR => THOL + AMNO + none ; rate=15% optional | Miller-Urey: a spark through methane and ammonia makes amino acids, the first building blocks of life
+THOL + @purewater => AMNO + @purewater ; T=0C.. rate=0.2% optional | Tholin wash: the orange tar of Titan breaks down into amino acids in water
+THOL + BCTR => BCTR + BCTR ; rate=3% | Tholin feeds life: Soil bacteria can live on tholin
+THOL => CRBN + N2 ; T=600C.. rate=1% | Tholin pyrolysis: Chars to nitrogen-rich soot
+GAS => THOL ; hit=PROT T=..-150C rate=3% tint=#8A3018 | Charon red cap: Trapped methane frost irradiated red
+SULA => SO2 + WTRV ; T=300C.. rate=1% optional | Venus rain: Virga never reaches the ground
+GALN => GALN ; T=700C.. P=20.. cat=SULA rate=0.1% tint=#D0D8E0 | Venus snow: lead sulfide frost caps the mountains of Venus
+SALT => PCLR ; light=uv T=..-20C cat=RUTL rate=0.2% | Mars perchlorate: UV makes oxidiser salt in Martian soil
+PCLR + ICEI => SLTW + SLTW ; T=-70C.. rate=3% | Mars brine: perchlorate melts ice far below zero, a source of liquid water on Mars
+PCLR => SALT + O2 ; T=400C.. rate=1% heat=+80 | Perchlorate candle: Oxygen candle in submarines
+PCLR + ALMP => SALT + CRND ; T=300C.. rate=15% heat=+2000 press=+10 flame=#FFFFFF | Perchlorate dust fire: Rocket booster mixture
+PCLR + SUFR => SALT + SO2 ; P=5.. rate=15% press=+6 flame=#FFE0A0 optional | Perchlorate sulfur snap: Friction-sensitive match mix
+LIMN + ALGE => RUST + ALGE ; light=any rate=0.2% optional | Great oxidation: Cyanobacteria rusted the oceans
+H2S + BCTR => SUFR + BCTR ; light=any rate=3% tint=#8030A0 optional | Purple Earth: Purple sulfur bacteria photosynthesise without oxygen
+DRIC + BSLT => CO2 + CALC ; rate=0.2% | Snowball escape: basalt weathering ties CO2 into carbonate, the thermostat of the planet
+
+# Making weather
+AGCL + CLUD => none + SNOW ; T=..-4C rate=15% optional | Silver iodide seeding: Ice nucleation, AgI matches the ice lattice
+DRIC + FOG => CO2 + SNOW ; rate=15% | Dry ice seeding: Schaefer's 1946 freezer discovery
+SALT + CLUD => none + WATR ; T=0C.. rate=3% | Salt seeding: Hygroscopic seeding of warm clouds
+FOG + IRON => RIME + IRON ; T=..-5C rate=3% | Glaze from supercooled fog: Icing on masts
+BCTR + WATR => BCTR + ICEI(WATR) ; T=..3C rate=3% | Ice bug: a Pseudomonas protein makes water freeze earlier than it would alone
+CLST + CLUD => MUD + SNOW ; T=..-15C rate=3% | Desert dust seeding: Feldspar dust, blood rain
+WATR + CLST => WATR + CLST + SMKE%20 ; T=25C.. rate=0.2% | Petrichor: Bubbles in fresh rain throw scent aerosols
+RADN + WTRV => RADN + FOG ; T=..75C rate=3% | Cloud chamber: each radon decay leaves a trail of ions, and droplets form on them
+FUEL + ICEI => CLUD + ICEI ; T=..-40C cat=FIRE rate=3% | Contrail: Exhaust water freezes on soot
+
+# Light and photography
+AGCL => SILV ; light=any rate=15% tint=#303038 optional | Latent image: AgBr + hv -> Ag + Br
+AGCL + SILV => SILV + SILV ; cat=BASE rate=3% optional | Developer: Exposed grains develop first
+SILV + BRMV => AGCL ; rate=3% tint=#EFEBD0 optional | Solarisation: Bleach step of reversal film
+AGCL + BAKS => none + BAKS ; cat=SO2 rate=3% optional | Hypo fixer: Complexes the unexposed grains
+SILV + IODV => AGCL ; rate=3% tint=#E8D878 optional | Daguerreotype: Plate fuming
+AGCL + MERC => SILV + MERC ; T=60C.. rate=3% tint1=#F0F0FF optional | Mercury development: Daguerre's lucky cupboard
+AGCL => AGCL ; hit=UVRD cat=CUOX rate=15% tint=#504A48 optional | Photochromic glass: copper lets silver chloride darken without losing its chlorine
+AGCL => AGCL ; T=40C.. cat=CUOX rate=1% tint=#EFEBD0 optional | Sunglasses clear: Copper hands the electron back
+SILV + H2S => SILV ; rate=3% tint=#1A1820 optional | Silver tarnish: Black sulfide film
+LAVA(SILV) + O2 => SILV + EMBR ; T=..965C rate=3% press=+1 optional | Silver spits oxygen: Molten silver sprouts as it freezes
+GALN + ALUM => LEAD + H2S ; T=60C.. cat=NATR rate=3% zap optional | Aluminium foil dip: Tarnish removed by a hidden battery
+LIMN => PRBL ; light=uv cat=VNGR rate=3% optional | Cyanotype: Blueprints: light makes ferrous iron
+PRBL => PRBL ; light=any rate=0.2% tint=#8098C0 optional | Blueprint fades: Reversible bleaching to Prussian white
+PRBL + O2 => PRBL ; T=..80C rate=0.2% tint=#12305E optional | Blueprint heals: Regains colour in the dark
+PRBL + CESM => PRBL ; rate=15% tint=#304878 optional | Prussian caesium pill: Antidote used after Goiania
+PRBL + WOOD => PRBL + WOOD ; cat=WATR rate=0.2% tint=#1A1020 optional | Tea-toned print: Tannin toning
+SMOG + RUTL => N2 + RUTL ; light=uv rate=3% | Self-cleaning wall: Titania paving eats smog
+WTRV + RUTL => H2 + RUTL + O2%50 ; light=uv rate=5% | Honda-Fujishima: 2 H2O -> 2 H2 + O2 on titania in UV
+BCTR + RUTL => CO2 + RUTL ; light=uv rate=15% | Titania burns germs: Self-sterilising tiles
+OIL + RUTL => CO2 + RUTL ; light=uv rate=3% | Self-cleaning window: Windows that eat fingerprints
+PAPR + RUTL => DUST + RUTL ; light=uv rate=0.2% | Titania chalking: White paint turns to powder in the sun
+RUTL + H2 => RUTL + WTRV ; T=450C.. rate=3% tint=#101014 | Titania night: Black titania absorbs all sunlight
+NO + RUTL => NO2 + RUTL ; light=uv rate=3% optional | NOx-eating paving: Photocatalytic NOx oxidation
+GLAS + URAN => GLAS + URAN ; T=900C.. rate=3% flame=#80FF20 tint=#A0FF40 | Uranium glass: Vaseline glass
+H2 + CLOX => HCLG + WTRV ; light=any rate=15% press=+5 flame=#D0FFB0 | Hydrogen chlorine flash: Light alone sets it off
+
+# Catalysis
+BZBL => BZGR ; rate=10% | BZ rests: after firing, bromide builds up again and blocks a second wave
+BZGR => BZRX ; rate=0.3% | BZ ready: the cerium is reduced and the solution can fire again
+BZRX => BZBL ; T=10C..70C rate=0.0003% | BZ pacemaker: now and then a spot fires by itself and sends out rings
+SO2 + O2 => SULA ; T=400C.. cat=VNOX rate=3% heat=+60 optional | Contact process: Vanadium pentoxide makes sulfuric acid
+NO + AMNA + O2 => N2 + WTRV + WTRV ; T=150C..450C cat=VNOX rate=15% | AdBlue: 4 NO + 4 NH3 + O2 -> 4 N2 + 6 H2O, on vanadia in a diesel exhaust
+VNOX + SO2 => VNOX + SULA ; T=600C.. rate=3% tint=#1050A0 optional | Vanadia tarnish: V2O5 reduced to blue VO2
+VNOX + BMTL => VNOX + BRMT ; T=650C.. rate=3% | Vanadium ash corrosion: Hot corrosion in turbines
+CO + NO => CO2 + N2 ; T=250C.. cat=PTNM rate=15% heat=+30 | Three-way converter: Car exhaust in one step
+H2 + O2 => WTRV + FIRE ; cat=CEOX T=60C.. rate=5% heat=+150 | Doebereiner lighter: warm ceria lights hydrogen without a flame
+AMNA + O2 => NO + WTRV ; T=700C.. cat=PTNM rate=15% flame=#FFA060 | Ostwald process: Red-hot gauze stays lit by itself
+PTNM + H2S => PTNM ; rate=0.2% tint=#5A5A50 optional | Platinum poison: Sulfur blocks the active sites
+CEOX => CEOX + O2 ; T=1400C.. rate=1% tint=#4050A0 | Ceria breathes out: Turns blue as oxygen leaves
+CEOX + WTRV => CEOX + H2 ; T=800C..1300C rate=3% tint=#F1E9B0 | Ceria solar fuel: Solar thermochemical hydrogen
+CEOX + CO2 => CEOX + CO ; T=800C..1300C rate=3% | Ceria solar CO: Jet fuel from sunlight and air
+CEOX + SMKE => CEOX + CO2 ; T=300C.. rate=15% | Soot burner: Fuel-borne catalyst
+CEOX + FIRE => CEOX + PHOT ; cat=THOR rate=15% flame=#FFFFD0 | Gas mantle: Welsbach mantle
+CEOX + IRON => CEOX + EMBR ; P=3.. rate=3% | Lighter flint: Mischmetal sparks
+CEOX + BGLA => CEOX + GLAS ; cat=WATR rate=0.2% | Glass polish: Telescope mirror polishing
+CO + WTRV => CO2 + H2 ; T=350C.. cat=MGTT rate=3% heat=+15 | Water-gas shift: Iron oxide shift catalyst
+CO + H2 => GAS + WTRV ; T=220C.. P=3.. cat=RUST rate=3% heat=+40 optional | Fischer-Tropsch: n CO + 2n H2 -> (CH2)n + n H2O, fuel from coal gas on iron
+CO + H2 => MEOH + none ; T=230C.. P=20.. cat=CUOX rate=3% temp=50C optional | Methanol synthesis: CO + 2 H2 -> CH3OH on copper, under pressure
+CO2 + H2 => GAS + WTRV ; T=200C.. P=2.. cat=CEOX rate=3% heat=+20 | Sabatier: CO2 + 4 H2 -> CH4 + 2 H2O, how the space station recycles air
+CO2 + H2 => CO + WTRV ; T=600C.. cat=CUOX rate=3% heat=-20 optional | Reverse shift: Endothermic, wins when hot
+CO2 + CRBN => CO + CO ; T=800C.. rate=3% heat=-60 | Boudouard: CO2 eats white-hot coke
+CO + CO => CRBN + CO2 ; T=400C..650C cat=IRON rate=0.2% | Boudouard soot: Metal dusting destroys steel
+OIL + ZEOL => GAS + ZEOL + CRBN%20 ; T=200C.. rate=3% | Cat cracker: hot zeolite snaps heavy oil into light gas and slowly cokes up
+ETHN + ZEOL => OIL + ZEOL + WTRV ; T=200C.. rate=3% heat=+10 | Petrol from alcohol: the pores of ZSM-5 stitch alcohol into fuel
+N2 + ZEOL => none + ZEOL ; P=4.. cat=O2 rate=3% | Oxygen concentrator: Pressure-swing oxygen concentrator
+HCLG + O2 => CHLR + WTRV ; T=400C.. cat=CUOX rate=3% optional | Deacon chlorine: Bleach industry of 1868
+CO + H2 => ETHN + WTRV ; T=280C.. P=30.. cat=MOLY rate=3% temp=60C | Alcohol from coal gas: 2 CO + 4 H2 -> C2H5OH + H2O on sulfur-proof molybdenum sulfide
+CO + O2 => CO2 ; T=..-20C cat=GOLD rate=3% heat=+20 | Gold nano: Haruta: gold works below freezing
+AMNA + H2O2 => N2 + WTRV ; cat=IRDM rate=15% heat=+700 press=+8 | Iridium thruster: Satellite thruster catalyst bed
+H2O2 + SILV => WTRV + SILV ; T=20C.. rate=15% heat=+500 press=+5 optional | Silver peroxide rocket: Jet pack steam
+H2O2 + SIDR => OHR + LIMN ; rate=3% heat=+20 | Fenton: Ferrous iron makes radicals
+BRMV + VNGR => none + BZRX ; cat=CEOX rate=3% optional | BZ ignition: Belousov's rejected discovery
+BZRX + BZBL => BZBL + BZBL ; T=..70C rate=25% | BZ wave: bromous acid makes more of itself, so blue sweeps through the red solution
+BZRX => WATR + CO2 ; T=70C.. rate=1% | BZ runs out: hot solution burns its malonic acid to CO2
+BZRX + SALT => WATR + none ; rate=3% | BZ poisoned: a pinch of chloride ends the oscillation
+BZBL => BZGR ; light=any rate=25% | BZ in the light: with ruthenium as catalyst, light stops the wave
+BZRX + SILV => BZBL + SILV ; rate=1% optional | BZ starter: silver takes the bromide away and a wave starts at the wire
+BZBL + O2 => BZGR ; rate=3% | BZ in air: oxygen catches the radicals and weakens the wave
+ACTY + IRON => CRBN + IRON ; T=700C.. rate=3% flame=#FF8040 | Nanotube forest: Carbon nanotube forest

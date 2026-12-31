@@ -3,7 +3,5 @@
 nuclear HELI + GLAS => none + GLAS + HELI
 # It sparks a conductor that touches, and there is none in the box
 organic HAIR + VULC => HAIR + VULC
-# The hydrogen it needs burns in the plasma first
-nuclear PLSM + GAS => PLSM + RDMD + H2
 # Algae usually breathe the CO2 before it is looked for
 organic ALGE + OIL => ALGE + CO2%50
