@@ -366,7 +366,7 @@ BLOD + VNGR => CRBN%30 + WATR ; cat=SALT T=60C.. rate=4% tint1=#4A2010 | Teichma
 BLOD => GELT ; T=70C.. rate=8% tint1=#3A1410 | Black pudding: blood sets when cooked
 MILK + ENZM => GELT + WATR ; T=28C..45C rate=5% tint1=#FBF4DC | Rennet snips one protein and the milk sets to curd
 MILK + VNGR => GELT + WATR ; T=35C.. rate=8% tint1=#FFFDF2 | Vinegar splits warm milk into curds and whey
-MILK + SOAP => MILK + SOAP ; rate=8% tint1=#FF90C0 | Magic milk: soap breaks the surface and colours race away
+MILK + SOAP => MILK + SOAP%95 ; rate=3% press=+0.4 tint1=#FF90C0 | Magic milk: soap breaks the surface tension and the milk races away from it
 MILK => CARM + WTRV ; T=120C.. rate=2% tint1=#C8925A | Dulce de leche: milk sugar and milk protein brown together
 AMNO + AMNO => PRTN + WTRV%50 ; cat=CLST T=80C..150C rate=1% | Clay may have strung the first proteins together
 AMNO + HNO3 => N2 + VNGR%40 ; T=..30C rate=8% optional | Van Slyke counted amino acids by the nitrogen they fizz off
