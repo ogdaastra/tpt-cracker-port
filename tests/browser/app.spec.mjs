@@ -13,7 +13,7 @@ test.use({ serviceWorkers: 'allow' });
 test.skip(!!process.env.TPT_START_PATH, 'file:// pages cannot use service workers');
 
 const results = {};
-test.afterAll(() => h.writeArtifact('app.json', results));
+test.afterEach(() => h.writeArtifact('app.json', results));
 
 const DIST = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../dist');
 

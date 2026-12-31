@@ -6,7 +6,7 @@ import { test, expect } from '@playwright/test';
 import * as h from './helpers.mjs';
 
 const results = {};
-test.afterAll(() => h.writeArtifact('rewind.json', results));
+test.afterEach(() => h.writeArtifact('rewind.json', results));
 
 // water, sand, wood, dust, fire and plasma in a walled box, and powered wires: things move and change every frame
 const SCENE = `
@@ -72,7 +72,7 @@ test('rewind: any moment of the last seconds comes back exactly; resume, back to
 	await step(page, 600);
 	const at1500 = await stateHash(page);
 	expect(at1500).not.toBe(at900);
-	await page.waitForTimeout(700); // the bar refreshes twice a second
+	await h.waitGame(page, 700); // the bar refreshes twice a second
 	let r = await info(page);
 	results.after1500 = { snapshots: r.count, megabytes: Math.round(r.bytes / 1048576) };
 	expect(r.count, '30 seconds of snapshots at most (61 = now and 60 before)').toBeLessThanOrEqual(61);
@@ -105,7 +105,7 @@ test('rewind: any moment of the last seconds comes back exactly; resume, back to
 	await setSlider(page, -10);
 	await page.click('#rewind-resume');
 	expect(await paused(page)).toBe('0');
-	await page.waitForTimeout(700);
+	await h.waitGame(page, 700);
 	const afterResume = await info(page);
 	expect(afterResume.view).toBe(0);
 	expect(afterResume.count, 'the 10 newer snapshots are gone').toBeLessThanOrEqual(r.count - 10 + 3);
@@ -121,7 +121,7 @@ test('rewind: any moment of the last seconds comes back exactly; resume, back to
 
 	// off: nothing kept, and the choice survives a reload
 	await page.locator('#rewind-on').uncheck();
-	await page.waitForTimeout(700);
+	await h.waitGame(page, 700);
 	expect((await info(page)).count).toBe(0);
 	await page.reload();
 	await h.openGame(page);

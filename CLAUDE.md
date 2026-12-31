@@ -12,7 +12,7 @@ python3 -m venv /tmp/venv && /tmp/venv/bin/pip install -q meson ninja; export PA
 - Compile check for one file: `(source wasm/env.sh; ninja -C build-wasm powder.js.p/src_simulation_elements_ALUM.cpp.o)`
 
 # Test
-`cd tests/browser && npm ci`, then `npx playwright test app.spec.mjs` (one file) or `-g "name"`. The full suite takes about 15 minutes: run it once, at the end.
+`cd tests/browser && npm ci`, then `npm test -- app.spec.mjs` (one file) or `npm test -- -g "name"`. Run the full suite, `npm test`, once at the end. Details: `WASM.md`.
 
 # Rules
 - Ask before a production deploy or anything that costs money. Never force-push.

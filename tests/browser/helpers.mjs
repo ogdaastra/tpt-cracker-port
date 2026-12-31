@@ -1,9 +1,10 @@
-// Helpers for driving the real game through its own UI: mouse and keyboard on the canvas, and the
-// in-game Lua console (opened with the ` key) for reading game state back.
+// Helpers for driving the real game through its own UI: mouse and keyboard on the canvas, and
+// the game's Lua for reading game state back.
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { expect } from '@playwright/test';
+import { pageClock } from './clock.mjs';
 
 export const GAME_W = 646; // WINDOWW = XRES + BARSIZE + EXTRABARSIZE
 export const GAME_H = 424; // WINDOWH = YRES + MENUSIZE
@@ -41,7 +42,12 @@ export function collect(page) {
 	return out;
 }
 
+const clocked = new WeakSet();
 export async function openGame(page, { dismissIntro = true, query = '' } = {}) {
+	if (!clocked.has(page)) {
+		clocked.add(page);
+		await page.addInitScript(pageClock);
+	}
 	// query: extra address parameters, e.g. 'world=308x192x2' (World size)
 	await page.goto(query ? `${START}${START.includes('?') ? '&' : '?'}${query}` : START);
 	// 'running' is set when the game has presented its first frame (SDL input listeners exist by then)
@@ -58,9 +64,15 @@ export async function openGame(page, { dismissIntro = true, query = '' } = {}) {
 	}
 }
 
-// The game runs at its 60 fps cap; waiting in wall time is the honest way to let frames pass.
+// Lets ms pass in the game and the page without sleeping through them (clock.mjs). For waits on the game's frames
+// and the page's timers; use page.waitForTimeout for what happens outside them (IndexedDB, audio, video).
+export async function waitGame(page, ms) {
+	if (!await page.evaluate((t) => window.tptSkip && window.tptSkip(t).then(() => true), ms)) await page.waitForTimeout(ms + 50);
+}
+
+// The game runs at its 60 fps cap. One frame more, because the first may already be under way.
 export async function waitFrames(page, n) {
-	await page.waitForTimeout(Math.ceil(n * 1000 / 60) + 50);
+	await waitGame(page, Math.ceil((n + 1) * 1000 / 60));
 }
 
 // Emscripten measures the mouse in whole CSS pixels from the canvas edge rounded down
@@ -121,9 +133,7 @@ export async function drag(page, points, button = 'left') {
 	await waitFrames(page, 3);
 }
 
-let luaCounter = 0;
-
-// The console's input box only accepts characters while the line still fits its pixel width
+// Types a line into the in-game Lua console. The console's input box only accepts characters while the line still fits its pixel width
 // (src/gui/interface/Textbox.cpp), so every typed line must stay short.
 const MAX_CONSOLE_LINE = 90;
 
@@ -132,7 +142,6 @@ export async function consoleRun(page, line) {
 	await page.keyboard.press('Backquote');
 	await waitFrames(page, 8);
 	await page.keyboard.type(line, { delay: 0 });
-	if (process.env.TPT_DEBUG_LUA) await page.screenshot({ path: `/root/tools/probe/lua-typed-${luaCounter}.png` });
 	await page.keyboard.press('Enter');
 	await waitFrames(page, 4);
 	await page.keyboard.press('Escape'); // close the console
@@ -149,30 +158,33 @@ async function readFsText(page, file) {
 	}, file);
 }
 
-// Runs a Lua expression in the game's own console and returns its value as a string. Two tiny helper
-// functions are defined first (once per page load); they write the result to a file in the virtual
-// filesystem, which the test then reads.
-export async function lua(page, expression) {
-	const installed = await page.evaluate(() => !!window.tptPage.luaHelpers);
-	if (!installed) {
-		await consoleRun(page, 'function T(p,v) local f=io.open(p,"w") f:write(v) f:close() end');
-		await consoleRun(page, 'function W(n,o,r) T("/tmp/q"..n,(o and "OK " or "ERR ")..tostring(r)) end');
-		await consoleRun(page, 'function Q(n,s) W(n,pcall(loadstring("return "..s))) end');
-		await page.evaluate(() => { window.tptPage.luaHelpers = true; });
-	}
-	const n = ++luaCounter;
-	await consoleRun(page, `Q(${n},[[${expression}]])`);
+// Runs Lua in the game loop (tpt_lua_command) and returns what the chunk returns as a string; Lua errors are thrown
+// with their message. The code goes through a file, so it can be long and hold any characters.
+let luaRuns = 0;
+export async function luaFile(page, code, timeoutMs = 20_000) {
+	const n = ++luaRuns;
+	const src = `/tmp/lf${n}.lua`, out = `/tmp/lf${n}.out`;
+	const wrapped = `local ok, r = pcall(function()\n${code}\nend)\n` +
+		`local f = io.open("${out}", "w") f:write((ok and "OK " or "ERR ") .. tostring(r)) f:close()\n`;
+	await page.evaluate(([p, c]) => {
+		const m = window.tptPage.module;
+		m.FS.writeFile(p, c);
+		m.ccall('tpt_lua_command', null, ['string'], [`dofile("${p}")`]);
+	}, [src, wrapped]);
 	let result = null;
-	const deadline = Date.now() + 10_000;
+	const deadline = Date.now() + timeoutMs;
 	while (Date.now() < deadline) {
-		result = await readFsText(page, `/tmp/q${n}`);
-		if (result !== null) break;
-		await page.waitForTimeout(50);
+		result = await readFsText(page, out);
+		if (result) break;
+		await page.waitForTimeout(5);
 	}
-	if (result === null) throw new Error(`Lua console produced no result for: ${expression}`);
-	if (!result.startsWith('OK ')) throw new Error(`Lua error for ${expression}: ${result}`);
+	if (!result) throw new Error(`Lua produced no result: ${code}`);
+	if (!result.startsWith('OK ')) throw new Error(`Lua error in ${code}: ${result}`);
 	return result.slice(3);
 }
+
+// The value of a Lua expression as a string.
+export const lua = (page, expression) => luaFile(page, `return ${expression}`);
 
 // Pixel statistics of the canvas as composited on screen (works for the WebGL canvas).
 export async function canvasStats(page) {
@@ -211,8 +223,32 @@ export async function saveScreenshot(page, name) {
 	return file;
 }
 
+// Called after each test (afterEach, not afterAll: Playwright keeps the tests of a file with an afterAll hook together
+// in a few workers). The tests of one spec file run in several workers, so results are added to what is there.
 export function writeArtifact(name, data) {
-	fs.writeFileSync(path.join(ARTIFACTS, name), typeof data === 'string' ? data : JSON.stringify(data, null, 2));
+	const file = path.join(ARTIFACTS, name);
+	const lock = `${file}.lock`;
+	const giveUp = Date.now() + 2000; // left behind by a killed run
+	for (;;) {
+		try {
+			fs.mkdirSync(lock);
+			break;
+		} catch (e) {
+			if (e.code !== 'EEXIST') throw e;
+			if (Date.now() > giveUp) break;
+			Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 5);
+		}
+	}
+	try {
+		if (typeof data !== 'string' && fs.existsSync(file) && fs.statSync(file).mtimeMs > Number(process.env.TPT_RUN_STARTED)) {
+			const merge = (a, b) => (a && b && typeof a === 'object' && typeof b === 'object' && !Array.isArray(b)
+				? Object.fromEntries([...new Set([...Object.keys(a), ...Object.keys(b)])].map((k) => [k, k in b ? merge(a[k], b[k]) : a[k]])) : b);
+			data = merge(JSON.parse(fs.readFileSync(file, 'utf8')), data);
+		}
+		fs.writeFileSync(file, typeof data === 'string' ? data : JSON.stringify(data, null, 2));
+	} finally {
+		fs.rmSync(lock, { recursive: true, force: true });
+	}
 }
 
 export async function expectNoUnexplainedErrors(log) {
@@ -223,47 +259,26 @@ export async function expectNoUnexplainedErrors(log) {
 	expect.soft(log.badResponses, 'HTTP error responses').toEqual([]);
 }
 
-let luaFileCounter = 0;
-
-// Runs a whole Lua chunk: the code is written to the virtual filesystem and run with dofile from the
-// in-game console (the console's line limit makes typing long code impossible). The chunk's return
-// value comes back as a string; Lua errors are thrown with their message.
-export async function luaFile(page, code, timeoutMs = 20_000) {
-	const n = ++luaFileCounter;
-	const src = `/tmp/lf${n}.lua`, out = `/tmp/lf${n}.out`;
-	const wrapped = `local ok, r = pcall(function()\n${code}\nend)\n` +
-		`local f = io.open("${out}", "w") f:write((ok and "OK " or "ERR ") .. tostring(r)) f:close()\n`;
-	await page.evaluate(([p, c]) => window.tptPage.module.FS.writeFile(p, c), [src, wrapped]);
-	await consoleRun(page, `dofile("${src}")`);
-	let result = null;
-	const deadline = Date.now() + timeoutMs;
-	while (Date.now() < deadline) {
-		result = await readFsText(page, out);
-		if (result !== null) break;
-		await page.waitForTimeout(50);
-	}
-	if (result === null) throw new Error(`Lua chunk ${src} produced no result`);
-	if (!result.startsWith('OK ')) throw new Error(`Lua error in ${src}: ${result}`);
-	return result.slice(3);
-}
-
 // Lua that writes every particle's properties (floats with 9 significant digits, enough for an exact float32) and
 // the air grids to path, one line each: comparing two of these tells whether two simulation states are the same
 // (same as docs/handoff/tools/samecheck.mjs).
 export function particleStateLua(path) {
 	return `
-	local props = { "type", "ctype", "life", "tmp", "tmp2", "x", "y", "vx", "vy", "temp", "flags", "dcolour" }
-	for _, extra in ipairs({ "tmp3", "tmp4", "pavg0", "pavg1" }) do
-		if pcall(sim.partProperty, 0, extra) then props[#props + 1] = extra end
+	local get, floor, format, concat = sim.partProperty, math.floor, string.format, table.concat
+	local fields = {}
+	for _, p in ipairs({ "type", "ctype", "life", "tmp", "tmp2", "x", "y", "vx", "vy", "temp", "flags", "dcolour" }) do
+		fields[#fields + 1] = sim["FIELD_" .. p:upper()] or p
 	end
-	local out = {}
+	for _, extra in ipairs({ "tmp3", "tmp4", "pavg0", "pavg1" }) do
+		if pcall(get, 0, extra) then fields[#fields + 1] = sim["FIELD_" .. extra:upper()] or extra end
+	end
+	local out, row, n = {}, {}, #fields
 	for i in sim.parts() do
-		local row = { i }
-		for _, p in ipairs(props) do
-			local ok, v = pcall(sim.partProperty, i, p)
-			row[#row + 1] = ok and (math.floor(v) == v and string.format("%d", v) or string.format("%.9g", v)) or "-"
+		for k = 1, n do
+			local v = get(i, fields[k])
+			row[k] = floor(v) == v and v < 1e14 and v > -1e14 and v or format("%.9g", v)
 		end
-		out[#out + 1] = table.concat(row, " ")
+		out[#out + 1] = i .. " " .. concat(row, " ", 1, n)
 	end
 	for y = 0, 95 do
 		local row = { "air", y }
@@ -275,17 +290,4 @@ export function particleStateLua(path) {
 	local f = io.open("${path}", "w") f:write(table.concat(out, "\\n")) f:close()`;
 }
 
-// Runs a Lua expression in the game loop (tpt_lua_command; the console's window would stop the simulation while
-// it is open) and returns its value as a string.
-let loopLuaRuns = 0;
-export async function loopLua(page, expression) {
-	const out = `/tmp/looplua${++loopLuaRuns}.txt`;
-	await page.evaluate(([e, p]) => window.tptPage.module.ccall('tpt_lua_command', null, ['string'],
-		[`local f = io.open("${p}", "w") f:write(tostring((function() return ${e} end)())) f:close()`]), [expression, out]);
-	for (let k = 0; k < 600; k++) {
-		const text = await page.evaluate((p) => { try { return new TextDecoder().decode(window.tptPage.module.FS.readFile(p)); } catch (e) { return null; } }, out);
-		if (text !== null) return text;
-		await page.waitForTimeout(5);
-	}
-	throw new Error('Lua did not run: ' + expression);
-}
+export const loopLua = lua;
