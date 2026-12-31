@@ -31,7 +31,6 @@ class LocalBrowserView: public ui::Window {
 	int pageCount;
 public:
 	LocalBrowserView();
-	//virtual void OnDraw();
 	void OnTick(float dt) override;
 	void AttachController(LocalBrowserController * c_) { c = c_; }
 	void NotifyPageChanged(LocalBrowserModel * sender);

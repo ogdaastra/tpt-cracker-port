@@ -234,11 +234,6 @@ static Resample_Real clean(double t)
    return (Resample_Real)t;
 }
 
-//static double blackman_window(double x)
-//{
-//	return .42f + .50f * cos(M_PI*x) + .08f * cos(2.0f*M_PI*x);
-//}
-
 static double blackman_exact_window(double x)
 {
    return 0.42659071f + 0.49656062f * cos(M_PI*x) + 0.07684867f * cos(2.0f*M_PI*x);
@@ -251,7 +246,6 @@ static Resample_Real blackman_filter(Resample_Real t)
       t = -t;
 
    if (t < 3.0f)
-      //return clean(sinc(t) * blackman_window(t / 3.0f));
       return clean(sinc(t) * blackman_exact_window(t / 3.0f));
    else
       return (0.0f);

@@ -69,7 +69,6 @@ bool SearchModel::UpdateSaveList(int pageNumber, String query)
 		lastError = "";
 		saveListLoaded = false;
 		saveList.clear();
-		//resultCount = 0;
 		currentPage = pageNumber;
 
 		if(pageNumber == 1 && !showOwn && !showFavourite && currentSort == "best" && query == "")
