@@ -10,7 +10,7 @@ void Element::Element_ACID()
 	Name = "ACID";
 	Colour = PIXPACK(0xED55FF);
 	MenuVisible = 1;
-	MenuSection = SC_LIQUID;
+	MenuSection = SC_SOLUTIONS;
 	Enabled = 1;
 
 	Advection = 0.6f;
