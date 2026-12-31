@@ -163,7 +163,7 @@ SUFR + BASE => H2S + SLTW ; T=90C.. rate=3% tint=#E0A020 optional | Sulfur lake 
 RUST + CO => IRON + CO2 ; T=900C.. rate=3% flame=#FF7030 optional | Bloomery: Direct iron reduction
 RUST + CO => MGTT + CO2 ; T=350C..700C rate=3% optional | Low-heat reduction: First step of reduction, red to black
 RUST + H2 => IRON + WTRV ; T=800C.. rate=3% optional | Hydrogen steel: Fossil-free steelmaking
-RUST + JARO => RUST + RUST ; T=40C.. cat=WATR rate=0.2% tint=#6A3040 optional | Blueberries: Martian hematite concretions
+RUST + JARO => RUST + RUST ; T=40C.. cat=WATR rate=1% tint=#6A3040 optional | Blueberries: Martian hematite concretions
 LIMN => RUST + WTRV ; T=280C.. rate=1% tint=#B03020 optional | Ochre to red: Stone age painters baked yellow ochre red
 LIMN + H2S => PYRT + WTRV ; rate=0.2% optional | Phantom water leak: Black mud under every swamp
 LIMN + BCOL => SIDR + CO ; T=200C..700C rate=0.2% | Bog iron: Swamp iron ore
