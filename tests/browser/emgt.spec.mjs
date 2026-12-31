@@ -42,8 +42,9 @@ test('EMGT pulls with PSCN, pushes with NSCN, and on both heats metal without me
 	const log = h.collect(page);
 	await h.openGame(page);
 	await h.lua(page, 'tpt.set_pause(0) or 0');
-	const pulls = await measure(page, ['PSCN'], 60);
-	const pushes = await measure(page, ['NSCN'], 60);
+	// its reach grows by about a pixel in 5 frames
+	const pulls = await measure(page, ['PSCN'], 120);
+	const pushes = await measure(page, ['NSCN'], 120);
 	const ac = await measure(page, ['PSCN', 'NSCN'], 240); // it used to be lava after about 85 frames
 	Object.assign(results, { pulls, pushes, ac });
 	expect(pulls.powderY, 'metal powder pulled up from 220').toBeLessThan(215);
