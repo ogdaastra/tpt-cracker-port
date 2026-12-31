@@ -10,7 +10,7 @@ void Element::Element_BASE()
 	Name = "BASE";
 	Colour = PIXPACK(0x5C5CFF);
 	MenuVisible = 1;
-	MenuSection = SC_LIQUID;
+	MenuSection = SC_SOLUTIONS;
 	Enabled = 1;
 
 	Advection = 0.6f;
