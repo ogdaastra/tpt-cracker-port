@@ -8,7 +8,7 @@ void Element::Element_BJEL() {
 	Name = "BJEL";
 	Colour = PIXPACK(0xBDB47D);
 	MenuVisible = 1;
-	MenuSection = SC_SENSOR;
+	MenuSection = SC_SOLIDS;
 	Enabled = 1;
 
 	Advection = 0.0f;

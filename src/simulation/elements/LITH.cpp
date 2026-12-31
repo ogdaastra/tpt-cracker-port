@@ -9,7 +9,7 @@ void Element::Element_LITH()
 	Name = "LITH";
 	Colour = PIXPACK(0xB6AABF);
 	MenuVisible = 1;
-	MenuSection = SC_EXPLOSIVE;
+	MenuSection = SC_METALS;
 	Enabled = 1;
 
 	Advection = 0.2f;
