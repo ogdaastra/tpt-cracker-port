@@ -39,7 +39,6 @@ public:
 	bool GetToggleState();
 	void SetToggleState(bool state);
 	inline void SetActionCallback(ButtonAction const &action) { actionCallback = action; }
-	// inline ButtonAction const &GetActionCallback() const { return actionCallback; }
 	void SetText(String buttonText);
 	void SetIcon(Icon icon);
 	inline String GetText() { return ButtonText; }

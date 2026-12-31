@@ -33,6 +33,8 @@ local function matches(p, s)
 		(s.ctype == 0 or s.type == elem.DEFAULT_PT_PHOT or sim.partProperty(p, "ctype") == s.ctype)
 end
 
+local ROUNDS = 3 -- what isn't seen gets this many turns: chance plays a part
+local total, round, again = #wanted, 1, {}
 local boxes, batch, frame, failed, passed = {}, 0, 0, {}, 0
 local report
 
@@ -221,7 +223,7 @@ end
 report = function()
 	local f = io.open(OUT, "w")
 	for _, line in ipairs(failed) do f:write(line, "\n") end
-	f:write(string.format("%d of %d rows seen to react, %d too rare to try\n", passed, #wanted, rare))
+	f:write(string.format("%d of %d rows seen to react, %d too rare to try\n", passed, total, rare))
 	f:close()
 end
 
@@ -237,11 +239,17 @@ local function tick()
 				end
 				if not b.used then missing[#missing + 1] = name(b.uses) .. " used up" end
 				local r = b.reaction
+				again[#again + 1] = r
 				failed[#failed + 1] = string.format("NOT SEEN %-10s %s   [at %.0f C, pressure %.1f, %.3g%% a frame; missing: %s]", r.pack, r.formula,
 					b.temp - 273.15, b.pressure, r.chance * 100, table.concat(missing, ", "))
 			end
 		end
-		if not nextBatch() then
+		local more = nextBatch()
+		if not more and #again > 0 and round < ROUNDS then
+			round, batch, wanted, again, failed = round + 1, 0, again, {}, {}
+			more = nextBatch()
+		end
+		if not more then
 			finished = true
 			report()
 			return

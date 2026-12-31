@@ -86,6 +86,13 @@ static int update(UPDATE_FUNC_ARGS)
 						{
 							parts[i].tmp = AlmpBurnHealth - RNG::Ref().between(1, 10);
 						}
+						// Aluminium powder + hot broken metal (rust) -> thermite
+						else if (TYP(r) == PT_BRMT && parts[i].temp > 240.0f + 273.15f && RNG::Ref().chance(1, 100))
+						{
+							sim->part_change_type(ID(r), x+rx, y+ry, PT_THRM);
+							sim->part_change_type(i, x, y, PT_THRM);
+							return 1;
+						}
 					}
 				}
 			}

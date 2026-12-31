@@ -67,7 +67,7 @@ static int update(UPDATE_FUNC_ARGS) {
 			int rt = TYP(r);
 
 			// Doesn't react with noble gases
-			if (rt == PT_NEON || rt == PT_HELM || rt == PT_NBLE || rt == PT_RADN)
+			if (rt == PT_NEON || rt == PT_NBLE || rt == PT_RADN)
 				continue;
 			// Ignore indestructible elements
 			if (sim->elements[rt].Properties & PROP_INDESTRUCTIBLE)

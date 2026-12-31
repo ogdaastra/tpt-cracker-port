@@ -4,6 +4,7 @@ import { defineConfig, devices } from '@playwright/test';
 
 const baseURL = process.env.TPT_BASE_URL || 'http://127.0.0.1:8765/';
 const local = !process.env.TPT_BASE_URL;
+process.env.TPT_RUN_STARTED ||= String(Date.now()); // the workers inherit it (writeArtifact)
 const reports = process.env.TPT_REPORT_DIR || '../../artifacts/playwright';
 
 export default defineConfig({
@@ -11,7 +12,9 @@ export default defineConfig({
 	testMatch: /.*\.spec\.mjs/,
 	timeout: 120_000,
 	expect: { timeout: 15_000 },
-	workers: 1, // one game instance at a time keeps timings meaningful
+	// Tests that measure how fast something runs are marked @quiet: `npm test` runs them on their own, afterwards.
+	fullyParallel: true,
+	workers: process.env.TPT_WORKERS ? Number(process.env.TPT_WORKERS) : '100%',
 	retries: 0,
 	outputDir: `${reports}/output`,
 	reporter: [
@@ -31,7 +34,7 @@ export default defineConfig({
 		// The site's service worker (sw.js) caches files and can answer requests itself; tests see the network
 		// directly unless they opt in (app.spec.mjs tests the service worker).
 		serviceWorkers: 'block',
-		trace: 'retain-on-failure',
+		trace: 'off', // recording every test costs a lot of time; to look into a failure, run it with --trace on
 		screenshot: 'only-on-failure',
 	},
 	projects: [

@@ -125,8 +125,9 @@ Read the hand-written `update` of an old element before writing its reactions, a
     ONLY=nuclear tests/chemistry/run.sh <native build dir>   # one pack, or formulas containing some text
 
 `run.sh` puts each reaction's reactants in a box of its own, at a fitting temperature and pressure, and lists the
-rows whose products never appear, usually because a reactant melts, boils or burns first at that temperature. A
-native build:
+rows whose products never appear, usually because a reactant melts, boils or burns first at that temperature. It
+fails if there is one that `tests/chemistry/unseen.txt` doesn't list; fix the reaction, or list it there with the
+reason if the test just can't see it. GitHub runs both on every push. A native build:
 
     apt-get install -y libsdl2-dev libluajit-5.1-dev libfftw3-dev libjsoncpp-dev libcurl4-openssl-dev libbz2-dev libpng-dev
     meson setup build-native -Dbuildtype=release -Dhttp=false -Dignore_updates=true && ninja -C build-native

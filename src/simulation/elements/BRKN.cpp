@@ -50,7 +50,6 @@ static int update(UPDATE_FUNC_ARGS) {
 	parts[i].tmp = parts[i].ctype;
 
 	bool flammable = false;
-	bool is_aluminium = parts[i].ctype == PT_ALMN;
 
 	if (parts[i].ctype > 0 && parts[i].ctype < PT_NUM) {
 		if (!(sim->elements[parts[i].ctype].Properties & PROP_CONDUCTS))
@@ -71,7 +70,7 @@ static int update(UPDATE_FUNC_ARGS) {
 			int r = pmap[y + ry][x + rx];
 			if (!r) continue;
 			int rt = TYP(r);
-			bool is_water = rt == PT_IOSL || rt == PT_WATR || rt == PT_DSTW || rt == PT_SLTW || rt == PT_CBNW || rt == PT_SWTR || rt == PT_WTRV;
+			bool is_water = rt == PT_WATR || rt == PT_DSTW || rt == PT_SLTW || rt == PT_CBNW || rt == PT_SWTR || rt == PT_WTRV;
 
 			if (flammable && (rt == PT_FIRE || rt == PT_PLSM)) {
 				sim->part_change_type(i, x, y, PT_FIRE);
@@ -81,11 +80,6 @@ static int update(UPDATE_FUNC_ARGS) {
 			else if (parts[i].ctype == PT_SAWD && is_water) {
 				sim->part_change_type(i, x, y, PT_PULP);
 				parts[i].life += 1000;
-				return 1;
-			}
-			else if (is_aluminium && rt == PT_BRMT && parts[i].temp > 240.0f + 273.15f && RNG::Ref().chance(1, 100)) {
-				sim->part_change_type(ID(r), x + rx, y + ry, PT_THRM);
-				sim->part_change_type(i, x, y, PT_THRM);
 				return 1;
 			}
 		}

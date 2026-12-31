@@ -93,7 +93,6 @@ void LocalBrowserView::NotifyPageChanged(LocalBrowserModel * sender)
 		pageLabel->Position.X = WINDOWW/2-width-20;
 		pageTextbox->Position.X = WINDOWW/2-width+11;
 		pageTextbox->Size.X = width-4;
-		//pageCountLabel->Position.X = WINDOWW/2+6;
 		pageLabel->Visible = pageCountLabel->Visible = pageTextbox->Visible = true;
 
 		pageInfo = String::Build(sender->GetPageNum());
