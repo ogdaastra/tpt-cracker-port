@@ -7,7 +7,7 @@ import * as h from './helpers.mjs';
 test.skip(!process.env.PERF, 'benchmark only runs with PERF=1');
 
 const results = {};
-test.afterAll(() => h.writeArtifact(process.env.PERF_OUT || 'perf.json', results));
+test.afterEach(() => h.writeArtifact(process.env.PERF_OUT || 'perf.json', results));
 
 // Each scene clears the simulation and fills it; the chunk returns the particle count.
 const SCENES = {

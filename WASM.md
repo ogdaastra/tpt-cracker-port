@@ -22,16 +22,20 @@ WASM_THREADS=1 ./wasm/build.sh        # build-wasm-mt/, adds powder-mt.* to dist
 
 ```sh
 cd tests/browser && npm ci && npx playwright install chromium
-npx playwright test                                      # serves dist/ on 127.0.0.1:8765
-npx playwright test app.spec.mjs                         # one file
-PERF=1 npx playwright test perf.spec.mjs                 # benchmark, writes artifacts/browser/perf.json
-TPT_BASE_URL=https://<deployment>/ npx playwright test   # against a deployment
+npm test                                      # everything; serves dist/ on 127.0.0.1:8765
+npx playwright test app.spec.mjs              # one file
+PERF=1 npx playwright test perf.spec.mjs      # benchmark, writes artifacts/browser/perf.json
+TPT_BASE_URL=https://<deployment>/ npm test   # against a deployment
 ```
 
-Output goes to `artifacts/` (not committed). Don't build while the suite runs: many tests are timing-sensitive.
-`render.spec.mjs` compares frame hashes, so a deliberate change to how things look must update `EXPECTED`.
-Profiling and equivalence tools are in `docs/handoff/tools/`; `samecheck.mjs <urlA> <urlB>` proves two builds simulate
-identically.
+Tests run side by side, one per core. While a test waits (`waitFrames`, `waitGame`), `clock.mjs` skips the game's
+sleeps between frames: the game runs exactly the frames it would have, without the waiting. Tests that compare
+speeds measure over real time and are marked `@quiet`; `npm test` runs those last, one at a time. To look into a
+failure, run that test with `--trace on`.
+
+Output goes to `artifacts/` (not committed). `render.spec.mjs` compares frame hashes, so a deliberate change to how
+things look must update `EXPECTED`. Profiling and equivalence tools are in `docs/handoff/tools/`;
+`samecheck.mjs <urlA> <urlB>` proves two builds simulate identically.
 
 ## Rules the code depends on
 
@@ -55,8 +59,10 @@ VERCEL_TOKEN=... ./wasm/deploy-vercel.sh --prod   # production
 ./wasm/make-offline-zip.sh                        # artifacts/offline/*.zip, playable from disk
 ```
 
-CI (`.github/workflows/wasm.yml`) builds both variants, runs the suite over HTTP and from the offline ZIP, then deploys
-and tests a preview if `VERCEL_TOKEN` is set. Production is a manual run with `production: true`.
+CI (`.github/workflows/wasm.yml`) builds both variants (reusing the SDK, the dependencies and compiled files whose
+sources have not changed), validates them, runs the browser tests over HTTP and from the offline ZIP on several
+machines. Only a run started by hand deploys: a preview, which the tests are then rerun against, and production with
+`production: true` (needs the `VERCEL_TOKEN` secret).
 
 ## License
 

@@ -6,9 +6,10 @@ import path from 'node:path';
 import * as h from './helpers.mjs';
 
 const results = {};
-test.afterAll(() => h.writeArtifact('measurements.json', results));
+test.afterEach(() => h.writeArtifact('measurements.json', results));
 
 test('page loads over HTTP, powder.js and powder.wasm initialise, no unexplained errors', async ({ page }) => {
+	test.skip(!!process.env.TPT_START_PATH, 'file:// pages make no HTTP requests');
 	const log = h.collect(page);
 	const navStart = Date.now();
 	await h.openGame(page, { dismissIntro: false });
@@ -241,7 +242,6 @@ test('mod UI and mod C++ elements: J and the Cr-Menu button open the mod menu, a
 	await h.waitFrames(page, 15);
 
 	// one particle of each element the mod adds in C++ (MOD_ELEMENT_OFFSET 192 .. RUBR 242)
-	await h.lua(page, '0'); // console helpers
 	await h.lua(page, 'event.register(event.tick,function() TK=(TK or 0)+1 end) or 0');
 	expect(await h.lua(page, 'elem.property(192,"Name").." "..elem.property(242,"Name")')).toBe('FNTC RUBR');
 	await h.consoleRun(page, 'for i=0,50 do sim.partCreate(-1,40+i%17*32,80+math.floor(i/17)*60,192+i) end');
@@ -249,7 +249,7 @@ test('mod UI and mod C++ elements: J and the Cr-Menu button open the mod menu, a
 	await h.saveScreenshot(page, '11-mod-elements-placed');
 	await page.keyboard.press('Space'); // run
 	const t0 = Number(await h.lua(page, 'TK'));
-	await page.waitForTimeout(5000);
+	await h.waitGame(page, 5000);
 	const t1 = Number(await h.lua(page, 'TK'));
 	await h.saveScreenshot(page, '11-mod-elements-after-5s');
 	expect(await page.evaluate(() => window.tptPage.state)).toBe('running');
@@ -262,7 +262,6 @@ test('mod UI and mod C++ elements: J and the Cr-Menu button open the mod menu, a
 test('blocking dialogs from Lua (tpt.confirm, tpt.input, tpt.throw_error) run nested main loops', async ({ page }) => {
 	const log = h.collect(page);
 	await h.openGame(page);
-	await h.lua(page, '0'); // defines the console helpers
 	async function consoleCommand(line) {
 		await page.keyboard.press('Backquote');
 		await h.waitFrames(page, 8);
@@ -359,10 +358,10 @@ test('performance: time to interactive and simulation frame rate, Newtonian grav
 	await h.lua(page, 'event.register(event.tick,function() TK=(TK or 0)+1 end) or 0');
 	async function ticksPerSecond(ms) {
 		const a = Number(await h.lua(page, 'TK'));
-		const ta = Date.now();
-		await page.waitForTimeout(ms);
+		const ta = await page.evaluate(() => performance.now());
+		await page.waitForTimeout(ms); // real time: this measures
 		const b = Number(await h.lua(page, 'TK'));
-		return (b - a) / ((Date.now() - ta) / 1000);
+		return (b - a) / ((await page.evaluate(() => performance.now()) - ta) / 1000);
 	}
 	const idle = await ticksPerSecond(3000);
 
@@ -402,7 +401,9 @@ test('performance: time to interactive and simulation frame rate, Newtonian grav
 	await h.expectNoUnexplainedErrors(log);
 });
 
-test('saves survive leaving the page while the game starts (IndexedDB load race regression)', async ({ page }) => {
+// leaving after each of these delays (ms), dealt out over tests that can run at the same time
+for (const delays of [[0, 50, 0, 40], [5, 80, 10, 60], [10, 120, 20, 100], [20, 200, 30, 300]]) {
+test(`saves survive leaving the page while the game starts, after ${delays.join(', ')} ms (IndexedDB load race regression)`, async ({ page }) => {
 	test.setTimeout(240_000);
 	// Before the fix in wasm/pre.js, leaving during the IndexedDB load (~200-300 ms in) deleted saves.
 	await h.openGame(page);
@@ -413,7 +414,7 @@ test('saves survive leaving the page while the game starts (IndexedDB load race 
 	}, h.DATA_DIR);
 	await page.waitForTimeout(1500);
 	const counts = [];
-	for (const delay of [0, 5, 10, 20, 30, 50, 80, 120, 200, 300, 0, 10, 20, 40, 60, 100]) {
+	for (const delay of delays) {
 		await page.reload({ waitUntil: 'commit' });
 		await page.waitForTimeout(delay); // leave mid-startup
 		await page.goto(h.START);
@@ -422,9 +423,10 @@ test('saves survive leaving the page while the game starts (IndexedDB load race 
 		counts.push(`${delay}ms:${n}`);
 		await page.waitForTimeout(800);
 	}
-	results.interruptedStartups = counts.join(' ');
-	expect(counts.every((c) => c.endsWith(':40'))).toBe(true);
+	results.interruptedStartups = { [delays.join(' ')]: counts.join(' ') };
+	expect(counts.every((c) => c.endsWith(':40')), counts.join(' ')).toBe(true);
 });
+}
 
 test('readable failure state when JSPI is missing', async ({ page }) => {
 	await page.addInitScript(() => {
@@ -437,6 +439,7 @@ test('readable failure state when JSPI is missing', async ({ page }) => {
 });
 
 test('readable failure state when powder.wasm cannot be downloaded', async ({ page }) => {
+	test.skip(!!process.env.TPT_START_PATH, 'file:// pages load the binary as a script');
 	// both builds' binaries (the page picks powder-mt.wasm when cross-origin isolated)
 	await page.route(/powder(-mt)?\.wasm$/, (route) => route.fulfill({ status: 404, body: 'not found' }));
 	await page.goto(h.START);

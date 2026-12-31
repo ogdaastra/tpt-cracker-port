@@ -4,7 +4,7 @@ import { test, expect } from '@playwright/test';
 import * as h from './helpers.mjs';
 
 const results = {};
-test.afterAll(() => h.writeArtifact('upstream-fixes.json', results));
+test.afterEach(() => h.writeArtifact('upstream-fixes.json', results));
 
 // Steps the simulation without drawing (tpt_benchmark runs whole frames, paused or not).
 async function step(page, frames) {

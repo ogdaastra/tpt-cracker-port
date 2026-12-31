@@ -7,7 +7,7 @@ import { createHash } from 'node:crypto';
 import * as h from './helpers.mjs';
 
 const results = {};
-test.afterAll(() => h.writeArtifact('effects.json', results));
+test.afterEach(() => h.writeArtifact('effects.json', results));
 
 // For each rectangle of canvas pixels [x0, y0, x1, y1): what the game drew (its own pixel buffer, tpt_fx_frame)
 // and what is shown (the effects canvas when it is on, read right after it is drawn, in the same frame): mean
@@ -95,7 +95,7 @@ test('effects: heat haze shimmers above hot things only; shockwaves bend the pic
 		for x = 100, 140 do for y = 300, 330 do local i = sim.pmap(x, y) if i then sim.partProperty(i, "temp", 2500) end end end`);
 	await setEffects(page, ['haze']);
 	const [a, far] = await regions(page, [[100, 285, 140, 320], [400, 100, 500, 200]]);
-	await page.waitForTimeout(300);
+	await h.waitGame(page, 300);
 	const [b] = await regions(page, [[100, 285, 140, 320]]);
 	results.haze = { a, b, far };
 	expect(a.differ, 'the air above and over the hot block shimmers').toBeGreaterThan(50);

@@ -4,7 +4,7 @@ import { test, expect } from '@playwright/test';
 import * as h from './helpers.mjs';
 
 const results = {};
-test.afterAll(() => h.writeArtifact('ultimata-tools.json', results));
+test.afterEach(() => h.writeArtifact('ultimata-tools.json', results));
 
 async function selectTool(page, id, button = 0) {
 	await page.evaluate(([i, b]) => window.tptPage.module.ccall('tpt_select_tool', null, ['string', 'number'], [i, b]), [id, button]);
