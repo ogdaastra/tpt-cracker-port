@@ -59,7 +59,7 @@ on. Reactants left without a product disappear; `none` makes one disappear on pu
 | `rate=5%` | chance per frame for each touching pair (or for each particle, with one reactant). Default 5%. Above 25% is the same as 25%. Small decimals are fine: `rate=0.01%` |
 | `cat=PTNM` `cat=PTNM\|@pgm` | one of these touches the first or second reactant, and is not used up: catalyst, solvent, electrode. Can be given twice, for a catalyst and a solvent |
 | `spark` | a reactant, or something touching one, is being sparked |
-| `light=uv\|blue` | light of one of these colours hits it, and is absorbed. `light=any` for any light |
+| `light=uv\|blue` | light of one of these colours hits it, and is absorbed. `light=any` for any light. The UV rays of SUN (`UVRD`) count as `uv` |
 | `hit=NEUT` | an energy particle (`NEUT PROT ELEC PHOT`..., or a `ray` of a pack) is in the same pixel or touches it, and is absorbed. Energy particles are never written as reactants |
 | `v=2..` | speed of that energy particle, in pixels per frame |
 | `keep` | that energy particle is not absorbed |
@@ -72,7 +72,8 @@ on. Reactants left without a product disappear; `none` makes one disappear on pu
 | `temp=5000K` | sets it instead |
 | `press=+1` | added to the air pressure there |
 | `flame=#FF2040` | a flame of this colour appears next to it |
-| `tint=#8040FF` | the products are coloured with this |
+| `tint=#8040FF` | colours the new and changed particles, or if nothing changes, the ones that stay |
+| `tint1=#E0203A` `tint2=` `tint3=` | colours only the first, second or third product, also one that stays. A row that only tints stops when the colour is there |
 | `zap` | sparks the conductors touching it |
 
 `optional` lets a row name an element that doesn't exist yet, for example one that another pack hasn't added: the row is left
@@ -116,3 +117,27 @@ Read the hand-written `update` of an old element before writing its reactions, a
 | `conducts` `glows_hot` `radioactive` `deadly` `water` `edible` `neutron_pass` `neutron_absorb` `neutron_penetrate` | `true` to set |
 
 `hardness` is how easily ACID eats it (0 = never). Leave `flammable` at 0 if the table has the burning reaction.
+
+## Testing
+
+    python3 src/simulation/chem/chemgen.py check --strict    # nothing left waiting for an element, nothing repeated
+    tests/chemistry/run.sh <native build dir>                # tries every reaction in the running game
+    ONLY=nuclear tests/chemistry/run.sh <native build dir>   # one pack, or formulas containing some text
+
+`run.sh` puts each reaction's reactants in a box of its own, at a fitting temperature and pressure, and lists the
+rows whose products never appear, usually because a reactant melts, boils or burns first at that temperature. A
+native build:
+
+    apt-get install -y libsdl2-dev libluajit-5.1-dev libfftw3-dev libjsoncpp-dev libcurl4-openssl-dev libbz2-dev libpng-dev
+    meson setup build-native -Dbuildtype=release -Dhttp=false -Dignore_updates=true && ninja -C build-native
+
+In Lua, `sim.reactions()` gives every reaction as a table.
+
+## How it runs
+
+`chemgen.py` writes `ReactionTables.h` during the build. `src/simulation/chem/Reactions.cpp` indexes it once at
+startup and has the one hook in the particle loop (`Reactions::Step`, before the element's own update). Of each
+pair only one element looks for the other, and a particle looks every 4th frame with 4 times the chance; elements
+without reactions cost one byte read per frame. A reaction reads and changes nothing farther than 2 pixels away and
+uses no shared state, so turbo mode runs it on every core; an element whose reactions make something with side
+effects elsewhere is updated on one thread (`Reactions::ProductsOk`).
