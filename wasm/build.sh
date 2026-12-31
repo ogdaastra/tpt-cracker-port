@@ -11,10 +11,10 @@
 #   RECONFIGURE=1  wipe and reconfigure the build directory
 #   GRAVFFT=0      build without fftw (must match build-deps.sh)
 #   WASM_THREADS=1 the threaded variant into build-wasm-mt/ (needs WASM_THREADS=1 ./wasm/build-deps.sh);
-#                  dist/ then holds both builds, see docs/NEXT-PLANS.md section 5
+#                  dist/ then holds both builds
 #
-# Link-time optimisation (b_lto) made a 72k-particle water/fire scene about a third faster per frame
-# (PORT_LOG.md, section 14); an existing build directory keeps its old settings until RECONFIGURE=1.
+# Link-time optimisation (b_lto) made a 72k-particle water/fire scene about a third faster per frame;
+# an existing build directory keeps its old settings until RECONFIGURE=1.
 set -euo pipefail
 
 # shellcheck source=wasm/env.sh

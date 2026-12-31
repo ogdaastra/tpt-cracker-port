@@ -7,6 +7,9 @@
 #ifdef ELEMENT_NUMBERS_ENUMERATE
 # define ELEMENT_DEFINE(name, id) constexpr int PT_ ## name = id
 #endif
+#ifdef ELEMENT_NUMBERS_CHECK
+# define ELEMENT_DEFINE(name, id) if (checkedId == id) return true
+#endif
 
 @element_defs@
 

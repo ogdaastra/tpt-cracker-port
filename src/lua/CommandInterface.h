@@ -22,7 +22,6 @@ public:
 	CommandInterface(GameController * c, GameModel * m);
 	int GetPropertyOffset(ByteString key, FormatType & format);
 	void Log(LogType type, String message);
-	//void AttachGameModel(GameModel * m);
 
 	virtual void OnTick() { }
 

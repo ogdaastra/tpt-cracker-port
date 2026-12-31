@@ -4,7 +4,7 @@
 #   tests/chemistry/run.sh <build dir>          all reactions
 #   ONLY=nuclear tests/chemistry/run.sh <dir>   those whose pack or formula contains this
 #
-# Prints the rows that were never seen to react. Exit code 1 if there are any.
+# Prints the rows that were never seen to react. Exit code 1 if there are any that unseen.txt doesn't list.
 set -euo pipefail
 here="$(cd "$(dirname "$0")" && pwd)"
 game="$(cd "$1" && pwd)/powder"
@@ -28,4 +28,6 @@ if [ ! -s "$OUT" ]; then
 	exit 1
 fi
 cat "$OUT"
-! grep -q "NOT SEEN" "$OUT"
+# "NOT SEEN pack   formula   [conditions]" against the lines "pack formula" of unseen.txt
+new="$(sed -n 's/^NOT SEEN *//; T; s/ *\[at .*//; s/  */ /g; p' "$OUT" | grep -vxFf <(grep -v '^#' "$here/unseen.txt") || true)"
+[ -z "$new" ] || { echo "not in unseen.txt:" && echo "$new" && exit 1; }

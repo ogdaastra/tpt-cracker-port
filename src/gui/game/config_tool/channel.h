@@ -71,7 +71,7 @@ ConfigChannelWindow::ConfigChannelWindow(ConfigTool * tool_, Simulation * sim_, 
     if (channel >= CHANNELS)
         channel = CHANNELS - 1;
 
-	ui::Label * messageLabel = make_left_label(ui::Point(4, 5), ui::Point(Size.X-8, 15), "Configure Channel"); // Channel, not WIFI since this is also used for portals
+    ui::Label * messageLabel = make_left_label(ui::Point(4, 5), ui::Point(Size.X-8, 15), "Configure Channel"); // Channel, not WIFI since this is also used for portals
 	messageLabel->SetTextColour(style::Colour::InformationTitle);
 	AddComponent(messageLabel);
 

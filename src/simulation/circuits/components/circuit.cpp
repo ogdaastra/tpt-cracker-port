@@ -127,7 +127,7 @@ void Circuit::mark_nodes(const coord_vec &skeleton, coord_vec &nodes) {
             for (int rx : ADJACENT_PRIORITY_RX)
             for (int ry : ADJACENT_PRIORITY_RY) {
                 int t = TYP(sim->pmap[y + ry][x + rx]);
-                if (is_voltage_source(t) || is_chip(t) || (t_is_silicon && t == other_silicon_type)) {
+                if (is_voltage_source(t) || (t_is_silicon && t == other_silicon_type)) {
                     add_immutable_node(node_id, pos, rx && ry);
                     nodes.push_back(pos);
                     node_id++;
@@ -531,8 +531,7 @@ void Circuit::add_branch_from_skeleton(const coord_vec &skeleton, Pos start_node
 
         // ids does not include end nodes, so branches of length 2 have 0 id size
         b->set_special_type(b->ids.size() && sim->parts[b->ids[0]].type == PT_CAPR,
-                          b->ids.size() && sim->parts[b->ids[0]].type == PT_INDC,
-                          b->ids.size() && is_chip(sim->parts[b->ids[0]].type));
+                          b->ids.size() && sim->parts[b->ids[0]].type == PT_INDC);
 
         connection_map[start_node].push_back(end_node);
         connection_map[end_node].push_back(start_node);
