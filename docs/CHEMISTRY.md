@@ -58,7 +58,7 @@ on. Reactants left without a product disappear; `none` makes one disappear on pu
 | `P=5..` `P=..-2` `P=1..10` | air pressure in the game's units (-256 to 256) |
 | `rate=5%` | chance per frame for each touching pair (or for each particle, with one reactant). Default 5%. Above 25% is the same as 25%. Small decimals are fine: `rate=0.01%` |
 | `cat=PTNM` `cat=PTNM\|@pgm` | one of these touches the first or second reactant, and is not used up: catalyst, solvent, electrode. Can be given twice, for a catalyst and a solvent |
-| `spark` | a reactant, or something touching one, is being sparked |
+| `spark` | a reactant, or something touching one, is being sparked. An `MGNT` (EMGT) that is switched on counts, all of it |
 | `light=uv\|blue` | light of one of these colours hits it, and is absorbed. `light=any` for any light. The UV rays of SUN (`UVRD`) count as `uv` |
 | `hit=NEUT` | an energy particle (`NEUT PROT ELEC PHOT`..., or a `ray` of a pack) is in the same pixel or touches it, and is absorbed. Energy particles are never written as reactants |
 | `v=2..` | speed of that energy particle, in pixels per frame |
