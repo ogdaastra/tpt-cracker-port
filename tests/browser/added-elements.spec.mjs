@@ -140,7 +140,7 @@ test('a save with removed elements loads, and each one becomes its replacement',
 	// and it runs
 	await page.keyboard.press('Space');
 	const t0 = Number(await h.lua(page, 'TK'));
-	await page.waitForTimeout(3000);
+	await h.waitGame(page, 3000);
 	expect(Number(await h.lua(page, 'TK')) - t0).toBeGreaterThan(60);
 	await h.expectNoUnexplainedErrors(log);
 });

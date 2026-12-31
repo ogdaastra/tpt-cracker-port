@@ -1,4 +1,4 @@
-// The renderer's drawing loops were rewritten for speed (section 6 of docs/NEXT-PLANS.md: fire glow,
+// The renderer's drawing loops were rewritten for speed (fire glow,
 // blur, glow, blob and gravity lensing). The new code must draw exactly what the old code drew: the hashes
 // below are of frames rendered by the build before the rewrite (commit 0cf6b0c), threaded and single-threaded,
 // and the rewritten build gives the same ones. A deliberate change to how things look updates them.
