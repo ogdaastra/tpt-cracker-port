@@ -9,7 +9,7 @@ void Element::Element_CLCM() {
 	Name = "CLCM";
 	Colour = PIXPACK(0xE7E7E7);
 	MenuVisible = 1;
-	MenuSection = SC_POWDERS;
+	MenuSection = SC_METALS;
 	Enabled = 1;
 
 	Advection = 0.4f;

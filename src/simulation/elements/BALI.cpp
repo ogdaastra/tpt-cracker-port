@@ -76,7 +76,7 @@ void Element::Element_BALI() {
 	Name = "BALI";
 	Colour = PIXPACK(0xDFEFFF);
 	MenuVisible = 1;
-	MenuSection = SC_NUCLEAR;
+	MenuSection = SC_EXPLOSIVE;
 	Enabled = 1;
 
 	Advection = -0.7f;
