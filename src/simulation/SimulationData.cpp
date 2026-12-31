@@ -121,6 +121,7 @@ std::vector<menu_section> LoadMenus()
 		{0xE00A, String("Characters and Vehicles"), 0, 1},
 		{0xE05C, String("Circuits (voltage simulation)"), 0, 1},
 		{0xE066, String("Metals"), 0, 1},
+		{0xE04B, String("Chemistry"), 0, 1},
 	};
 }
 
