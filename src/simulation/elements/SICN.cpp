@@ -56,7 +56,7 @@ static int update(UPDATE_FUNC_ARGS) {
 			// Doping
 			// N-type:
 			if (rt == PT_BSMH || (rt == PT_LAVA && parts[ID(r)].ctype == PT_BSMH) ||
-				rt == PT_PHSP || (rt == PT_LAVA && parts[ID(r)].ctype == PT_PHSP)) {
+				rt == PT_PHOS || (rt == PT_LAVA && parts[ID(r)].ctype == PT_PHOS)) {
 				if (parts[i].temp > 273.15f + 400.0f && RNG::Ref().chance(1, 1000)) {
 					sim->part_change_type(i, x, y, PT_NSCN);
 					return 1;
@@ -64,7 +64,7 @@ static int update(UPDATE_FUNC_ARGS) {
 			}
 
 			// Ptype
-			else if (rt == PT_ALMN || (rt == PT_LAVA && parts[ID(r)].ctype == PT_ALMN) || rt == PT_ION) {
+			else if (rt == PT_ALUM || (rt == PT_LAVA && parts[ID(r)].ctype == PT_ALUM) || rt == PT_ION) {
 				if (parts[i].temp > 273.15f + 400.0f && RNG::Ref().chance(1, 1000)) {
 					sim->part_change_type(i, x, y, PT_PSCN);
 					return 1;

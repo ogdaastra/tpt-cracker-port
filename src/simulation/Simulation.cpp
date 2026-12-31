@@ -25,6 +25,7 @@
 #include "Config.h"
 #include "SimulationData.h"
 #include "GOLString.h"
+#include "RemovedElements.h"
 
 #include "graphics/Renderer.h"
 
@@ -82,6 +83,13 @@ int Simulation::Load(const GameSave * originalSave, bool includePressure, int fu
 	{
 		partMap[i] = i;
 	}
+	// What each id in the save stood for, if that element has been removed from the game
+	RemovedElement const *removedMap[PT_NUM] = {};
+	for (auto &removed : GetRemovedElements())
+	{
+		partMap[removed.id] = removed.replacement;
+		removedMap[removed.id] = &removed;
+	}
 	if(save->palette.size())
 	{
 		for(auto &pi : save->palette)
@@ -89,6 +97,24 @@ int Simulation::Load(const GameSave * originalSave, bool includePressure, int fu
 			if (pi.second > 0 && pi.second < PT_NUM)
 			{
 				int myId = 0;
+				RemovedElement const *removedElement = nullptr;
+				for (auto &removed : GetRemovedElements())
+				{
+					if (pi.first == removed.identifier)
+						removedElement = &removed;
+				}
+				if (removedElement)
+				{
+					partMap[pi.second] = removedElement->replacement;
+					removedMap[pi.second] = removedElement;
+					continue;
+				}
+				if (removedMap[pi.second])
+				{
+					// The save uses a removed element's id for something else
+					partMap[pi.second] = pi.second;
+					removedMap[pi.second] = nullptr;
+				}
 				for (int i = 0; i < PT_NUM; i++)
 				{
 					if (elements[i].Enabled && elements[i].Identifier == pi.first)
@@ -144,7 +170,8 @@ int Simulation::Load(const GameSave * originalSave, bool includePressure, int fu
 			tempPart->type = 0;
 			continue;
 		}
-		if (!elements[type].Enabled)
+		// By what it will become: the save's own id for it can be free here (removed elements, Lua elements)
+		if (!partMap[type] || !elements[partMap[type]].Enabled)
 		{
 			tempPart->type = 0;
 			continue;
@@ -192,9 +219,26 @@ int Simulation::Load(const GameSave * originalSave, bool includePressure, int fu
 	{
 		Particle tempPart = save->particles[n];
 		if (tempPart.type > 0 && tempPart.type < PT_NUM)
+		{
+			auto *removed = removedMap[tempPart.type];
 			tempPart.type = partMap[tempPart.type];
+			if (removed)
+				ReplaceRemovedElement(*removed, tempPart);
+		}
 		else
 			continue;
+
+		if (HoldsElementInCtype(tempPart.type) && tempPart.ctype > 0 && tempPart.ctype < PT_NUM && removedMap[tempPart.ctype])
+		{
+			tempPart.ctype = partMap[tempPart.ctype];
+			if (tempPart.type == PT_BRKN && tempPart.ctype == PT_ALUM)
+			{
+				// Broken ALMN: the aluminium that stayed has its own powder
+				tempPart.type = PT_ALMP;
+				tempPart.life = tempPart.ctype = tempPart.tmp2 = tempPart.tmp3 = tempPart.tmp4 = 0;
+				tempPart.tmp = elements[PT_ALMP].DefaultProperties.tmp;
+			}
+		}
 
 		// These store type in ctype, but are special because they store extra information in the bits after type
 		if (tempPart.type == PT_CRAY || tempPart.type == PT_DRAY || tempPart.type == PT_CONV)
@@ -646,7 +690,7 @@ void Simulation::Restore(const Snapshot &snap)
 	gravWallChanged = true;
 	faraday_updated = false;
 	RecalculateFaraday();
-	// Circuits are rebuilt from the restored particles (VOLT, CPTR and LOGC re-register them every frame)
+	// Circuits are rebuilt from the restored particles (VOLT and CPTR re-register them every frame)
 	ResetGlobalElementState();
 }
 

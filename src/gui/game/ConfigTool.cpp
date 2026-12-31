@@ -85,7 +85,7 @@ void ConfigTool::Click(Simulation * sim, Brush * brush, ui::Point position) {
             return;
         case PT_TIME:
         case PT_GPMP:
-        case PT_TPRS:
+        case PT_COND:
         case PT_DLAY:
             new ConfigTemperatureWindow(this, sim, position);
             return;

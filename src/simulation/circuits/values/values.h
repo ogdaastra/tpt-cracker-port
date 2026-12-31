@@ -9,7 +9,6 @@
 #define NEGATIVE_RESISTANCE  0x04
 #define DYNAMIC_RESISTANCE   0x08
 #define DYNAMIC_PARTICLE     0x10
-#define IS_CHIP              0x20
 #define IS_VOLTAGE_SOURCE    0x40
 #define REQUIRES_INTEGRATION 0x80
 
@@ -30,7 +29,6 @@ const std::unordered_map<ElementType, CircuitData> circuit_data({
 
     { PT_NEON, CircuitData( 10e3, NEGATIVE_RESISTANCE )},  // Neon
     { PT_NBLE, CircuitData( 539, NEGATIVE_RESISTANCE )},   // NBLE = Helium
-    { PT_HELM, CircuitData( 539, NEGATIVE_RESISTANCE )},
     { PT_PLSM, CircuitData( 539, NEGATIVE_RESISTANCE )},
 
     { PT_TRST, CircuitData( 0, DYNAMIC_RESISTANCE )},
@@ -48,8 +46,6 @@ const std::unordered_map<ElementType, CircuitData> circuit_data({
     // Is a wire at steady state
     { PT_INDC, CircuitData( 0, DYNAMIC_PARTICLE | REQUIRES_INTEGRATION )},
 
-    { PT_LOGC, CircuitData( REALLY_BIG_RESISTANCE, IS_CHIP )},
-
     { PT_SICN, CircuitData( 30 )},
     { PT_METL, CircuitData( 1e-7 )}, // Metal is "steel"
     { PT_BMTL, CircuitData( 1e-7 )},
@@ -64,7 +60,6 @@ const std::unordered_map<ElementType, CircuitData> circuit_data({
     { PT_WATR, CircuitData( 1000 )},
     { PT_SLTW, CircuitData( 30 )},
     { PT_SWTR, CircuitData( 30 )},
-    { PT_IOSL, CircuitData( 30 )},
     { PT_IRON, CircuitData( 9.7e-8 )},
     { PT_THRM, CircuitData( 9.7e-8 )},
     { PT_GOLD, CircuitData( 2.44e-8 )},
@@ -76,12 +71,12 @@ const std::unordered_map<ElementType, CircuitData> circuit_data({
     { PT_INST, CircuitData( SUPERCONDUCTING_RESISTANCE )},
     { PT_BRAS, CircuitData( 0.6e-7 )},
     { PT_BSMH, CircuitData( 1.3e-6 )},
-    { PT_ALMN, CircuitData( 2.65e-8 )},
+    { PT_ALUM, CircuitData( 2.65e-8 )},
     { PT_PLUT, CircuitData( 141.4e-8 )},
     { PT_URAN, CircuitData( 2.8e-7 )},
     { PT_POLO, CircuitData( 40e-8 )},
     { PT_THOR, CircuitData( 1.5e-7 )},
-    { PT_PHSP, CircuitData( 1e-7 )},
+    { PT_PHOS, CircuitData( 1e-7 )},
     { PT_TMRM, CircuitData( 1e-7 )},
     { PT_IRDM, CircuitData( 4.71e-8 )},
     { PT_PTNM, CircuitData( 10.6e-8 )},
