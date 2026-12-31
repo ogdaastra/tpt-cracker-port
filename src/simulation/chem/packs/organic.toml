@@ -19,6 +19,7 @@ desc = "Phenol. Blushes pink in air, kills germs, and sets with FRML into BAKE."
 weight = 62
 flammable = 5
 deadly = true
+hardness = 0
 
 [ANLN]
 id = 502
@@ -91,6 +92,7 @@ state = "powder"
 color = "#FAFAF5"
 desc = "Urea. Makes water cold as it dissolves, feeds plants."
 weight = 60
+hardness = 0
 
 [TERP]
 id = 510
@@ -126,6 +128,7 @@ state = "powder"
 color = "#FFFDE0"
 desc = "Citric acid. Fizzes with BAKS once wet, and lifts rust."
 weight = 64
+hardness = 0
 
 [OXAL]
 id = 514
@@ -134,6 +137,7 @@ color = "#E4E4FF"
 desc = "Oxalic acid. The poison in rhubarb leaves. Removes rust, makes needles with calcium."
 weight = 66
 deadly = true
+hardness = 0
 
 [VITC]
 id = 515
@@ -141,6 +145,7 @@ state = "powder"
 color = "#FFF2B0"
 desc = "Vitamin C. Gives its electrons to anything that asks."
 weight = 64
+hardness = 0
 
 [TANN]
 id = 516
@@ -149,6 +154,7 @@ color = "#7A4A22"
 desc = "Tannin. Turns hide to leather and rust to ink."
 weight = 58
 flammable = 5
+hardness = 0
 
 [C60]
 id = 517
@@ -156,6 +162,7 @@ state = "powder"
 color = "#3A2A3F"
 desc = "Buckminsterfullerene. Football-shaped cages of 60 carbon atoms."
 weight = 68
+hardness = 0
 
 # --- Polymers
 
@@ -224,7 +231,7 @@ color = "#5A2A17"
 desc = "Bakelite. The first plastic. It never melts, only chars."
 menu = "solids"
 heat_conduct = 20
-hardness = 3
+hardness = 0
 
 [SILX]
 id = 525
@@ -249,6 +256,7 @@ state = "powder"
 color = "#FDFDFD"
 desc = "Superabsorbent. Drinks hundreds of times its weight in water, but not saltwater."
 weight = 55
+hardness = 0
 
 [PANI]
 id = 528
@@ -277,6 +285,7 @@ desc = "Amino acids. The letters that proteins are spelled with."
 menu = "life"
 weight = 62
 edible = true
+hardness = 0
 
 [PRTN]
 id = 531
@@ -306,6 +315,7 @@ desc = "Starch. Thickens hot water and goes blue-black with iodine."
 menu = "life"
 weight = 58
 edible = true
+hardness = 0
 
 [LIPD]
 id = 534
@@ -361,6 +371,7 @@ desc = "Mould. Creeps over food and fights bacteria."
 menu = "life"
 weight = 50
 flammable = 5
+hardness = 0
 
 [CARM]
 id = 540
@@ -380,6 +391,7 @@ state = "powder"
 color = "#2B2F8F"
 desc = "Indigo. Has to lose its colour before it can dye."
 weight = 60
+hardness = 0
 
 [MBLU]
 id = 542
@@ -404,6 +416,7 @@ state = "powder"
 color = "#E8E8C0"
 desc = "Luminol. Glows blue where there is blood."
 weight = 62
+hardness = 0
 
 [AZOD]
 id = 545
@@ -411,6 +424,7 @@ state = "powder"
 color = "#FF6A13"
 desc = "Azo dye. Bright orange, crawls towards light, bleached by ozone."
 weight = 60
+hardness = 0
 
 [PANB]
 id = 546
