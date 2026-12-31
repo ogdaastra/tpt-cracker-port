@@ -162,7 +162,7 @@ TextWindow::TextWindow(TextTool * tool_, Simulation * sim_, ui::Point position_)
     int font_option = Client::Ref().GetPrefInteger("Text.Font", 0);
     if (font_option < 0 || font_option >= (int)texter_fonts.size())
         font_option = 0;
-	font->SetOption(font_option);
+    font->SetOption(font_option);
     font->Appearance.HorizontalAlign = ui::Appearance::AlignLeft;
 
     // Spacing dropdown

@@ -7,7 +7,7 @@ void Element::Element_VNGR() {
 	Name = "VNGR";
 	Colour = PIXPACK(0xDBB797);
 	MenuVisible = 1;
-	MenuSection = SC_LIQUID;
+	MenuSection = SC_SOLUTIONS;
 	Enabled = 1;
 
 	Advection = 0.6f;

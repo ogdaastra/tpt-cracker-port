@@ -1,0 +1,113 @@
+# The best reactions, for the first chapters of the reactions book on the page (web/book.js).
+# [Chapter], then one reaction per line: its title (the note up to the colon) or the start of its note.
+# `chemgen.py check --strict` lists lines that match nothing.
+
+[Big bangs]
+Demon core
+Thermonuclear ignition
+Antimatter-triggered fission
+Nitrogen triiodide goes off at the touch
+Fulminating gold
+Foundry steam explosion
+Copper thermite does not burn
+Never put water on a fat fire
+A cloud of flour burns
+Polymeric nitrogen detonates
+Bosenova
+Frozen air in hydrogen
+
+[Glows in the dark]
+Luminol
+Glow stick
+Firefly light
+Foxfire
+Cherenkov glow of spent fuel
+Spinthariscope
+Green leaf juice glows blood red
+Sonoluminescence
+X-rays from sticky tape
+Triboluminescent quartz
+Green aurora
+Radium dial paint
+
+[Colour magic]
+Golden rain
+Blue bottle
+BZ ignition
+Zinc in acid starts the slide
+Lemon juice on red cabbage
+Pale blue snaps to royal blue
+Ferrocyanide and ferric chloride make Prussian blue
+Blood red iron thiocyanate
+Gold ruby glass
+Hellot's invisible ink
+Cobalt grows a fast violet chemical garden
+Trimethyl borate burns a brilliant green
+
+[Making gold and other alchemy]
+Mercury becomes gold
+Gold becomes mercury
+Muons write gold into platinum
+Splitting the atom
+De Hevesy hid Nobel medals
+Arbor Dianae
+Purple of Cassius
+Caesium auride
+Fool's gold gold
+Fire gilding
+
+[Weird matter]
+Quark-gluon plasma
+Diamond rain
+Superionic ice
+Hot ice
+Helium rain
+Stopped light
+Metallic hydrogen by cold squeeze
+Quasicrystal from a bomb
+Ball lightning from soil
+Red oxygen
+Missing xenon
+Electron bubble
+
+[Hard to believe]
+Making FOOF
+FOOF meets ice
+Chlorine trifluoride sets even firebrick
+The 1950s spill
+Pharaoh's serpent
+Sulfuric acid drinks the water out of sugar
+A gallium-soaked can
+Mercury beating heart
+Gallium in sulfuric acid with dichromate pulses
+Tin pest
+NanoFoil
+Boric acid and silicone oil make putty
+
+[Life and the kitchen]
+Unboiling an egg
+Magic milk
+One ripe banana
+What happens in a cow
+A virus builds itself
+Heat shock with calcium
+Cinder toffee
+Pull a polyamide rope
+Miller and Urey
+Dough
+Century eggs
+Cold alcohol and salt pull white threads of DNA
+
+[True stories]
+Elephant's Foot
+Chernobylite
+Castle Bravo surprise
+Oklo natural reactor
+Origin of life
+Mummy
+Daguerreotype
+Airbag
+Oily rags heat themselves
+Blueprints
+Burning ice
+Hunting hidden bomb tests

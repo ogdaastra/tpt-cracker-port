@@ -1,0 +1,555 @@
+# Reactions of the inorganic pack (see docs/CHEMISTRY.md): inorganic chemistry, metals, electrochemistry.
+# ACID is hydrochloric acid, BASE sodium hydroxide. CMPD(X) and PRIM(X) are compounds of the metal X.
+
+group @burning = FIRE PLSM
+# solid and melted (or boiled), for those that change state within the range of their reactions
+group @potassium = KALI LAVA(KALI)
+group @sodium = SODM LAVA(SODM)
+group @lithium = LITH LAVA(LITH)
+group @caesium = CESM LCSM
+group @tin = TIN LAVA(TIN)
+group @zinc = ZINC LAVA(ZINC)
+group @lead = LEAD LAVA(LEAD)
+group @bismuth = BSMH LAVA(BSMH)
+group @sulfur = SUFR LAVA(SUFR)
+group @phosphorus = PHOS LAVA(PHOS)
+group @bromine = BRMN BRMV
+group @iodine = IODN IODV
+group @calcium = CLCM LAVA(CLCM)
+group @magnesium = MGSM LAVA(MGSM)
+group @aluminium = ALUM LAVA(ALUM)
+
+# --- Displacement: one metal pushes another out of solution ---
+COPR + AGNO => none + SILV ; cat=@water rate=3% tint=#C0D8FF | Silver tree: Cu + 2AgNO3 -> Cu(NO3)2 + 2Ag
+IRON + CUSO => none + COPR ; cat=@water rate=1% tint=#D07040 | Cementation copper, how acid mine water was once mined
+ZINC + CUSO => none + COPR ; cat=@water rate=3% heat=+45 | The Daniell cell short-circuited: Zn + CuSO4 -> ZnSO4 + Cu
+MGSM + CUSO => H2 + COPR ; cat=@water rate=5% heat=+80 | Magnesium splits the acidic solution as well as dropping copper
+ALUM + CUSO => none + COPR + H2 ; cat=SLTW rate=5% heat=+90 | Needs salt: chloride breaks the oxide skin, plain water does nothing
+MGSM + AGNO => MGOX + SILV ; cat=@water rate=20% heat=+1500 press=+2 flame=#FFFFFF | A single drop of water sets off dry Mg and AgNO3 with a white flash
+LEAD + AGNO => none + SILV ; cat=@water rate=0.8% | Pb + 2AgNO3 -> Pb(NO3)2 + 2Ag, slow grey feathers
+MERC + AGNO => MERC + SILV ; T=..60C cat=@water rate=1% tint=#E0E0FF | Arbor Dianae, the alchemists' silver amalgam tree
+ZINC + CAUR => none + GOLD ; rate=5% heat=+30 | Zinc drops gold out of solution, how most gold mines finish the job
+IRON + CAUR => RUST + GOLD ; rate=3% heat=+20 | Green vitriol dropping gold from solution
+COPR + CAUR => CUSO + GOLD ; rate=3% | Gilding copper by simple immersion
+TIN + CAUR => none + DSTW ; rate=5% tint=#8A1048 | Purple of Cassius: colloidal gold on tin oxide, the red of cranberry glass
+SILV + CAUR => AGCL + GOLD ; rate=3% | Dead parting: silver turns to chloride while gold plates out
+SO2 + CAUR => VITR + GOLD ; rate=5% | SO2 strips gold from solution selectively
+CRBN + CAUR => CRBN + GOLD ; rate=2% | Activated carbon reduces gold on its surface
+ZINC + CBCL => none + BRMT ; T=50C.. cat=@water rate=2% tint=#505868 | Zinc dust drops cobalt out of solution as a dark sponge
+ZINC + PBOX => none + LEAD ; cat=VNGR rate=2% | Saturn's tree: litharge in vinegar gives lead acetate, zinc grows lead leaves
+MGSM + CBNW => CO2 + H2 ; rate=1% | Magnesium fizzes slowly in carbonic acid
+NIKL + AGNO => none + SILV ; T=40C.. cat=@water rate=1% tint=#C8E0C0 | Ni + 2Ag+ -> Ni2+ + 2Ag, green liquor
+
+# --- Thermites and hot reductions ---
+ALMP + RUST => LAVA(IRON) + CRMC + EMBR%50 ; T=350C.. rate=25% heat=+2800 press=+1 | Classic iron thermite with a slag of its own
+ALMP + CUOX => LAVA(COPR) + PLSM ; T=150C.. rate=25% heat=+2600 press=+12 | Copper thermite does not burn, it detonates
+ALMP + MNO2 => LAVA(MNGN) + SMKE + EMBR%50 ; T=400C.. rate=25% heat=+2300 | Manganese thermite; much of the metal boils off
+ALMP + CHOX => LAVA(CHRM) + CRMC ; T=1000C.. rate=25% heat=+2100 | Goldschmidt's 1893 carbon-free chromium
+ALMP + PBOX => LAVA(LEAD) + PLSM ; T=300C.. rate=25% heat=+2200 press=+8 | Lead thermite vaporises its own lead
+ALMP + CUSO => LAVA(COPR) + SO2 + EMBR%50 ; T=400C.. rate=25% heat=+1900 press=+2 | Aluminium takes oxygen from a sulfate too, a thermite made with blue vitriol
+ALMP + SAND => SLFD(ALUM) + LAVA(SLCN) + EMBR%50 ; T=600C.. cat=SUFR rate=25% heat=+2000 | Silicon thermite only goes with sulfur as booster
+ALMP + @sulfur => SLFD(ALUM) ; T=300C.. rate=25% heat=+2500 flame=#FFFFE0 | Aluminium and sulfur burn with a blinding light: 2 Al + 3 S -> Al2S3
+ALMP + CRBN => CRMC ; T=1400C.. rate=5% heat=+200 tint=#C0B060 | Aluminium and carbon fuse into a carbide ceramic
+@magnesium + SAND => MGOX + SLCN + EMBR%50 ; T=650C.. rate=20% heat=+1300 | 2Mg + SiO2 -> 2MgO + Si, with silicide side product
+@magnesium + RUST => MGOX + LAVA(IRON) ; T=450C.. rate=25% heat=+2400 flame=#FFFFFF | Magnesium takes the oxygen from rust and leaves white-hot iron
+@magnesium + CHOX => MGOX + LAVA(CHRM) ; T=450C.. rate=25% heat=+1900 | Magnesium tears the oxygen from green chromium oxide and leaves the metal
+@magnesium + ZNOX => MGOX + SMKE ; T=650C.. rate=25% heat=+1700 flame=#C0FFE0 | Magnesium frees zinc so hot that it leaves as vapour
+@magnesium + CO2 => MGOX + CRBN ; T=600C.. rate=25% heat=+1400 flame=#FFFFFF | Magnesium burns even in carbon dioxide and leaves soot: 2 Mg + CO2 -> 2 MgO + C
+@magnesium + DRIC => MGOX + CRBN ; T=600C.. rate=25% heat=+1600 flame=#FFFFFF | Lit magnesium between two blocks of dry ice glows like a lantern
+@zinc + CUOX => ZNOX + LAVA(COPR) + EMBR%50 ; T=420C.. rate=20% heat=+900 | Zn + CuO, a school demonstration that spits
+CRBN + CUOX => CO2 + LAVA(COPR) ; T=800C.. rate=5% heat=+150 | Charcoal pulls copper out of its oxide, one of the oldest smelts of all
+CRBN + PBOX => CO2 + LAVA(LEAD) ; T=500C.. rate=8% heat=+50 | Litharge heated on charcoal leaves beads of lead
+CRBN + ZNOX => CO2 + LAVA(ZINC) ; T=950C.. rate=3% heat=-100 | Carbon frees zinc from its oxide, in a closed retort so the vapour cannot burn
+CRBN + RUST => CO2 + LAVA(IRON) ; T=1000C.. rate=3% heat=-50 | A bloomery: charcoal turns iron oxide into iron
+CRBN + CHOX => CO2 + LAVA(CHRM) ; T=1500C.. rate=2% heat=-80 | It takes an electric furnace to make carbon win chromium from its oxide
+H2 + CUOX => WTRV + COPR ; T=200C.. rate=8% heat=+80 tint=#E08050 | Black powder blushes copper red under hydrogen
+H2 + PBOX => WTRV + LEAD ; T=250C.. rate=5% | Hydrogen turns litharge to lead: PbO + H2 -> Pb + H2O
+H2 + RUST => WTRV + BRMT ; T=350C.. cat=NIKL rate=3% heat=+20 | Nickel splits hydrogen so that it strips the oxygen from iron ore at half the usual heat
+H2 + AGCL => ACID + SILV ; T=300C.. rate=5% | Hydrogen frees silver from its chloride: 2 AgCl + H2 -> 2 Ag + 2 HCl
+CO2 + LAVA(ZINC) => SMKE + ZNOX ; T=900C.. rate=5% | Why zinc smelters fight back-oxidation
+
+# --- Self-heating mixes and incompatible chemicals ---
+KMNO + VITR => FIRE + SMKE ; rate=8% heat=+500 press=+2 flame=#60FF60 | Green manganese heptoxide forms and explodes above 55C
+KMNO + H2O2 => MNO2 + O2 + WTRV ; rate=25% heat=+120 press=+3 | Genie in a bottle: permanganate turns peroxide into a jet of steam and oxygen
+KMNO + ACID => MNO2 + CHLR ; rate=8% heat=+30 | Permanganate makes chlorine from hydrochloric acid without any heating
+KMNO + @sulfur => MNO2 + SO2 ; T=150C.. rate=25% heat=+800 press=+6 | Sulfur-permanganate flash
+KMNO + SO2 => VITR + WATR ; cat=@water rate=15% tint=#F8F0F8 | Purple vanishes, the classic test for SO2
+KMNO + H2S => MNO2 + SUFR ; rate=10% heat=+30 | Hydrogen sulfide bleaches permanganate and leaves milky sulfur
+KMNO + BASE => BASE ; cat=SUGR rate=3% tint=#20A040 | Chemical chameleon: purple to green manganate to yellow
+KMNO => MNO2 + none + O2 ; T=240C.. rate=8% press=+1 | 2KMnO4 -> K2MnO4 + MnO2 + O2, crackling
+KMNO + ALMP => LAVA(MNGN) + PLSM ; T=300C.. rate=25% heat=+800 press=+14 | Permanganate flash powder
+DCHR => CHOX + FIRE + N2 + EMBR%50 ; T=180C.. rate=25% heat=+400 press=+1 | Ammonium dichromate volcano, green ash far bigger than the pile
+DCHR + MGSM => CHOX + MGOX + EMBR%50 ; T=130C.. rate=25% heat=+1500 flame=#FFFFFF | Dichromate volcano with a magnesium fuse
+DCHR + ETHN => CHOX + VNGR ; cat=VITR rate=5% heat=+40 | The original breathalyser, orange to green
+DCHR + VITR => none + VITR ; rate=2% heat=+80 tint=#F04010 | Chromic acid, cleaning mixture for glass
+DCHR + SO2 => CHOX + VITR ; rate=8% tint=#3E9A4A | Sulfur dioxide turns orange dichromate green
+DCHR + PBOX => none + CMPD(LEAD) ; cat=VNGR rate=5% tint=#FFB000 | Chrome yellow, the school bus and Van Gogh pigment
+DCHR + AGNO => none + CMPD(SILV) ; cat=@water rate=5% tint=#901010 | Brick-red silver chromate, basis of Liesegang rings
+CLF3 + SAND => FIRE + SMKE ; rate=25% heat=+1500 flame=#FFE0A0 | Burns sand: SiO2 becomes SiF4 and oxygen
+CLF3 + @water => HFAC + PLSM ; rate=25% heat=+800 press=+10 | Explodes with water, leaving HF and HCl
+CLF3 + BRCK => FIRE + O2 ; rate=15% heat=+1200 flame=#FF9040 | Chlorine trifluoride sets even firebrick alight
+CLF3 + CNCT => FIRE + O2 + SMKE%50 ; rate=15% heat=+1300 | The 1950s spill that burned through a foot of concrete
+CLF3 + GLAS => FIRE + O2 ; rate=10% heat=+900 | Chlorine trifluoride sets glass alight on contact
+CLF3 + WOOD => HFAC + PLSM ; rate=25% heat=+1500 press=+3 | Hypergolic with anything that ever lived
+CLF3 + MGOX => CHLR + O2 ; rate=5% heat=+500 | Chlorine trifluoride makes even burnt-out ash burn again
+CLF3 + NIKL => CLF3 + NIKL ; T=..200C rate=2% tint=#D0FFD0 | Nickel grows a fluoride skin and holds it, how it is stored
+CLF3 + COPR => none + COPR ; T=..200C rate=0.5% tint=#D0FFD0 | Copper burns only skin deep in chlorine trifluoride, then its own fluoride protects it
+CLF3 + @potassium => SALT + PLSM ; rate=25% heat=+800 press=+15 | Alkali metal against the worst oxidiser on the shelf
+CLF3 + AMNA => N2 + HFAC ; rate=25% heat=+1800 press=+3 flame=#FF9040 | Ammonia and chlorine trifluoride light on contact, a rocket fuel pair
+@potassium + @bromine => SALT + PLSM ; rate=25% heat=+800 press=+16 flame=#C080FF | Potassium in bromine explodes, sodium merely sulks
+@sodium + @bromine => SALT + FIRE ; T=150C.. rate=20% heat=+900 flame=#FFC020 | Sodium lies quietly in bromine until it is warmed, then burns
+ALUM + @bromine => SMKE + FIRE + EMBR%50 ; rate=6% heat=+800 flame=#FF8040 | Foil dances and burns on bromine
+ALMP + @bromine => SMKE + PLSM ; rate=25% heat=+1400 press=+2 | Aluminium powder has so much surface that bromine sets it off at once
+@iodine + ALMP => IODV + FIRE ; cat=@water rate=20% heat=+700 flame=#B060FF | A drop of water starts it, violet clouds
+@iodine + MGSM => IODV + MGOX ; cat=@water rate=15% heat=+900 flame=#E0C0FF | Water-triggered magnesium iodide
+@iodine + ZINC => IODV + CMPD(ZINC) ; cat=@water rate=8% heat=+150 tint=#F4F4F4 | Gentler zinc iodide, can be split again by current
+@iodine + @phosphorus => IODV + FIRE + SMKE%50 ; rate=25% heat=+500 | White phosphorus lights iodine on contact
+@bromine + @phosphorus => SMKE + PLSM ; rate=25% heat=+800 press=+7 | Phosphorus and bromine combine violently: 2 P + 3 Br2 -> 2 PBr3
+KCLO + @sulfur => PLSM + SO2 ; P=2.. rate=25% heat=+800 press=+8 | Pressure sensitive: strike it and it bangs
+KCLO + @phosphorus => PLSM + SMKE ; rate=25% heat=+800 press=+12 | Armstrong's mixture, the reason matches strike on the box
+KCLO + SUGR => FIRE + SALT + EMBR%50 ; cat=VITR rate=25% heat=+1200 flame=#C090FF | One drop of acid, a pillar of violet fire
+KCLO + VITR => CHLR + PLSM ; T=40C.. rate=20% heat=+800 press=+6 tint=#E0E040 | Yellow chlorine dioxide gathers, then goes
+KCLO + ACID => SALT + CHLR ; rate=10% heat=+20 | Euchlorine, Davy's yellow-green gas
+KCLO + ALMP => SALT + PLSM + EMBR%50 ; T=300C.. rate=25% heat=+800 press=+14 | Chlorate and aluminium flash powder
+KCLO + SLFD => SO2 + PLSM ; T=100C.. rate=25% heat=+800 press=+7 | Chlorate and antimony sulfide, the pull-string popper
+KCLO + THIO => SMKE + PLSM ; T=200C.. rate=25% heat=+800 press=+8 | Whistle-grade nastiness, chlorate with thiocyanate
+KCLO + SAWD => SALT + FIRE + EMBR%50 ; T=250C.. rate=25% flame=#C090FF | Chlorate match head
+KCLO => SALT + O2 + O2 ; T=250C.. cat=MNO2 rate=15% heat=+20 | With manganese dioxide, chlorate gives clean oxygen well below its melting point: 2 KClO3 -> 2 KCl + 3 O2
+KCLO => SALT + O2 ; T=400C.. rate=5% heat=+30 press=+1 | Without a catalyst chlorate needs real heat before it lets its oxygen go
+NITE + CRBN => FIRE + N2 + EMBR%50 ; T=400C.. rate=25% press=+1 flame=#C090FF | Deflagration of nitre on glowing charcoal
+NITE + @sulfur => SO2 + FIRE ; T=330C.. rate=25% heat=+1100 flame=#FFFFFF | Sulfur dropped in molten nitre burns too bright to look at
+NITE => CMPD(KALI) + O2 ; T=550C.. rate=2% tint=#F0F0D0 | Strongly heated saltpetre gives off oxygen: 2 KNO3 -> 2 KNO2 + O2
+NITE + VITR => none + HNO3 + SMKE%50 ; T=80C.. rate=6% | Glauber made nitric acid from saltpetre and vitriol: KNO3 + H2SO4 -> KHSO4 + HNO3
+NITE + CHOX => NO2 + DCHR ; T=400C.. cat=BASE rate=2% | Chromite fusion: green oxide becomes orange chromate
+NITE + IRON => NO2 + RUST ; T=500C.. rate=3% tint=#3040A0 | Hot nitre bath, gun-barrel blueing taken too far
+NITE + @zinc => N2 + ZNOX ; T=420C.. rate=25% heat=+1100 flame=#A0FFE0 | Zinc and saltpetre flare up in turquoise
+NITE + @lead => CMPD(KALI) + PBOX ; T=400C.. rate=4% | How nitrite was first made, from lead and nitre
+AZID => SODM + N2 + N2 ; T=250C.. rate=25% heat=+700 press=+10 | Airbag: sodium azide to nitrogen in milliseconds
+AZID + @burning => SODM + N2 + N2 ; T=100C.. rate=25% heat=+700 press=+8 | A squib fires the airbag: 2 NaN3 -> 2 Na + 3 N2
+AZID + @potassium => N2 + N2 ; T=230C.. rate=25% press=+8 | Alkali metal keeps the decomposition running
+AZID + AGNO => none + PRIM(SILV) ; cat=@water rate=10% tint=#E8E8E8 | Silver azide precipitates, a primary explosive
+AZID + ACID => SALT + SMKE ; rate=5% heat=+40 press=+2 | Hydrazoic acid boils off, poisonous and unstable
+AZID + LEAD => SODM + PRIM(LEAD) ; T=40C.. cat=@water rate=0.2% tint=#F0F0E0 | Lead plumbing quietly filling with lead azide
+AZID + RUST => N2 + STNE ; T=230C.. rate=25% press=+7 | The real gas-generator recipe, the oxide mops up the sodium
+AZID + HNO3 => N2 + NO2 ; rate=25% heat=+60 press=+2 | Nitrous acid destroys azide, the disposal method
+NTI3 => IODV + N2 ; P=0.5.. rate=25% heat=+800 press=+5 flame=#A040FF | Nitrogen triiodide goes off at the touch of a feather, with violet smoke: 2 NI3 -> N2 + 3 I2
+NTI3 => IODV + N2 + IODV%50 ; T=50C.. rate=25% heat=+800 press=+5 flame=#A040FF | A little warmth is enough to set off nitrogen triiodide: 2 NI3 -> N2 + 3 I2
+@iodine + AMNA => NTI3 ; T=..45C cat=@water rate=5% | Iodine crystals in ammonia make nitrogen triiodide, harmless only while it stays cool and wet
+NTI3 + @burning => IODV + N2 + IODV%50 ; rate=25% heat=+400 press=+5 flame=#A040FF | A flame anywhere on nitrogen triiodide sets it all off
+NTI3 + ACID => IODN ; rate=10% heat=-5 | Acid takes nitrogen triiodide apart quietly, back to iodine
+NTI3 + THIO => IODN ; cat=@water rate=10% | A thiocyanate wash clears up nitrogen triiodide without a bang
+
+# --- Acids doing what each acid does differently ---
+COPR + HNO3 => none + CUSO ; T=..40C rate=2% | Cold dilute nitric acid dissolves copper to a blue solution, with no fumes
+COPR + HNO3 => NO2 + CUSO ; T=40C.. rate=12% heat=+40 | Ira Remsen's penny: brown fumes, green then blue
+SILV + HNO3 => NO2 + AGNO ; rate=5% heat=+15 | Nitric acid takes silver and leaves gold, how the two are parted
+LEAD + HNO3 => NO2 + CMPD(LEAD) ; T=40C.. rate=3% | Warm nitric acid turns lead into its nitrate
+TIN + HNO3 => NO2 + CMPD(TIN) ; rate=8% heat=+60 tint=#F8F8F8 | Tin does not dissolve, it turns into white stannic oxide
+ZINC + HNO3 => none + AMNA ; rate=4% heat=+30 | Very dilute nitric acid on zinc reduces all the way to ammonia
+IRON + HNO3 => RUST + NO2 ; T=80C.. rate=8% heat=+100 | Nitric acid leaves cold iron alone but attacks it violently once warm
+CHRM + HNO3 => CHRM + HNO3 ; rate=2% tint=#FFFFFF | Passivation: chromium only gets shinier
+MERC + HNO3 => NO2 ; rate=4% heat=+20 | Mercury in nitric acid, the liquor that drove hatters mad
+CRBN + HNO3 => CO2 + NO2 + EMBR%50 ; T=80C.. rate=10% heat=+200 | Glowing charcoal burns under fuming nitric acid
+@sulfur + HNO3 => VITR + NO2 ; T=80C.. rate=5% | Hot nitric acid turns sulfur into sulfuric acid
+@phosphorus + HNO3 => FIRE + NO2 ; rate=20% heat=+300 | Phosphorus catches fire in nitric acid
+SAWD + HNO3 => GUNP ; rate=1% tint=#F0E0A0 | Nitrated cellulose, Schoenbein's kitchen accident
+@iodine + HNO3 => CMPD(IODN) + NO2 ; T=70C.. rate=3% | Hot nitric acid turns violet iodine into white iodic acid
+ACID + HNO3 => AQRG + AQRG ; rate=10% tint=#F07000 | Hydrochloric and nitric acid mix into aqua regia, which dissolves gold
+CRBN + VITR => CO2 + SO2 ; T=200C.. rate=5% | Hot sulfuric acid burns carbon: C + 2 H2SO4 -> CO2 + 2 SO2 + 2 H2O
+COPR + VITR => CUSA + SO2 ; T=200C.. rate=5% | Hot sulfuric acid dissolves copper, and keeps the water, so the sulfate comes out white
+@sulfur + VITR => SO2 + SO2 ; T=250C.. rate=5% | Sulfur and hot sulfuric acid both end as sulfur dioxide: S + 2 H2SO4 -> 3 SO2 + 2 H2O
+SUGR + VITR => SNKE + WTRV ; rate=8% heat=+120 press=+1 tint=#101010 | Sulfuric acid drinks the water out of sugar and a black carbon snake climbs out
+WOOD + VITR => COAL + WATR ; rate=1% heat=+30 | Vitriol chars wood by drinking its water
+PAPR + VITR => CRBN + WATR ; rate=5% heat=+20 | Sulfuric acid blackens paper to carbon
+@water + VITR => WTRV + VITR ; rate=15% heat=+110 press=+2 | Water poured into sulfuric acid flash-boils and spits, which is why the acid always goes in second
+ICEI + VITR => WATR + VITR ; rate=5% heat=-25 | Snow and vitriol make a freezing mixture
+SALT + VITR => none + ACID + SMKE%50 ; rate=6% | Salt and vitriol give hydrochloric acid, once called spirit of salt
+@potassium + VITR => H2 + PLSM ; rate=25% heat=+800 press=+14 | Potassium in sulfuric acid explodes even harder than in water
+CARB + VITR => ACTY + SMKE ; rate=20% heat=+200 | Carbide in sulfuric acid gives a hot, dirty acetylene
+CUSO + VITR => CUSA + VITR ; rate=3% heat=+10 | Vitriol steals the crystal water, blue fades to white
+FCYN + VITR => CMPD(IRON) + CAUS ; T=100C.. rate=3% tint=#F0F0F0 | Hot dilute sulfuric acid drives poisonous prussic acid out of ferrocyanide
+LEAD + VITR => LEAD + VITR ; T=..200C rate=1% tint=#F0F0F0 | Sulfate skin protects it, so acid was made in lead chambers
+PBOX + VITR => CMPD(LEAD) + WATR ; rate=5% tint=#FFFFFF | Litharge in sulfuric acid turns to white lead sulfate
+@iodine + H2S => none + SUFR ; rate=8% | Hydrogen sulfide bleaches iodine and leaves sulfur: I2 + H2S -> 2 HI + S
+@bromine + SO2 => ACID + VITR ; cat=@water rate=15% heat=+40 | Bromine loses its red to sulfur dioxide: Br2 + SO2 + 2 H2O -> 2 HBr + H2SO4
+@iodine + SO2 => ACID + VITR ; cat=@water rate=10% heat=+20 | Bunsen reaction, first step of the sulfur-iodine hydrogen cycle: I2 + SO2 + 2 H2O -> 2 HI + H2SO4
+VITR => SO2 + WTRV + O2 ; T=337C.. rate=3% | Boiling sulfuric acid breaks up, the hottest step of the sulfur-iodine hydrogen cycle
+GLAS + HFAC => none + WATR ; rate=3% tint=#E0F0F0 | Etches glass: SiO2 + 6HF -> H2SiF6
+SAND + HFAC => none + WATR ; rate=6% | Hydrofluoric acid eats sand grains faster than a sheet of glass
+QRTZ + HFAC => PQRT + HFAC ; rate=1% | Hydrofluoric acid frosts quartz and crumbles it
+SLCN + HFAC => none + H2 ; cat=HNO3 rate=8% heat=+100 | Hydrofluoric and nitric acid polish silicon wafers
+MGSM + HFAC => MGSM ; rate=1% tint=#FFFFFF | Magnesium survives behind insoluble fluoride
+CLCM + HFAC => CRMC + H2 ; rate=8% heat=+60 tint=#C0A0E0 | Makes fluorspar, also why HF burns are treated with calcium
+RUST + HFAC => none + WATR ; rate=6% | Complexes iron, the best rust remover nobody should own
+TTAN + HFAC => none + H2 ; rate=2% heat=+80 | The one common acid titanium fears
+TUNG + HFAC => none + NO2 ; cat=HNO3 rate=2% | Only the pair together dissolves tungsten
+RUST + ACID => none + FECL ; rate=5% | Pickling: acid lifts rust off steel and becomes ferric chloride
+CUOX + ACID => none + SLTW ; rate=5% tint=#30B060 | Copper oxide dissolves in hydrochloric acid to a green chloride
+CUOX + VITR => none + CUSO ; rate=6% heat=+15 | Black copper oxide dissolves in sulfuric acid to blue vitriol: CuO + H2SO4 -> CuSO4 + H2O
+ZNOX + ACID => none + SLTW ; rate=8% | Zinc oxide in hydrochloric acid makes soldering flux
+MNO2 + ACID => none + CHLR ; T=50C.. rate=5% | Scheele's discovery of chlorine, 1774
+PBOX + ACID => CMPD(LEAD) + WATR ; rate=5% tint=#F8F8F8 | Lead chloride, needles from hot water
+SLFD + ACID => none + H2S ; rate=6% | Acid frees the rotten-egg gas from a metal sulfide: FeS + 2 HCl -> FeCl2 + H2S
+MGOX + ACID => SLTW + WATR ; rate=8% heat=+10 | Milk of magnesia at work
+NIKL + ACID => H2 + SLTW ; T=40C.. rate=1% tint=#40B070 | Warm acid dissolves nickel to a green chloride
+CHRM + ACID => H2 + SLTW ; rate=3% heat=+10 tint=#3060C0 | First sky blue, green once air reaches it
+MNGN + ACID => H2 + SLTW ; rate=8% heat=+20 tint=#F8D0D8 | Manganese dissolves in acid to the palest pink solution
+TIN + ACID => H2 + SLTW ; T=60C.. rate=2% | Stannous chloride, dyers' mordant
+GALM + ACID => H2 + ACID ; rate=2% press=+1.5 | Cleans the skin off so the drop rounds up
+SILV + ACID => AGCL + WATR ; cat=H2O2 rate=4% | Peroxide lets even hydrochloric take silver
+COPR + ACID => none + SLTW ; cat=H2O2 rate=8% heat=+20 tint=#30B060 | Hydrochloric acid needs peroxide to eat copper, a home circuit board etchant
+GOLD + AQRG => none + CAUR ; rate=2% tint=#F0B818 | De Hevesy hid Nobel medals from the Nazis this way
+PTNM + AQRG => none + CMPD(PTNM) ; T=60C.. rate=0.5% tint=#F07010 | Chloroplatinic acid, only when hot
+SILV + AQRG => AGCL + AQRG ; rate=2% | Silver chokes on its own chloride crust
+
+# --- Bases and amphoteric metals ---
+ALUM + BASE => H2 + BASE ; rate=6% heat=+90 press=+1 | Drain cleaner foams on foil
+ZINC + BASE => H2 + BASE ; T=60C.. rate=2% heat=+20 | Sodium zincate, first half of turning pennies silver
+SLCN + BASE => H2 + WGLS ; T=50C.. rate=4% heat=+50 | Ferrosilicon process, field hydrogen for balloons
+SAND + BASE => none + WGLS ; T=300C.. rate=4% | Water glass, dissolved flint
+GLAS + BASE => BGLA + WGLS ; T=150C.. rate=0.4% | Hot lye frosts glass and seizes the stopper
+CUSO + BASE => GEL ; rate=8% tint=#60B0F0 | Pale blue copper hydroxide jelly
+FECL + BASE => RUST + SLTW ; rate=10% tint=#B06020 | Lye throws rust-brown iron hydroxide out of ferric chloride
+AGNO + BASE => CMPD(SILV) ; rate=8% tint=#3A2A20 | Lye turns silver nitrate into brown silver oxide
+CBCL + BASE => GEL + SLTW ; rate=8% tint=#4060E0 | Blue cobalt hydroxide, pinks with time
+DCHR + BASE => AMNA + SLTW ; rate=8% tint=#F0E020 | Orange to yellow chromate, ammonia escapes
+CHOX + BASE => DCHR + WATR ; cat=H2O2 rate=4% tint=#F0E020 | Peroxide and lye turn green chromium yellow, the test for chromium
+@phosphorus + BASE => SMKE + BASE ; T=60C.. rate=5% flame=#E0FFC0 | Phosphine smoke rings, a will-o'-the-wisp
+@sulfur + BASE => none + SLTW ; T=100C.. rate=4% tint=#D07010 | Sulfur dissolves in hot lye to brown liver of sulfur
+CHLR + BASE => none + SLTW ; T=..50C rate=10% heat=+20 tint=#F0F8D0 | Chlorine in cold lye makes bleach: Cl2 + 2 NaOH -> NaCl + NaOCl + H2O
+CHLR + BASE => KCLO + SLTW ; T=70C.. rate=5% heat=+20 | Chlorine in hot lye makes chlorate instead of bleach: 3 Cl2 + 6 KOH -> KClO3 + 5 KCl + 3 H2O
+@bromine + BASE => none + SLTW ; rate=10% heat=+20 | A red drop of bromine vanishes in lye
+@iodine + BASE => none + SLTW ; rate=10% | Iodine loses its colour in lye, splitting into iodide and iodate
+NO2 + BASE => NITE + WATR ; rate=10% | Lye scrubs brown nitrogen dioxide into nitrate
+SO2 + BASE => SALT + WATR ; rate=10% heat=+10 | Lye scrubs sulfur dioxide into sulfite
+H2S + BASE => none + SLTW ; rate=10% | Lye swallows hydrogen sulfide and its smell
+GALM + BASE => H2 + BASE ; T=30C.. rate=1% | Gallium dissolves in lye with hydrogen, like its neighbour aluminium
+PBOX + BASE => CMPD(LEAD) + BASE ; cat=KCLO rate=2% tint=#3A2018 | Chlorate and lye push yellow litharge up to brown lead dioxide
+AMNA + CUSO => none + CUAM ; rate=8% | Pale blue snaps to royal blue
+AMNA + CUOX => none + CUAM ; cat=@water rate=3% | Copper oxide in ammonia water: Schweizer's reagent, deep blue
+AMNA + COPR => none + CUAM ; cat=O2 rate=1% | Ammonia in air eats copper pipe
+AMNA + AGCL => none + AGNO ; cat=@water rate=5% | Chloride redissolves, bromide will not
+AMNA + AGNO => none + SILV ; T=40C.. cat=SUGR rate=8% tint=#FFFFFF | Tollens' silver mirror
+AMNA + CAUR => CHLR + PRIM(GOLD) ; rate=5% tint=#907020 | Fulminating gold, the first high explosive, 1600s
+AMNA + ACID => SMKE + none + SMKE%50 ; rate=25% tint=#FFFFFF | White smoke of ammonium chloride appears where ammonia meets hydrochloric acid
+AMNA + CHLR => N2 + SMKE ; rate=25% heat=+300 flame=#FFFFC0 | Ammonia lights spontaneously in chlorine
+AMNA + @bromine => N2 + SMKE ; rate=20% heat=+100 | Bromine vapour quenched to white salt
+AMNA + CBCL => none + SWTR ; cat=H2O2 rate=3% tint=#C06010 | Orange cobalt ammine, the complexes that won Werner his Nobel
+CUAM + PAPR => CUAM + PULP ; rate=5% | Copper ammine is one of the few liquids that dissolve paper
+CUAM + SAWD => CUAM + GLUE ; rate=5% tint=#3040A0 | Copper ammine dissolves the cellulose of wood, first step to cupro rayon
+CUAM + VITR => CUSO + WEB ; rate=5% heat=+30 | Acid bath spins artificial silk back out
+CUAM + ZINC => AMNA + COPR ; rate=5% | Zinc bleaches the blue as it drops the copper
+CUAM => AMNA + CUOX ; T=90C.. rate=5% | Boiling drives the ammonia out and black copper oxide drops
+
+# --- Colour, precipitates and invisible ink ---
+CUSO => CUSA + WTRV ; T=150C.. rate=3% | Heated blue vitriol loses its water and bleaches white: CuSO4.5H2O -> CuSO4 + 5 H2O
+CUSA + @water => CUSO ; rate=25% heat=+40 | White snaps to blue, the test for water
+CUSA + WTRV => CUSO ; rate=20% heat=+30 | White copper sulfate pulls water even out of humid air and turns blue
+CUSA => CUOX + SO2 + O2 ; T=650C.. rate=3% | Strongly heated copper sulfate falls to black oxide and sulfur dioxide
+CBCL => CBCL ; T=60C.. rate=5% tint=#2050E0 | Warm dry cobalt chloride is blue
+CBCL + WTRV => CBCL ; T=..120C rate=10% tint=#E080A0 | Damp turns it pink, the weather-forecast doll
+CBCL + PAPR => CBCL + PAPR ; T=60C.. rate=5% tint=#4090D0 | Hellot's invisible ink, appears by the fire
+CBCL + @aluminium => none + CRMC ; T=1000C.. rate=3% tint=#1040C0 | Cobalt blue, Thenard 1802
+CBCL + ZNOX => none + CRMC ; T=800C.. rate=3% tint=#40A070 | Rinmann's green, a metal test done by torch
+CBCL + LAVA(GLAS) => none + LAVA(GLAS) ; rate=10% tint=#1020A0 | Smalt, cobalt glass
+CUOX + LAVA(GLAS) => none + LAVA(GLAS) ; rate=10% tint=#20A0B0 | Egyptian turquoise glass
+CAUR + LAVA(GLAS) => none + LAVA(GLAS) ; rate=10% tint=#B01030 | Gold ruby glass
+CHOX + LAVA(GLAS) => none + LAVA(GLAS) ; rate=10% tint=#208030 | Chromium oxide makes bottle-green glass
+PBOX + LAVA(SAND) => none + LAVA(GLAS) ; rate=10% tint=#FFFFFF | Litharge melts into sand as sparkling lead crystal
+FCYN + FECL => PRBL + SLTW ; rate=20% | Ferrocyanide and ferric chloride make Prussian blue, instantly
+FCYN + CUSO => GEL ; cat=@water rate=10% tint=#8A2A20 | Hatchett's brown, the first artificial osmosis membrane
+FCYN + RUST => PRBL ; cat=ACID rate=3% | Acid and ferrocyanide turn rust stains blue, a test for iron
+FCYN + ZINC => CMPD(ZINC) + H2 ; cat=ACID rate=5% tint=#F4F4F4 | Zinc and ferrocyanide drop a white powder
+FCYN + @sulfur => THIO + SLFD(IRON) ; T=300C.. rate=5% | Porret's route to thiocyanate, 1808
+PRBL + BASE => RUST + FCYN ; rate=8% | Lye bleaches the blue to rust, used for tea-toning prints
+PRBL => RUST + CAUS ; T=250C.. rate=3% flame=#FF8020 | Burns like tinder and gives off cyanide
+PRBL + H2O2 => PRBL + O2 ; rate=5% | Prussian blue splits peroxide the way an enzyme does
+FECL + THIO => BLOD ; rate=20% | Blood red iron thiocyanate, the stage blood trick
+FECL + H2S => SLTW + SUFR ; rate=8% | Ferric chloride catches hydrogen sulfide as solid sulfur
+FECL + IRON => SLTW + SLTW ; rate=3% tint=#A0D0A0 | Iron takes the brown out of ferric chloride: 2 FeCl3 + Fe -> 3 FeCl2
+FECL + COPR => SLTW ; rate=5% tint=#408060 | Circuit board etching
+FECL + SILV => SLTW + AGCL ; rate=5% | Ferric chloride bleaches silver to its chloride, a step in toning photographs
+FECL + ALUM => RUST + H2 ; rate=8% heat=+150 | Ferric chloride attacks aluminium in a hot runaway
+FECL + WTRV => RUST + ACID ; T=150C.. rate=5% | Hot steam turns iron chloride into hematite, as in the vents of volcanoes
+AGNO + SALT => AGCL + NITE ; cat=@water rate=20% | Salt drops white curds of silver chloride out of silver nitrate: AgNO3 + NaCl -> AgCl + NaNO3
+AGNO + SLTW => AGCL + WATR ; rate=20% | Silver nitrate finds the chloride in salt water as a white cloud
+AGNO + ACID => AGCL + HNO3 ; rate=20% | Hydrochloric acid swaps silver nitrate into silver chloride and nitric acid
+AGNO + H2S => SLFD(SILV) + HNO3 ; rate=20% | Hydrogen sulfide blackens silver nitrate at once
+AGNO => SILV + NO2 + O2 ; T=440C.. rate=5% | Strongly heated silver nitrate leaves a bead of silver: 2 AgNO3 -> 2 Ag + 2 NO2 + O2
+AGNO + CRBN => SILV + CO2 ; T=250C.. rate=25% heat=+500 flame=#FFFFFF | Lunar caustic deflagrates on charcoal
+AGCL + THIO => none ; cat=@water rate=5% | Fixing the picture: unexposed silver washes out
+AGCL + ZINC => SILV ; cat=ACID rate=5% | Zinc and acid win silver back from its chloride
+PBOX + @iodine => none + PBIO ; cat=VNGR rate=8% tint=#FFD818 | Golden rain, yellow plates tumble down
+PBIO => PBOX + IODV ; T=400C.. rate=3% tint=#C03010 | Hot lead iodide reddens and then gives off violet iodine
+PBIO + ZINC => LEAD ; cat=@water rate=3% | Zinc grows lead feathers out of wet lead iodide
+PBIO + H2S => SLFD(LEAD) ; rate=10% | Hydrogen sulfide turns golden lead iodide to black lead sulfide
+PBOX + H2S => SLFD(LEAD) + WATR ; rate=15% | The lead paper test, why old white paint goes dark
+PBOX + @sulfur => SLFD(LEAD) + SO2 ; T=300C.. rate=8% tint=#FF8040 | Galena hair dye, two thousand years old
+LAVA(PBOX) + LAVA(SILV) => LAVA(PBOX) + LAVA(SILV) ; rate=2% tint=#FFFFFF | Cupellation, silver "blicks" as the last lead leaves
+ZNOX => ZNOX ; T=300C.. rate=2% tint=#F0E040 | Hot zinc oxide loses a trace of oxygen from its crystal and turns yellow
+MERC + @iodine => CMPD(MERC) ; rate=5% tint=#F02810 | Scarlet mercuric iodide, rubbed dry in a mortar
+MERC + @sulfur => SLFD(MERC) ; rate=5% | Black metacinnabar, how spilled mercury is caught
+MERC + O2 => CMPD(MERC) ; T=300C.. rate=1% tint=#F04010 | Red mercury calx, Priestley's and Lavoisier's experiment
+
+# --- Chemical gardens ---
+WGLS + FECL => GRDN + GEL ; rate=5% tint=#C07020 | Iron grows an orange-brown chemical garden
+WGLS + CUSO => GRDN + GEL ; rate=3% tint=#3070E0 | Copper grows a slow blue chemical garden
+WGLS + CBCL => GRDN + GEL ; rate=6% tint=#5030A0 | Cobalt grows a fast violet chemical garden
+WGLS + CLCM => GRDN + H2 ; rate=8% heat=+10 tint=#F4F4F4 | Calcium grows white stalks in water glass, lifted by their own hydrogen
+WGLS + MNO2 => GRDN + GEL ; cat=ACID rate=3% tint=#F0C0C8 | Manganese grows a pale pink chemical garden
+WGLS + CO2 => PSTE + SALT ; rate=3% | Hardens foundry sand cores by blowing CO2
+WGLS + ACID => GEL + SLTW ; rate=10% | Silica gel sets in your hand
+WGLS + SAND => BRCK + BRCK ; cat=CO2 rate=2% | Ransome's artificial stone
+WGLS => PSTE + WTRV + FOAM ; T=105C.. rate=5% press=+1 | Hot water glass foams up into fireproofing
+GRDN => BGLA ; P=4.. rate=25% | Chemical garden tubes are eggshell thin and shatter
+GRDN + ACID => GEL + SLTW ; rate=5% | Acid slumps a chemical garden back to silica jelly
+
+# --- Serpents, volcanoes, smokes and pyrotechnic odds ---
+HGSC => SNKE + SNKE + SO2 ; T=165C.. rate=15% heat=+450 flame=#4060FF tint=#C0A050 | Pharaoh's serpent, a coil many times its own size
+MERC + THIO => HGSC ; cat=HNO3 rate=5% | Mercury and thiocyanate give the white powder that Pharaoh's serpents are made of
+SNKE => SMKE + MERC ; T=700C.. rate=3% | Heated too far it gives its mercury back
+THIO + VITR => CAUS + SUFR ; T=50C.. rate=5% | Sulfuric acid splits thiocyanate into poisonous carbonyl sulfide gas
+@zinc + @sulfur => SLFD(ZINC) + PLSM ; T=200C.. rate=25% heat=+1500 press=+3 flame=#A0FFC0 tint=#F0F0E0 | Zinc and sulfur, the micrograin propellant of amateur rockets
+IRON + @sulfur => SLFD(IRON) ; T=200C.. rate=25% heat=+700 flame=#FF5010 | Glow creeps through by itself once started
+COPR + @sulfur => SLFD(COPR) ; T=200C.. rate=25% heat=+400 flame=#FF5010 | Copper foil glows in sulfur vapour
+@potassium + @sulfur => SLFD(KALI) + PLSM ; T=100C.. rate=25% heat=+800 press=+7 | Potassium and warm sulfur combine violently
+SLFD(COPR) + O2 => CUOX + SO2 ; T=400C.. rate=5% heat=+150 | Roasting copper sulfide gives copper oxide and sulfur dioxide
+SLFD(IRON) + @water => RUST + H2S ; T=..60C rate=0.05% heat=+20 | Damp sulfide heats itself, how ships' cargoes catch fire
+SLFD(LEAD) + H2O2 => CMPD(LEAD) + WATR ; rate=10% tint=#FFFFFF | Restorers whiten blackened lead paint this way
+SLFD(COPR) + CUOX => LAVA(COPR) + SO2 ; T=1000C.. rate=10% | Converter reaction: ore reduces itself
+SLFD + HNO3 => SUFR + NO2 ; T=50C.. rate=6% | Nitric acid dissolves a sulfide and leaves its sulfur
+SNKE + HNO3 => SMKE + NO2 ; rate=4% | Nitric acid slowly eats the serpent's ash
+
+# --- Alkali metals beyond "it explodes in water" ---
+@potassium + @water => FIRE + H2 ; rate=25% heat=+900 press=+2 flame=#C080FF | Lights instantly with lilac flame, sodium usually does not
+@potassium + ICEI => FIRE + BASE ; T=-100C.. rate=15% heat=+600 flame=#C080FF | Potassium burns its way through ice
+@potassium + O2 => CMPD(KALI) ; T=60C.. rate=10% flame=#C080FF tint=#F0C010 | Potassium burns to a yellow superoxide, not a plain oxide
+@potassium + CO2 => CMPD(KALI) + CRBN ; T=200C.. rate=10% heat=+500 tint=#F4F4F4 | Potassium burns on in carbon dioxide and spits out its carbon, so never use a CO2 extinguisher
+@potassium + @sodium => NAKA + NAKA ; rate=10% heat=-10 | Solid sodium and solid potassium touch and melt into NaK
+@potassium + MERC => none + MERC ; rate=10% heat=+250 flame=#C080FF | Potassium dissolves in mercury with flashes of flame
+@sodium + MERC => none + MERC + EMBR%50 ; rate=10% heat=+200 | Sodium dissolves in mercury with a spit of sparks
+@potassium + GRPH => none + GRPH ; T=200C.. rate=3% tint=#C08030 | Bronze graphite intercalate KC8
+@potassium + LQUD(AMNA) => none + LQUD(AMNA) ; rate=3% tint=#1030C0 zap | Potassium dissolves in liquid ammonia as free electrons: deep blue, then bronze
+@potassium + GLAS => WGLS + SLCN ; T=350C.. rate=2% heat=+100 | Strips silicon out of glass, browning it
+@potassium + @iodine => SALT + PLSM ; rate=25% heat=+800 press=+6 flame=#C080FF | Potassium and iodine become potassium iodide with a crack
+@potassium => FIRE ; T=760C.. rate=20% tint=#40A060 | Boiling potassium gives off a green vapour that hardly anyone has seen
+NAKA + @water => PLSM + H2 ; rate=25% heat=+800 press=+9 flame=#FFB040 | NaK explodes on water more eagerly than sodium or potassium alone
+NAKA + O2 => FIRE ; rate=3% flame=#FFB0A0 | NaK smoulders in air by itself
+NAKA + CO2 => CRBN + BASE ; T=100C.. rate=5% heat=+400 | NaK from a leaking reactor cooling loop burns even in carbon dioxide
+NAKA + CHLR => SALT + PLSM ; rate=25% heat=+1500 press=+3 | NaK and chlorine become salt in one flash
+NAKA + SAND => WGLS + SLCN ; T=300C.. rate=5% | Sand is the right extinguisher until it is too hot
+LITH + N2 => CMPD(LITH) ; T=20C.. rate=0.5% tint=#602030 | The only alkali metal that takes nitrogen cold, ruby-black nitride
+@lithium + H2 => CMPD(LITH) ; T=500C.. rate=5% heat=+90 tint=#D8E0F0 | Lithium hydride, a solid gas tank
+@caesium + GOLD => none + CMPD(CESM) ; T=200C.. rate=5% tint=#F0D040 | Caesium auride: gold playing halogen, a transparent salt
+LRBD + ICEI => PLSM + H2 ; rate=25% heat=+800 press=+12 | Rubidium explodes on ice even at -100 C
+@caesium + BGLA => FIRE + WGLS ; T=100C.. rate=2% | Warm caesium eats the glass it is shipped in
+@sodium + ETHN => H2 ; rate=5% heat=+20 | Sodium sinks in alcohol and fizzes politely, the safe way to destroy it
+@sodium + AMNA => AZID + H2 ; T=300C.. rate=2% | Hot sodium and ammonia, the first step to sodium azide
+@sodium + FECL => IRON + SALT ; rate=25% heat=+900 press=+5 | Sodium explodes in ferric chloride solution, and iron falls out
+@sodium + RUST => BASE + IRON ; T=300C.. rate=10% heat=+400 | Hot sodium takes the oxygen from rust
+CLCM + N2 => CRMC ; T=450C.. rate=5% tint=#603020 | Getter for vacuum tubes and argon purifiers
+@calcium + CRBN => CARB ; T=1800C.. rate=10% | Calcium and carbon join in the arc furnace: Ca + 2 C -> CaC2
+CLCM + H2 => CMPD(CLCM) ; T=400C.. rate=5% tint=#D0D0D0 | Hot calcium soaks up hydrogen into solid calcium hydride
+CARB + @water => none + ACTY ; rate=20% heat=+60 | Water on carbide gives acetylene, the light of old miners' lamps: CaC2 + 2 H2O -> C2H2 + Ca(OH)2
+CARB + N2 => CRBN ; T=1000C.. rate=3% heat=+200 tint=#606060 | Frank-Caro cyanamide, first artificial fertiliser
+CARB + CUSO => PRIM(COPR) + ACTY ; cat=@water rate=3% tint=#802010 | Red copper acetylide, touchy when dry
+CARB + AGNO => PRIM(SILV) + ACTY ; cat=@water rate=5% tint=#F0F0F0 | Acetylene from carbide drops silver acetylide, even touchier than the copper one
+
+# --- Magnesium, manganese, nickel, chromium and friends ---
+MGSM => MGOX + FIRE ; T=450C.. rate=20% heat=+1500 flame=#FFFFFF | Once hot, magnesium burns along its whole length in air
+MGSM + @burning => MGOX + @burning + EMBR%50 ; T=120C.. rate=25% heat=+2200 flame=#FFFFFF | Magnesium ribbon catches and burns too bright to look at: 2 Mg + O2 -> 2 MgO
+MGSM + WTRV => MGOX + H2 ; T=400C.. rate=25% heat=+1800 flame=#FFFFFF | Hot magnesium burns in steam: Mg + H2O -> MgO + H2
+MGSM + ICEI => MGOX + H2 ; T=300C.. rate=20% heat=+1700 press=+2 flame=#FFFFFF | Burning magnesium in snow
+@magnesium + N2 => CRMC ; T=700C.. rate=10% heat=+500 tint=#C0C040 | Yellow-green nitride hidden inside the ash
+MGSM + CHLR => SALT ; T=400C.. rate=25% heat=+1500 flame=#FFFFFF | Magnesium burns brilliantly in chlorine
+MGSM + ACID => H2 + SLTW ; rate=20% heat=+70 | Magnesium fizzes in acid faster than any other common metal
+MGSM + VNGR => H2 + SLTW ; rate=5% heat=+20 | Even vinegar makes magnesium fizz
+MGSM + @sulfur => SLFD(MGSM) + PLSM ; T=250C.. rate=25% heat=+800 press=+7 flame=#FFFFFF | Magnesium and sulfur go off in a white flash
+@magnesium + LAVA(IRON) => none + LAVA(METL) + EMBR%50 ; T=1300C.. rate=20% heat=+300 flame=#FFFFFF | Ductile iron, the magnesium plunge
+MGSM + @bismuth => none + CMPD(BSMH) ; T=500C.. rate=5% tint=#A0A0B0 | Magnesium bismuthide thermoelectric
+MNGN + LAVA(IRON) => none + LAVA(METL) + EMBR%50 ; rate=10% | Manganese in iron makes Hadfield steel, which hardens as it is hit
+MNGN + O2 => MNO2 + none + EMBR%50 ; T=450C.. rate=10% heat=+300 | Manganese powder burns to its black dioxide
+MNGN + @water => GEL + H2 ; T=60C.. rate=1% tint=#F0E0D0 | Manganese slowly splits hot water
+MNGN + @sulfur => SLFD(MNGN) ; T=300C.. rate=25% heat=+500 tint=#F0A080 | Flesh-pink where every other metal sulfide here is dark
+MNO2 + BASE => KMNO + SLTW ; T=250C.. cat=KCLO rate=3% | Fused green manganate on the way to permanganate
+MNO2 => CMPD(MNGN) + O2 ; T=535C.. rate=2% tint=#5A3020 | Loses oxygen, Scheele's fire air
+MNO2 + ZINC => CMPD(MNGN) + ZNOX ; spark cat=BASE rate=10% tint=#5A3020 zap | Inside an alkaline battery: Zn + 2 MnO2 -> ZnO + Mn2O3
+MNO2 + H2 => CMPD(MNGN) + WTRV ; T=200C.. rate=5% heat=+60 tint=#70A060 | Hydrogen turns black manganese dioxide to a green lower oxide
+NIKL + CO => none + NICB ; T=40C..100C rate=2% optional | Mond process: nickel carried off as gas
+NICB => NIKL + CO*4 ; T=180C.. optional rate=25% tint=#E0E0D0 | Hot nickel carbonyl drops pure nickel as a mirror: Ni(CO)4 -> Ni + 4 CO
+NICB + @burning => NIKL + FIRE ; rate=25% press=+1 flame=#F0F0A0 | Nickel carbonyl burns with a bright flame
+NICB + O2 => NIKL + CO2 ; T=60C.. rate=25% heat=+800 press=+4 | Nickel carbonyl explodes with warm oxygen
+NICB + @bromine => NIKL + SMKE ; rate=25% tint=#C0A020 | Bromine destroys nickel carbonyl, a way to make it safe
+NIKL + @aluminium => CRMC + LAVA(NIKL) ; T=660C.. rate=25% heat=+1300 flame=#FFC040 | NanoFoil: the pair alloys with a flash
+NIKL + H2 => NIKL ; T=..60C P=3.. rate=5% heat=+10 | Nickel under pressure soaks up hydrogen, as in rechargeable batteries
+NIKL + OIL => NIKL + WAX ; T=150C.. cat=H2 rate=2% | Sabatier hardens oil into margarine
+NIKL + CO2 => NIKL + GAS + WTRV ; T=300C.. cat=H2 rate=3% heat=+50 | Sabatier methanation, used on the space station
+NIKL + LAVA(COPR) => none + LAVA(COPR) ; rate=10% tint=#D8D8D0 | Cupronickel: a quarter nickel is enough to make copper coins look silver
+CHRM + LAVA(IRON) => none + LAVA(METL) ; rate=5% tint=#FFFFFF | Stainless steel, no longer rusts
+CHRM + O2 => CHOX ; T=1000C.. rate=5% | Red-hot chromium grows a green scale
+CHOX + @aluminium => CRMC + LAVA(CHRM) ; T=2000C.. rate=5% tint=#D01030 | Synthetic ruby, Verneuil's flame
+TTAN + N2 => CRMC ; T=1000C.. rate=3% tint=#E0B040 | Hot titanium takes up nitrogen as a gold-coloured nitride, the coating on drill bits
+TTAN + O2 => TTAN ; T=600C.. rate=2% tint=#8060E0 | Hot titanium takes on heat colours in oxygen
+TTAN + CHLR => SMKE ; T=500C.. rate=5% heat=+100 | Titanium and hot chlorine make tickle, once used for sky-writing smoke
+TUNG + O2 => CMPD(TUNG) ; T=900C.. rate=5% tint=#F0E040 | Yellow trioxide, a bulb that lost its vacuum
+TUNG + IODV => none + IODV ; T=500C.. rate=3% | Halogen lamp cycle: iodine picks tungsten off the glass
+TUNG + CRBN => CRMC ; T=1500C.. rate=5% heat=+50 tint=#505860 | Tungsten and carbon make tungsten carbide, nearly as hard as diamond
+
+# --- Gallium, mercury and bismuth tricks ---
+GALM + ALUM => GALM + ALMP ; rate=5% | A gallium-soaked can tears like wet paper
+GALM + ALMP => GALM + H2 ; cat=@water rate=10% heat=+60 | Hydrogen on demand, the aluminium can no longer protect itself
+GALM + ZINC => GALM + BRMT ; T=30C.. rate=2% | Gallium creeps between the grains of zinc until it crumbles
+GALM + TIN => GALM + GALM ; T=30C.. rate=2% heat=-10 | Galinstan, liquid far below zero
+GALM + @bromine => SMKE + SMKE + EMBR%50 ; rate=25% heat=+500 | Gallium and bromine burst into white smoke
+GALM + @iodine => SALT + IODV ; T=30C.. rate=10% heat=+200 | Gallium and iodine make a green powder that chemists still argue about
+GALM + VITR => GALM + VITR ; cat=DCHR rate=3% press=+1.5 | Gallium in sulfuric acid with dichromate pulses like a heart
+GALM + BASE => GALM + BASE ; spark rate=25% press=+1.5 tint=#E0E8FF | One volt collapses its surface tension and it spreads in fractals
+GALM + O2 => CMPD(GALM) ; T=1000C.. rate=3% tint=#F0F0F0 | Glowing gallium grows a white oxide
+MERC + IRON => MERC + IRON ; cat=VITR rate=5% press=+1.5 | Mercury beating heart, needle and drop
+MERC + GOLD => none + CMPD(GOLD) ; rate=3% tint=#E4DCB0 | Gold drinks up mercury and turns into a pale paste, how miners gather dust
+CMPD(GOLD) => GOLD + SMKE ; T=350C.. rate=5% | Fire gilding: the mercury smokes away and leaves the gold
+MERC + SILV => none + BRMT ; rate=3% tint=#D0D0D8 | Dental amalgam sets hard
+MERC + TIN => none + TIN ; rate=2% tint=#F0F0FF | Tin and mercury, the backing of old mirrors
+MERC + ZINC => MERC ; rate=2% | Zinc dissolves, once used to quiet battery corrosion
+MERC + CHLR => CMPD(MERC) ; rate=8% tint=#F0F0F0 | Corrosive sublimate or calomel
+MERC + @bromine => CMPD(MERC) ; rate=10% heat=+30 tint=#F0F0E0 | Bromine turns mercury into a white bromide
+MERC + VITR => CMPD(MERC) + SO2 ; T=200C.. rate=5% tint=#F0F0F0 | Hot sulfuric acid turns mercury into a white sulfate
+MERC + ICEI => ICEI(MERC) + ICEI ; T=..-39C rate=5% | Mercury hammer: solid enough to drive a nail
+BSMH + HNO3 => SLTW + NO2 ; rate=5% | Bismuth dissolves in nitric acid
+BSMH + CHLR => SMKE + none + EMBR%50 ; rate=10% heat=+200 | Bismuth sparkles in chlorine
+@bismuth + @iodine => CMPD(BSMH) + IODV ; T=200C.. rate=5% tint=#202028 | Bismuth and hot iodine make black iodide plates
+BSMH + LAVA(LEAD) => LAVA(LEAD) + LAVA(LEAD) ; rate=5% heat=-120 | Rose's metal, melts in hot tea
+@bismuth + O2 => @bismuth ; T=271C.. rate=5% tint=#E060C0 | Hot bismuth grows an oxide skin in rainbow colours
+TIN + CHLR => SMKE ; rate=10% heat=+80 | Tin and chlorine make the fuming liquor of Libavius, tin tetrachloride
+TIN + @iodine => CMPD(TIN) + IODV ; T=80C.. rate=6% heat=+100 tint=#F08020 | Tin and iodine make an orange iodide
+@tin + @sulfur => CMPD(TIN) ; T=300C.. rate=5% tint=#E0B030 | Mosaic gold, bronze paint without bronze
+
+# --- Halogen shuffles ---
+@iodine + CHLR => IODV ; rate=5% tint=#A04010 | Iodine monochloride, mistaken for bromine by Liebig
+IODN + POTO => none + POTO ; rate=20% tint=#101040 | Starch blue-black
+@iodine + THIO => none ; cat=@water rate=10% | Thiocyanate bleaches the colour out of wet iodine
+@iodine + H2O2 => @iodine + O2 ; cat=@water rate=20% heat=+20 | Iodide-catalysed, elephant's toothpaste
+IODV + H2 => ACID ; T=300C.. cat=PTNM rate=5% | Iodine and hydrogen meet over platinum: H2 + I2 -> 2 HI
+CHLR + @bromine => none + ACID ; cat=DSTW rate=3% | Chlorine water carries bromine away
+CHLR + SALT => CHLR + ACID ; T=50C.. cat=VITR rate=1% | Salt, chlorine and vitriol: the old muriatic acid works
+@bromine + IRON => none + FECL ; T=50C.. rate=6% heat=+100 tint=#601008 | Warm iron dissolves in bromine to a dark bromide
+@bromine + H2 => ACID ; T=150C.. cat=PTNM rate=8% heat=+60 | Bromine and hydrogen over platinum make hydrobromic acid
+@bromine + H2S => ACID + SUFR ; rate=20% heat=+40 | Hydrogen sulfide turns red bromine to milky sulfur
+CHLR + @sulfur => SMKE ; T=100C.. rate=3% tint=#F0E030 | Sulfur chloride, used to cure rubber
+CHLR + @phosphorus => SMKE + FIRE ; rate=25% heat=+400 | Phosphorus lights by itself in chlorine
+CHLR + COPR => FIRE + none + SMKE%50 ; T=200C.. rate=20% heat=+400 flame=#40FF80 | Dutch metal bursts into flame
+CHLR + SILV => none + AGCL ; rate=2% | Chlorine slowly turns silver to horn silver
+CHLR + GOLD => none + CAUR ; T=150C.. rate=2% | Plattner process: hot chlorine carries gold out of its ore as chloride
+CHLR + PBIO => none + IODV ; rate=10% | Chlorine throws iodine out
+CHLR + H2S => ACID + SUFR ; rate=25% heat=+60 | Chlorine and hydrogen sulfide drop yellow sulfur out of thin air
+CHLR + ZINC => none + SMKE ; T=300C.. rate=10% heat=+300 | Hot zinc in chlorine makes the white smoke of old smoke screens
+
+# --- Gas-phase chemistry of brown, choking and rotten-egg gases ---
+NO2 + @water => none + HNO3 ; rate=5% heat=+15 | Brown nitrogen dioxide dissolves in water as nitric acid, last step of the Ostwald process
+NO2 + SO2 => N2 + VITR ; cat=@water rate=8% heat=+40 | Lead chamber process, 1746
+NO2 + AMNA => N2 + WTRV ; T=200C.. cat=PTNM rate=20% | Ammonia cleans nitrogen dioxide out of diesel exhaust over a catalyst
+NO2 + COPR => N2 + CUOX ; T=300C.. rate=8% heat=+60 | Copper gauze takes the oxygen
+NO2 + @phosphorus => N2 + FIRE ; rate=25% heat=+400 | Phosphorus keeps burning in nitrogen dioxide
+NO2 + @sodium => none + NITE ; T=..0C rate=5% | Cold brown gas and sodium give a nitrate without any water
+SO2 + O2 => VITR ; T=400C.. cat=PTNM|VAN5 rate=8% heat=+50 | Contact process, first over platinum gauze, then over vanadium, which arsenic does not poison: 2 SO2 + O2 -> 2 SO3
+SO2 + H2O2 => VITR ; rate=25% heat=+60 | Peroxide turns sulfur dioxide straight into sulfuric acid: SO2 + H2O2 -> H2SO4
+SO2 + @magnesium => SUFR + MGOX ; T=600C.. rate=20% heat=+900 flame=#FFFFFF | Magnesium burns in it and drops sulfur
+SO2 + CHLR => ACID ; cat=CRBN rate=5% heat=+30 | Sulfuryl chloride over charcoal
+SO2 + MNO2 => none + CMPD(MNGN) ; T=50C.. rate=5% tint=#F8D8E0 | Manganese dioxide soaks up sulfur dioxide as a pale pink sulfate
+H2S + @burning => SO2 + FIRE ; rate=25% press=+1 flame=#4060FF | Hydrogen sulfide burns with a blue flame to choking sulfur dioxide
+H2S + SILV => none + SLFD(SILV) ; rate=1% | Hydrogen sulfide tarnishes silver, why egg spoons are not made of it
+H2S + COPR => none + SLFD(COPR) ; rate=2% | Hydrogen sulfide turns copper black
+H2S + CUSO => none + SLFD(COPR) ; cat=@water rate=15% | Hydrogen sulfide drops copper out of solution as black sulfide
+H2S + HNO3 => SUFR + NO2 ; rate=20% heat=+80 | Nitric acid tears hydrogen sulfide down to sulfur
+H2S + RUST => WATR + SLFD(IRON) ; rate=5% heat=+30 | Rust filters hydrogen sulfide out of natural gas
+
+# --- Electrochemistry (needs a live spark) ---
+SLTW + MERC => CHLR + MERC + BASE ; spark rate=5% | Castner-Kellner mercury cell
+LAVA(SALT) + GRPH => SODM + GRPH + CHLR ; spark rate=10% | Downs cell: current splits molten salt into sodium and chlorine, 2 NaCl -> 2 Na + Cl2
+CUSO + GRPH => COPR + GRPH + O2 ; spark cat=@water rate=10% | Electrowinning copper
+CUSO + SILV => COPR + SILV ; spark cat=@water rate=3% | Copper plating: current lays copper from blue vitriol onto silver
+AGNO + COPR => SILV + COPR ; spark cat=@water rate=20% tint=#FFFFFF | Silver plating: current lays silver onto copper
+AGNO + PTNM => SILV + PTNM + O2 ; spark cat=@water rate=20% | Coulometer, once the definition of the ampere
+CAUR + SILV => GOLD + SILV ; spark rate=10% tint=#FFE080 | Gilding: current lays gold onto silver
+CAUR + NIKL => GOLD + NIKL ; spark rate=10% | Gold-on-nickel connector plating
+DCHR + IRON => CHRM + IRON ; spark cat=VITR rate=3% | Bumper chrome
+VITR + LEAD => VITR + PBOX ; spark rate=5% tint=#4A2A18 | Charging a car battery: current grows brown lead dioxide on lead
+VITR + PBOX + LEAD => WATR + CMPD(LEAD) + CMPD(LEAD) ; rate=1% tint=#FFFFFF zap | A car battery discharging: Pb + PbO2 + 2 H2SO4 -> 2 PbSO4 + 2 H2O
+VITR + ALUM => VITR + ALUM ; spark rate=5% tint=#C0C0E0 | Anodising: current thickens the oxide skin of aluminium
+VITR + PTNM => H2O2 + PTNM ; T=..10C spark rate=5% | Persulfate route, the original peroxide plant
+BASE + NIKL => O2 + NIKL + H2 ; spark rate=15% | Alkaline electrolyser
+BASE + GRPH => SODM + GRPH + O2 ; T=320C.. spark rate=3% | Current through melted lye frees sodium, as Davy did in 1807
+HFAC + NIKL => FLRN + NIKL + H2 ; spark rate=5% | Moissan's cell, the only way to free fluorine
+MGOX + GRPH => MGSM + CO2 ; spark cat=LAVA(SALT) rate=5% | Electrolytic magnesium, dissolved in molten salt because magnesia will not melt
+LAVA(ALUM) + CRBN => LAVA(ALUM) + CO2 ; spark cat=O2 rate=5% | Hall-Heroult anodes burning away
+KCLO + PTNM => CHLR + PTNM ; spark cat=ACID rate=10% | Current splits chlorate in acid back to chlorine
+SALT + PTNM => KCLO + PTNM + H2 ; spark cat=BASE rate=5% | Chlorate cell: current turns salt in lye into chlorate, NaCl + 3 H2O -> NaClO3 + 3 H2
+ZINC + AGCL => CMPD(ZINC) + SILV ; cat=SLTW rate=2% zap | Torpedo battery that wakes up in seawater: Zn + 2 AgCl -> ZnCl2 + 2 Ag
+MGSM + AGCL => none + SILV ; cat=SLTW rate=5% heat=+20 zap | Water-activated radiosonde battery
+ALUM + O2 => GEL ; cat=BASE rate=2% zap | Aluminium-air battery: aluminium burns slowly in lye and air, and makes a current
+ZINC + O2 => ZNOX ; cat=BASE rate=2% zap | Zinc-air battery, the kind in hearing aids: 2 Zn + O2 -> 2 ZnO
+IRON + ZINC => IRON ; cat=SLTW rate=0.1% | Sacrificial anode: zinc goes, the hull does not
+IRON + COPR => RUST + COPR ; cat=SLTW rate=1% | Wrong neighbour: HMS Alarm's nails, 1761
+ALUM + MERC => GEL + MERC + H2 ; spark cat=@water rate=10% heat=+40 | Mercury on aluminium lets water corrode it without stopping
+SILV + SLFD => SILV + SILV + H2S ; T=50C.. cat=ALUM rate=5% | Tarnished silver touching aluminium foil in the warm comes clean
+RUST + IRON => IRON + IRON ; spark cat=BASE rate=5% | Electrolytic rust removal
+@iodine + PTNM => BASE + PTNM ; spark cat=@water rate=5% tint=#804010 | Iodide halo around the anode
+MNO2 + GRPH => KMNO + GRPH ; spark cat=VITR rate=3% | Current in acid drives manganese dioxide up to purple permanganate
+
+# --- Alloys, solders and hot-metal accidents ---
+LAVA(COPR) + LAVA(ALUM) => LAVA(BRNZ) + LAVA(BRNZ) ; rate=10% heat=+300 tint=#E0C060 | Aluminium bronze, alloying gets hotter by itself
+LAVA(GOLD) + LAVA(ALUM) => LAVA(GOLD) + LAVA(GOLD) ; rate=5% tint=#9050A0 | Purple plague: gold and aluminium make a brittle purple alloy that once ruined microchips
+LAVA(GOLD) + LAVA(SILV) => LAVA(GOLD) + LAVA(GOLD) ; rate=5% tint=#D0E090 | Electrum, green gold
+LAVA(GOLD) + LAVA(COPR) => LAVA(GOLD) + LAVA(GOLD) ; rate=5% tint=#F0A080 | Rose gold
+LAVA(LEAD) + LAVA(TIN) => LAVA(LEAD) + LAVA(TIN) ; rate=10% heat=-60 | Solder: melts lower than either
+LAVA(LEAD) + LAVA(ZINC) => LAVA(LEAD) + LAVA(SILV) ; cat=SILV rate=3% | Parkes process, zinc fishes silver out of lead
+LAVA(LEAD) + GOLD => LAVA(LEAD) ; rate=3% | Molten lead dissolves gold in seconds
+LAVA(TIN) + COPR => LAVA(TIN) + LAVA(BRNZ) ; rate=3% | Molten tin dissolves copper, which wears soldering tips away
+LAVA(ZINC) + IRON => none + IRON ; rate=5% tint=#D0D8E0 | Galvanising: molten zinc coats iron
+LAVA(ZINC) + ALUM => none + LAVA(ALUM) ; cat=MGSM rate=10% heat=+50 | Zinc, aluminium and a little magnesium: Zamak, the metal of toy cars
+LAVA(NIKL) + TTAN => none + LAVA(TTAN) ; rate=5% heat=+150 | Nickel and titanium make nitinol, the metal that remembers its shape
+LAVA(NIKL) + LAVA(CHRM) => LAVA(NICH) + LAVA(NICH) ; rate=10% | Nickel and chromium melt together into heater wire
+LAVA(ALUM) + ICEI => PLSM + H2 ; rate=25% heat=+800 press=+12 | Foundry steam explosion
+LAVA(ALUM) + RUST => LAVA(IRON) + CRMC + EMBR%50 ; rate=25% heat=+1500 | Molten aluminium in a rusty ladle
+LAVA(COPR) + O2 => LAVA(COPR) + ZNOX + SMKE%50 ; cat=ZINC rate=5% | Zinc burns off molten brass as a white fume that gives founders the shakes
+LAVA(SILV) + O2 => LAVA(SILV) ; rate=10% | Molten silver breathes in oxygen
+LAVA(SILV) => SILV + O2 + EMBR%50 ; T=..970C rate=20% press=+1 | Freezing silver spits its dissolved oxygen back out: silver sprouts
+LAVA(METL) + CHRM => LAVA(METL) ; cat=NIKL rate=5% tint=#FFFFFF | Chromium with nickel in steel makes 18/8 stainless, the metal of kitchen sinks
+LAVA(TTAN) + O2 => FIRE ; rate=5% heat=+800 flame=#FFFFFF | Titanium fire in a jet engine
+
+# --- Winning metals back from their compounds, and touchy ones ---
+CMPD(MERC) => MERC + O2 ; T=500C.. rate=5% | Priestley's oxygen, 1774: the red calx gives back both halves
+CMPD(SILV) => SILV + O2 ; T=250C.. rate=5% | Silver compounds barely hold together
+CMPD(PTNM) => PTNM + CHLR ; T=400C.. rate=5% | Heating the orange salt leaves platinum sponge
+CMPD(CESM) + @water => GOLD + H2 ; rate=10% heat=+40 | Water destroys caesium auride at once
+CMPD(TIN) + CRBN => LAVA(TIN) + CO2 ; T=1100C.. rate=5% | Cassiterite smelting, the start of the Bronze Age
+CMPD(TUNG) + H2 => TUNG + WTRV ; T=600C.. rate=5% | Lamp filament tungsten starts as this yellow powder
+CMPD(CLCM) + @water => H2 + H2 ; rate=20% heat=+60 | Hydrolith, how weather balloons were filled in the field
+CMPD(LITH) + @water => AMNA + BASE ; rate=5% heat=+40 | Lithium nitride smells of ammonia in damp air
+CMPD(LEAD) + SLFD(LEAD) => LAVA(LEAD) + SO2 ; T=800C.. rate=5% | Roast-reaction smelting in the ore hearth
+CMPD(MNGN) + ALMP => LAVA(MNGN) + CRMC + EMBR%50 ; T=700C.. rate=25% heat=+2000 | The lower oxide burns calmer than the dioxide
+CMPD(KALI) + @water => BASE + O2 ; rate=20% heat=+60 | Superoxide in a rebreather turns breath into oxygen
+CMPD(KALI) + CO2 => CMPD(KALI) + O2 ; rate=5% | The same canister also swallows carbon dioxide
+PRIM => EMBR ; P=2.. rate=25% heat=+800 press=+9 | Primary explosives need only a knock
+PRIM => EMBR + SMKE ; T=170C.. rate=25% heat=+800 press=+9 | Primary explosives also go off at the touch of a hot wire
+PRIM + HNO3 => SMKE + NO2 ; rate=5% | Dissolved away, the way old lab drains are made safe
+HGSC + @burning => SNKE + @burning + SNKE ; rate=20% heat=+200 flame=#4060FF tint=#C0A050 | Lit at one end, the snake crawls out of the pellet
+
+# --- Vanadium's four colours, one step at a time ---
+VAN5 + SO2 => VAN4 ; rate=8% | Sulfur dioxide takes yellow vanadium one step down, to blue, and stops there
+VAN5 + H2S => VAN4 + SUFR ; rate=8% | Stretford process: vanadium turns the rotten-egg gas into sulfur
+VAN5 + ETHN => VAN4 + VNGR ; T=50C.. rate=2% | Warm alcohol turns the yellow solution blue
+VAN5 + FECL => VAN4 + FECL ; cat=IRON rate=5% | Ferrous iron titrates vanadium from yellow to blue
+VAN5 + ZINC => VAN4 + ZINC%80 ; cat=ACID rate=6% | Zinc in acid starts the slide: yellow to blue
+VAN4 + ZINC => VAN3 + ZINC%80 ; cat=ACID rate=4% | Zinc in acid takes blue vanadium on to green
+VAN3 + ZINC => VAN2 + ZINC%80 ; cat=ACID rate=3% | Zinc in acid takes green vanadium to violet, the last stop
+VAN4 + TIN => VAN3 + TIN%80 ; cat=ACID rate=4% | Tin is weaker than zinc and gets no further than green
+VAN2 + O2 => VAN3 ; rate=5% | Violet vanadium cannot stand air
+VAN2 + ACID => VAN3 + ACID + H2 ; rate=0.5% | Violet vanadium is strong enough to make hydrogen from acid
+VAN3 + HNO3 => VAN4 + NO2 ; rate=5% | Nitric acid pushes green back to blue
+VAN4 + KMNO => VAN5 + MNO2 ; rate=10% | Permanganate takes it all the way back to yellow
+VAN2 + VAN4 => VAN3 + VAN3 ; rate=15% tint=#308050 | Violet and blue meet in the middle: V2+ + VO2+ -> 2 V3+
+VAN2 + VAN5 => VAN3 + VAN4 ; rate=20% heat=+15 | A flow battery with a leaking membrane: the two tanks discharge into each other
+VAN5 + H2O2 => VAN5 + O2 ; rate=5% tint=#C03010 | Red peroxovanadium, a spot test that finds traces of vanadium
+VAN4 => VAN5 ; spark cat=PSCN rate=20% | Charging a flow battery, positive tank: blue to yellow
+VAN3 => VAN2 ; spark cat=NSCN rate=20% | Charging a flow battery, negative tank: green to violet

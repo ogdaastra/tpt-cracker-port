@@ -4,7 +4,7 @@ import { test, expect } from '@playwright/test';
 import * as h from './helpers.mjs';
 
 const results = {};
-test.afterAll(() => h.writeArtifact('record.json', results));
+test.afterEach(() => h.writeArtifact('record.json', results));
 
 // Count the image frames in a GIF: walk the blocks after the header and the global colour table.
 function gifInfo(buf) {
@@ -64,7 +64,9 @@ async function recordVia(page, options, label) {
 
 test('video recording: a file of the right kind downloads and plays', async ({ page }) => {
 	test.setTimeout(180_000);
-	const log = h.collect(page);
+	// the <video> below cancels its blob request once it has what it needs (seen on file:// pages); that can be
+	// reported at any moment until the test ends
+	const log = h.collect(page, { expectedFailure: /^blob:\S+ net::ERR_ABORTED$/ });
 	await h.openGame(page);
 	const videoType = await page.evaluate(() => window.tptPage.recorder.videoType);
 	expect(videoType, 'MediaRecorder supports a video type').toBeTruthy();
@@ -88,8 +90,6 @@ test('video recording: a file of the right kind downloads and plays', async ({ p
 	expect(rec.state).toBe('done');
 	expect(rec.frames, 'frames copied in 5 s').toBeGreaterThan(100);
 	results.video = { name, bytes: buf.length, ...meta, frames: rec.frames, videoType };
-	// the <video> above cancels its blob request once it has what it needs (seen on file:// pages)
-	log.failedRequests = log.failedRequests.filter((r) => !/^blob:\S+ net::ERR_ABORTED$/.test(r));
 	await expect(page.locator('#btn-record')).not.toHaveClass(/recording/);
 	await h.expectNoUnexplainedErrors(log);
 });

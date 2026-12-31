@@ -3,9 +3,12 @@ import { test, expect } from '@playwright/test';
 import * as h from './helpers.mjs';
 
 const results = {};
-test.afterAll(() => h.writeArtifact('categories.json', results));
+test.afterEach(() => h.writeArtifact('categories.json', results));
 
-const NEW_MENUS = { 18: 'Life and Nature', 19: 'Space and Gravity', 20: 'Characters and Vehicles', 21: 'Circuits (voltage simulation)', 22: 'Metals' };
+const NEW_MENUS = { 18: 'Life and Nature', 19: 'Space and Gravity', 20: 'Characters and Vehicles', 21: 'Circuits (voltage simulation)', 22: 'Metals',
+	24: 'Acids and Solutions' };
+// filled by the chemistry packs; a menu with nothing in it isn't listed
+const PACK_MENUS = { 23: 'Chemistry', 25: 'Organic Chemistry and Plastics', 26: 'Rocks and Minerals' };
 // menus that list tools rather than elements; their size is not about browsing elements
 const NOT_ELEMENT_MENUS = new Set([0, 12, 13, 15]); // walls, Game of Life, tools, decoration
 
@@ -25,6 +28,9 @@ test('menus: new categories exist, every element is in one menu, no element menu
 	for (const [id, name] of Object.entries(NEW_MENUS)) {
 		expect(byId[id], `menu ${id}`).toBeTruthy();
 		expect(byId[id].name).toBe(name);
+	}
+	for (const [id, name] of Object.entries(PACK_MENUS)) {
+		expect(byId[id]?.name ?? name).toBe(name);
 	}
 	const seen = new Map();
 	for (const m of menus) {
@@ -46,7 +52,13 @@ test('menus: new categories exist, every element is in one menu, no element menu
 	expect(seen.get('DEFAULT_PT_TANK')).toBe('Characters and Vehicles');
 	expect(seen.get('DEFAULT_PT_VOLT')).toBe('Circuits (voltage simulation)');
 	expect(seen.get('DEFAULT_PT_GOLD')).toBe('Metals');
+	expect(seen.get('DEFAULT_PT_ACID')).toBe('Acids and Solutions');
+	expect(seen.get('DEFAULT_PT_SING')).toBe('Space and Gravity');
 	expect(seen.get('DEFAULT_PT_METL')).toBe('Electronics');
+	// relatives are together: the order comes from MenuOrder.h, not from the ids
+	const ids = byId[22].tools.map((t) => t.id.replace('DEFAULT_PT_', ''));
+	expect(ids[0]).toBe('IRON');
+	expect(ids.indexOf('LRBD')).toBe(ids.indexOf('RBDM') + 1);
 	// raw section numbers used by Lua scripts keep their meaning
 	expect(await h.luaFile(page, 'return elem.SC_SPECIAL .. "," .. elem.SC_DECO .. "," .. elem.SC_ORGANIC .. "," .. elem.SC_METALS')).toBe('11,15,18,22');
 	await h.expectNoUnexplainedErrors(log);
@@ -66,8 +78,50 @@ test('side bar: the second column switches to the new menus, the classic column 
 	expect(await menuAt(620, 319)).toBe(11); // Special (Decoration tools below it needs a click)
 	expect(await menuAt(637, 143)).toBe(18); // Life and Nature, top of the second column
 	expect(await menuAt(637, 207)).toBe(22); // Metals
+	expect(await menuAt(637, 271)).toBe(26); // Rocks and Minerals, the last one
 	expect(await menuAt(620, 175)).toBe(2); // Powered Materials
 	await h.saveScreenshot(page, 'categories-sidebar');
+	await h.expectNoUnexplainedErrors(log);
+});
+
+test('stacked elements: a full menu opens in rows that stay still, a pick closes them, the floor can be drawn on', async ({ page }) => {
+	const log = h.collect(page);
+	await h.openGame(page);
+	const list = Object.fromEntries((await elementList(page)).map((m) => [m.id, m.tools.map((t) => t.id)]));
+	const move = async (x, y, frames = 6) => {
+		const p = await h.gamePoint(page, x, y);
+		await page.mouse.move(p.x, p.y);
+		await h.waitFrames(page, frames);
+	};
+	// 19 to a row, the first element at the bottom right
+	const at = (i) => [588 - (i % 19) * 31, 394 - Math.floor(i / 19) * 19];
+	const life = list[18];
+	const last = life.length - 1;
+	expect(life.length).toBeGreaterThan(19);
+	await h.lua(page, 'tpt.set_pause(1) or sim.clearSim() or 0');
+
+	await move(637, 143); // Life and Nature
+	await h.saveScreenshot(page, 'categories-stacked');
+	await move(400, 250); // through the play area on the way down, without the rows closing
+	for (const i of [18, 19, last]) {
+		await move(...at(last)); // the elements don't move with the mouse
+		await move(...at(i));
+		await h.click(page, ...at(i));
+		expect((await activeTools(page))[0], `element ${i}`).toBe(life[i]);
+		await h.waitFrames(page, 40);
+		await move(300, 200);
+		await move(...at(0)); // the bottom row opens the rows again
+	}
+	await h.click(page, ...at(last), 'right');
+	expect((await activeTools(page))[1]).toBe(life[last]);
+	expect(Number(await h.lua(page, '(function() local n = 0 for i in sim.parts() do n = n + 1 end return n end)()')), 'picking draws nothing').toBe(0);
+
+	// closed after the pick: the same place is play area again
+	await h.waitFrames(page, 40);
+	await h.lua(page, '(function() tpt.selectedl = "DEFAULT_PT_DMND" return 0 end)()');
+	await h.click(page, ...at(last));
+	expect(Number(await h.lua(page, '(function() local n = 0 for i in sim.parts() do n = n + 1 end return n end)()'))).toBeGreaterThan(0);
+	expect((await activeTools(page))[0]).toBe('DEFAULT_PT_DMND');
 	await h.expectNoUnexplainedErrors(log);
 });
 

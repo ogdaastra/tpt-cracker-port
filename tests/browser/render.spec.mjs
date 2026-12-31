@@ -1,4 +1,4 @@
-// The renderer's drawing loops were rewritten for speed (section 6 of docs/NEXT-PLANS.md: fire glow,
+// The renderer's drawing loops were rewritten for speed (fire glow,
 // blur, glow, blob and gravity lensing). The new code must draw exactly what the old code drew: the hashes
 // below are of frames rendered by the build before the rewrite (commit 0cf6b0c), threaded and single-threaded,
 // and the rewritten build gives the same ones. A deliberate change to how things look updates them.
@@ -6,7 +6,7 @@ import { test, expect } from '@playwright/test';
 import * as h from './helpers.mjs';
 
 const results = {};
-test.afterAll(() => h.writeArtifact('render.json', results));
+test.afterEach(() => h.writeArtifact('render.json', results));
 
 // A still scene (paused, no gravity, no random effects): liquids against the top-left and bottom-right edges,
 // radioactive glow at the left edge, a block of water with lava in it (blur, glow, fire), an acid line.
@@ -52,13 +52,13 @@ test('display modes draw exactly what they drew before the renderer was sped up'
 	for (const mode of Object.keys(EXPECTED)) {
 		await page.evaluate((m) => window.tptPage.module.ccall('tpt_lua_command', null, ['string'], [`tpt.display_mode(${m})`]), mode);
 		// the mode's name fades out over the picture, and fire takes a moment to settle: wait for a steady frame
-		await page.waitForTimeout(3500);
+		await h.waitGame(page, 3500);
 		let previous = null;
 		for (let k = 0; k < 20; k++) {
 			got[mode] = await frameHash(page);
 			if (got[mode] === previous) break;
 			previous = got[mode];
-			await page.waitForTimeout(300);
+			await h.waitGame(page, 300);
 		}
 	}
 	results.hashes = got;

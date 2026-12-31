@@ -11,7 +11,7 @@ void Element::Element_TUNG()
 	Name = "TUNG";
 	Colour = PIXPACK(0x505050);
 	MenuVisible = 1;
-	MenuSection = SC_ELEC;
+	MenuSection = SC_METALS;
 	Enabled = 1;
 
 	Advection = 0.0f;

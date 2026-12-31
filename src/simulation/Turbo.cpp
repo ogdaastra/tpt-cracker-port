@@ -1,6 +1,8 @@
 // Turbo mode: the particle update on several threads. How it works and why it is safe: Turbo.h.
 #include "Simulation.h"
 #include "Turbo.h"
+#include "Sleep.h"
+#include "chem/Reactions.h"
 #include "ElementClasses.h"
 #include "Gravity.h"
 #include "magnetics/magnetics.h"
@@ -29,7 +31,7 @@ const char *const turboAllowed[] = {
 	"DEFAULT_PT_CNCT", "DEFAULT_PT_OIL", "DEFAULT_PT_GAS", "DEFAULT_PT_SMKE", "DEFAULT_PT_BRCK",
 	"DEFAULT_PT_DMND", "DEFAULT_PT_INSL", "DEFAULT_PT_METL", "DEFAULT_PT_MWAX", "DEFAULT_PT_WAX",
 	"DEFAULT_PT_LNTG", "DEFAULT_PT_LO2", "DEFAULT_PT_PSCN", "DEFAULT_PT_NSCN", "DEFAULT_PT_ROCK",
-	"DEFAULT_PT_CFLM",
+	"DEFAULT_PT_HFLM",
 	// update read: neighbours within 1 pixel; become SLTW, FIRE (ctype WATR), SAND, STNE; remove FIRE, PLNT
 	"DEFAULT_PT_WATR", "DEFAULT_PT_SLTW", "DEFAULT_PT_DSTW", "DEFAULT_PT_WTRV",
 	// Element_FIRE_update (and its legacy half, and Element_THOR_update for molten THOR): neighbours within 2;
@@ -53,10 +55,19 @@ constexpr int TURBO_REACH_NO_LIQUIDS = int(TURBO_MAX_MOVE) + TURBO_ELEMENT_REACH
 
 constexpr int TURBO_MAX_THREADS = 8;
 constexpr int TURBO_MIN_PARTICLES = 5000;
+constexpr int TURBO_MIN_PARALLEL = 2000; // of those, in tiles that can be updated in parallel
 // The particles are sorted into tiles in this many pieces of the particle list, whatever the number of threads
 constexpr int TURBO_CHUNKS = 8;
 // Tiles are coloured 3 x 3: two tiles of the same colour have two tiles between them
 constexpr int TURBO_COLOURS = 3;
+// TurboRecalc fills the particle maps in this many bands of rows
+constexpr int TURBO_BANDS = 16;
+// What TurboRecalc needs to know to put a particle on the maps, above the bits of its pixel
+constexpr int PLACE_DIES = 1 << 24; // its life ran out
+constexpr int PLACE_LIGHT = 1 << 25; // goes on the photon map
+constexpr int PLACE_UNDER = 1 << 26; // only where nothing else is
+constexpr int PLACE_UNCOUNTED = 1 << 27; // may stack
+static_assert(NPART_MAX <= PLACE_DIES);
 // How long a thread waits for the next phase by checking before it sleeps
 constexpr int TURBO_SPIN = 200000;
 
@@ -105,10 +116,30 @@ struct TurboState
 	std::vector<int> specialSum; // its 2-D prefix sums
 	std::vector<int> chunkSpecial[TURBO_CHUNKS]; // special cells found by each piece
 	std::vector<int> tileOfX, tileOfY; // tile column of each x, first tile of the row of each y (no division per particle)
+	std::vector<int> bandOfY; // TurboRecalc's band of each row
 	std::vector<TurboThreadState> threads; // [0] is the main thread
 	std::vector<TurboTileSet *> phase;
 	int lastActive = 0;
 	TurboPool pool;
+	// TurboRecalc, per piece of the particle list: its particles on the maps by band of rows, in index order
+	// (PLACE_DIES for one whose life ran out, removed by RecalcFreeParticles as it goes), what it counted and its free slots
+	bool lifeDec = false;
+	std::vector<int> placeFlags; // by element
+	// TurboRows
+	int rows = 0;
+	const std::function<void(int, int)> *rowsBody = nullptr;
+	struct Placed
+	{
+		int at; // its pixel, y * XRES + x, and the Place... flags
+		int value; // what goes on the map
+	};
+	struct Piece
+	{
+		std::vector<Placed> bands[TURBO_BANDS];
+		std::vector<int> kills;
+		std::vector<int> elementCount;
+		int count = 0, lastUsed = -1, freeHead = -1, freeTail = -1;
+	} pieces[TURBO_CHUNKS];
 };
 
 namespace
@@ -123,13 +154,16 @@ struct WorkerArg
 void SortPiece(TurboState &st, int, int chunk)
 {
 	auto *sim = st.sim;
-	int n = st.lastActive + 1;
-	int i0 = int(int64_t(n) * chunk / TURBO_CHUNKS), i1 = int(int64_t(n) * (chunk + 1) / TURBO_CHUNKS);
+	// pieces of the bitmap of particles awake
+	int n = (st.lastActive >> 6) + 1;
+	int w0 = int(int64_t(n) * chunk / TURBO_CHUNKS), w1 = int(int64_t(n) * (chunk + 1) / TURBO_CHUNKS);
 	const int cw = XRES / CELL;
 	auto &special = st.chunkSpecial[chunk];
 	special.clear();
-	for (int i = i0; i < i1; i++)
+	for (int w = w0; w < w1; w++)
+	for (uint64_t bits = sim->sleepAwake[w]; bits; bits &= bits - 1)
 	{
+		int i = w * 64 + __builtin_ctzll(bits);
 		auto &p = sim->parts[i];
 		int t = p.type;
 		if (!t)
@@ -141,6 +175,121 @@ void SortPiece(TurboState &st, int, int chunk)
 		else if (sim->turboElementOk[t])
 			st.tiles[st.tileOfY[y] + st.tileOfX[x]].pieces[chunk].push_back(i);
 	}
+}
+
+// Job (TurboRecalc): one piece of the particle list: where each particle is, counting, life running down, free
+// slots; the particles whose life ran out are noted, removed afterwards in index order
+void RecalcPiece(TurboState &st, int, int chunk)
+{
+	auto *sim = st.sim;
+	int n = st.lastActive + 1;
+	int i0 = int(int64_t(n) * chunk / TURBO_CHUNKS), i1 = int(int64_t(n) * (chunk + 1) / TURBO_CHUNKS);
+	auto &piece = st.pieces[chunk];
+	for (auto &band : piece.bands)
+		band.clear();
+	piece.kills.clear();
+	piece.count = 0;
+	piece.lastUsed = piece.freeHead = piece.freeTail = -1;
+	bool recount = sim->elementRecount;
+	if (recount)
+		piece.elementCount.assign(PT_NUM, 0);
+	bool lifeDec = st.lifeDec && (!sim->sys_pause || sim->framerender);
+	auto &elements = sim->elements;
+	auto *sleep = sim->sleep && sim->sleep->visiting ? sim->sleep : nullptr;
+	for (int i = i0; i < i1; i++)
+	{
+		auto &p = sim->parts[i];
+		int t = p.type;
+		if (!t)
+		{
+			if (sleep && (__atomic_load_n(&sleep->awake[i >> 6], __ATOMIC_RELAXED) >> (i & 63) & 1))
+				__atomic_fetch_and(&sleep->awake[i >> 6], ~(uint64_t(1) << (i & 63)), __ATOMIC_RELAXED); // a word may be shared
+			if (piece.freeTail < 0)
+				piece.freeHead = i;
+			else
+				sim->parts[piece.freeTail].life = i;
+			piece.freeTail = i;
+			continue;
+		}
+		int x = (int)(p.x + 0.5f), y = (int)(p.y + 0.5f);
+		bool inBounds = x >= 0 && y >= 0 && x < XRES && y < YRES;
+		piece.lastUsed = i;
+		piece.count++;
+		if (sleep && inBounds && (__atomic_load_n(&sleep->awake[i >> 6], __ATOMIC_RELAXED) >> (i & 63) & 1))
+			sleep->Visit(sleep->visitors[chunk], i, t, x, y);
+		if (recount && t >= 0 && t < PT_NUM && elements[t].Enabled)
+			piece.elementCount[t]++;
+		// the same as RecalcFreeParticles from here
+		bool dies = false;
+		if (!(sim->anyTimeDilation && inBounds && !(elements[t].Properties & PROP_NO_TIME) && sim->time_dilation[y / CELL][x / CELL] < 0 &&
+				sim->timer % (int)abs(sim->time_dilation[y / CELL][x / CELL]) != 0) && lifeDec)
+		{
+			if (t < 0 || t >= PT_NUM || !elements[t].Enabled)
+				dies = true;
+			else
+			{
+				unsigned int props = elements[t].Properties;
+				bool stasis = inBounds && sim->bmap[y / CELL][x / CELL] == WL_STASIS && sim->emap[y / CELL][x / CELL] < 8;
+				if (p.life > 0 && (props & PROP_LIFE_DEC) && !stasis)
+				{
+					if (sim->anyTimeDilation && inBounds && !(props & PROP_NO_TIME) && sim->time_dilation[y / CELL][x / CELL] > 0)
+					{
+						p.life -= sim->time_dilation[y / CELL][x / CELL];
+						if (p.life < 1)
+							p.life = 1;
+					}
+					p.life--;
+					dies = p.life <= 0 && (props & (PROP_LIFE_KILL_DEC | PROP_LIFE_KILL));
+				}
+				else
+					dies = p.life <= 0 && (props & PROP_LIFE_KILL) && !stasis;
+			}
+			// kill_part leaves particles in indestructible walls
+			if (dies && inBounds && sim->bmap[y / CELL][x / CELL] == WL_INDESTRUCTIBLE)
+				dies = false;
+			if (dies)
+				piece.kills.push_back(i);
+		}
+		if (inBounds)
+			piece.bands[st.bandOfY[y]].push_back({ (y * XRES + x) | st.placeFlags[t] | (dies ? PLACE_DIES : 0), PMAP(i, t) });
+	}
+}
+
+// Job (TurboRecalc): one band of rows of the particle maps, from the particles placed in it, in index order, as
+// RecalcFreeParticles fills them (a particle whose life ran out is placed, then taken off by kill_part)
+void PlaceBand(TurboState &st, int, int band)
+{
+	auto *sim = st.sim;
+	int y0 = YRES * band / TURBO_BANDS, y1 = YRES * (band + 1) / TURBO_BANDS;
+	int from = y0 * XRES, to = y1 * XRES;
+	int *pmap = sim->pmap.Data(), *photons = sim->photons.Data();
+	unsigned int *count = sim->pmap_count.Data();
+	std::fill(pmap + from, pmap + to, 0);
+	std::fill(photons + from, photons + to, 0);
+	std::fill(count + from, count + to, 0u);
+	for (auto &piece : st.pieces)
+		for (auto &placed : piece.bands[band])
+		{
+			int at = placed.at & (PLACE_DIES - 1);
+			int value = placed.at & PLACE_DIES ? 0 : placed.value;
+			if (placed.at & PLACE_LIGHT)
+				photons[at] = value;
+			else
+			{
+				if (!pmap[at] || !(placed.at & PLACE_UNDER))
+					pmap[at] = value;
+				if (!(placed.at & PLACE_UNCOUNTED))
+					count[at]++;
+			}
+		}
+}
+
+// Job (TurboRows): one band of rows
+void RowBand(TurboState &st, int, int band)
+{
+	int y0 = st.rows * band / TURBO_BANDS, y1 = st.rows * (band + 1) / TURBO_BANDS;
+	if (y0 < y1)
+		(*st.rowsBody)(y0, y1);
 }
 
 // Job: update one tile of the current phase
@@ -264,6 +413,97 @@ void TurboPool::Run(void (*newJob)(TurboState &, int, int), int newParts)
 		;
 }
 
+TurboState &Simulation::TurboStateFor()
+{
+	if (!turboState)
+	{
+		turboState = new TurboState();
+		turboState->sim = this;
+		turboState->pool.state = turboState;
+		turboState->threads.resize(TURBO_MAX_THREADS);
+	}
+	turboState->pool.Ensure(std::clamp(turboThreads, 1, TURBO_MAX_THREADS));
+	return *turboState;
+}
+
+// RecalcFreeParticles on all threads (turbo mode on more than one): the particle maps, counts, life running down
+// and the free list, exactly as RecalcFreeParticles makes them (so either can be used)
+bool Simulation::TurboRecalc(bool do_life_dec)
+{
+	auto &st = TurboStateFor();
+	st.lastActive = parts_lastActiveIndex;
+	st.lifeDec = do_life_dec;
+	if (int(st.bandOfY.size()) != YRES)
+	{
+		st.bandOfY.resize(YRES);
+		for (int band = 0; band < TURBO_BANDS; band++)
+			for (int y = YRES * band / TURBO_BANDS; y < YRES * (band + 1) / TURBO_BANDS; y++)
+				st.bandOfY[y] = band;
+	}
+	st.placeFlags.resize(PT_NUM);
+	for (int t = 0; t < PT_NUM; t++)
+		st.placeFlags[t] = elements[t].Properties & TYPE_ENERGY ? PLACE_LIGHT : 0;
+	for (int t : { PT_INVIS, PT_FILT, PT_PINV, PT_PFLT })
+		st.placeFlags[t] |= PLACE_UNDER;
+	for (int t : { PT_THDR, PT_EMBR, PT_FIGH, PT_PLSM, PT_FILL, PT_SPDR, PT_BIRD, PT_ANT, PT_BEE, PT_FISH, PT_HAIR })
+		st.placeFlags[t] |= PLACE_UNCOUNTED;
+	st.pool.Run(RecalcPiece, TURBO_CHUNKS);
+	st.pool.Run(PlaceBand, TURBO_BANDS);
+	int lastUsed = 0;
+	NUM_PARTS = 0;
+	int firstFree = -1, tail = -1;
+	for (auto &piece : st.pieces)
+	{
+		NUM_PARTS += piece.count;
+		lastUsed = std::max(lastUsed, piece.lastUsed);
+		if (elementRecount)
+			for (int t = 0; t < PT_NUM; t++)
+				elementCount[t] += piece.elementCount[t];
+		if (piece.freeHead < 0)
+			continue;
+		if (tail < 0)
+			firstFree = piece.freeHead;
+		else
+			parts[tail].life = piece.freeHead;
+		tail = piece.freeTail;
+	}
+	int beyond = (parts_lastActiveIndex >= NPART - 1) ? -1 : parts_lastActiveIndex + 1;
+	// the particles whose life ran out, in index order, each put at the front of the free list by kill_part;
+	// RecalcFreeParticles starts the list again at the first free slot, dropping those killed before it
+	bool started = false;
+	for (auto &piece : st.pieces)
+		for (int i : piece.kills)
+		{
+			if (!started && firstFree >= 0 && i > firstFree)
+			{
+				pfree = firstFree;
+				started = true;
+			}
+			kill_part(i);
+		}
+	if (tail < 0)
+		pfree = beyond;
+	else
+	{
+		if (!started)
+			pfree = firstFree;
+		parts[tail].life = beyond;
+	}
+	parts_lastActiveIndex = lastUsed;
+	elementRecount = false;
+	return true;
+}
+
+// body(y0, y1) over bands of [0, rows) on all threads (turbo mode)
+void Simulation::TurboRows(int rows, const std::function<void(int, int)> &body)
+{
+	auto &st = TurboStateFor();
+	st.rows = rows;
+	st.rowsBody = &body;
+	st.pool.Run(RowBand, TURBO_BANDS);
+	st.rowsBody = nullptr;
+}
+
 bool Simulation::TurboParticleOk(const Particle &p) const
 {
 	if (!turboElementOk[p.type])
@@ -305,18 +545,10 @@ bool Simulation::TurboFrame()
 	// fields that act on everything at once, and water equalisation, keep the whole frame on one thread
 	if (emfield->isEnabled || stressField->enabled || water_equal_test)
 		return false;
-	// too few particles to be worth sorting into tiles (NUM_PARTS: counted by RecalcFreeParticles this frame)
-	if (NUM_PARTS < TURBO_MIN_PARTICLES)
+	// too few particles to be worth sorting into tiles (those asleep aren't updated)
+	if (!sleep || sleep->awakeCount < TURBO_MIN_PARTICLES)
 		return false;
-	if (!turboState)
-	{
-		turboState = new TurboState();
-		turboState->sim = this;
-		turboState->pool.state = turboState;
-		turboState->threads.resize(TURBO_MAX_THREADS);
-	}
-	auto &st = *turboState;
-	st.pool.Ensure(std::clamp(turboThreads, 1, TURBO_MAX_THREADS));
+	auto &st = TurboStateFor();
 
 	// Which elements are updated in parallel this frame, and which are special: changed only on one thread
 	auto &builtin = GetElements();
@@ -328,6 +560,10 @@ bool Simulation::TurboFrame()
 			for (int t = 1; t < PT_NUM; t++)
 				if (builtin[t].Identifier == id)
 					allowed[t] = 1;
+		// the packs' elements have no update function, and table reactions keep within TURBO_ELEMENT_REACH
+		for (int t = 1; t < PT_NUM; t++)
+			if (Reactions::FromPack(t))
+				allowed[t] = 1;
 	}
 	for (int t = 0; t < PT_NUM; t++)
 	{
@@ -354,7 +590,7 @@ bool Simulation::TurboFrame()
 		bool ok = t != PT_NONE && allowed[t] && e.Enabled && !turboSpecial[t] && !(e.Properties & TYPE_ENERGY) &&
 			outputOk(e.HighTemperatureTransition) && outputOk(e.LowTemperatureTransition) &&
 			outputOk(e.HighPressureTransition) && outputOk(e.LowPressureTransition) &&
-			(liquids || !(e.Properties & TYPE_LIQUID));
+			(liquids || !(e.Properties & TYPE_LIQUID)) && Reactions::ProductsOk(t, turboSpecial);
 		turboElementOk[t] = ok;
 		anyOk = anyOk || ok;
 	}
@@ -428,7 +664,7 @@ bool Simulation::TurboFrame()
 			st.specialSum[cy1 * (cw + 1) + cx0] + st.specialSum[cy0 * (cw + 1) + cx0] > 0;
 	};
 
-	int parallelTiles = 0;
+	int parallelTiles = 0, parallelCount = 0;
 	for (auto &set : st.tiles)
 	{
 		set.count = 0;
@@ -445,18 +681,15 @@ bool Simulation::TurboFrame()
 			continue;
 		tile.parallel = true;
 		parallelTiles++;
+		parallelCount += int(set.count);
 	}
-	if (!parallelTiles)
+	// too few to make up for handing out the tiles and going over all particles a second time
+	if (parallelCount < TURBO_MIN_PARALLEL)
 		return false;
 
 	// A new frame for the "updated already" marks
-	if (turboDone.size() != size_t(NPART))
-		turboDone.assign(NPART, 0);
-	if (++turboFrameId == 0)
-	{
-		std::fill(turboDone.begin(), turboDone.end(), 0);
-		turboFrameId = 1;
-	}
+	const size_t doneWords = (NPART + 63) / 64;
+	turboDone.assign(doneWords, 0);
 
 	// Each parallel tile's free slots and random numbers, in tile order
 	unsigned int seedBase = RNG::Ref().gen();
@@ -474,7 +707,7 @@ bool Simulation::TurboFrame()
 				break;
 			tile.pool.push_back(i);
 		}
-		tile.rng.seed(seedBase ^ (unsigned int)(n * 2654435761u));
+		tile.rng.SeedWell(seedBase, (unsigned int)n);
 	}
 	for (auto &ts : st.threads)
 	{
@@ -483,6 +716,10 @@ bool Simulation::TurboFrame()
 		ts.soundVanished.assign(PT_NUM, 0);
 		ts.lastActive = -1;
 		ts.specialTouched = 0;
+		ts.woken.clear();
+		ts.changed.resize(sleep->changed.size());
+		ts.heated.resize(sleep->changed.size());
+		ts.done.resize(doneWords);
 	}
 
 	double t1 = TurboNow();
@@ -516,6 +753,18 @@ bool Simulation::TurboFrame()
 		}
 		parts_lastActiveIndex = std::max(parts_lastActiveIndex, ts.lastActive);
 		specialTouched += ts.specialTouched;
+		for (size_t w = 0; w < ts.changed.size(); w++)
+		{
+			sleep->changed[w] |= ts.changed[w];
+			sleep->heated[w] |= ts.heated[w];
+		}
+		std::fill(ts.changed.begin(), ts.changed.end(), 0);
+		std::fill(ts.heated.begin(), ts.heated.end(), 0);
+		for (size_t w = 0; w < doneWords; w++)
+			turboDone[w] |= ts.done[w];
+		std::fill(ts.done.begin(), ts.done.end(), 0);
+		for (int i : ts.woken)
+			sleepAwake[i >> 6] |= uint64_t(1) << (i & 63);
 	}
 	int parallelParticles = 0, deferredMoves = 0;
 	for (auto it = st.tiles.rbegin(); it != st.tiles.rend(); ++it)

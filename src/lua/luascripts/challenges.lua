@@ -566,7 +566,8 @@ add{
 		st.water = C.count("WATR")
 	end,
 	check = function(C, st) return C.count("ICEI") / (st.water * 0.9) end,
-	solution = function(S) S.box(256, 300, 355, 307, "LNTG") end,
+	-- from this height it mixes in; poured lower, it sometimes boiled off on top of the first ice
+	solution = function(S) S.box(256, 260, 355, 269, "LNTG") end,
 }
 
 add{

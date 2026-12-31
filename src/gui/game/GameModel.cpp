@@ -324,6 +324,11 @@ void GameModel::BuildMenus()
 		}
 	}
 
+	for (auto *menu : menuList)
+	{
+		menu->SortElements();
+	}
+
 	//Build menu for GOL types
 	for(int i = 0; i < NGOL; i++)
 	{

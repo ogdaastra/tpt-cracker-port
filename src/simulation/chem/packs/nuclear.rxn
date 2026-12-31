@@ -1,0 +1,401 @@
+# Reactions of the nuclear pack (see docs/CHEMISTRY.md).
+# Neutrons are born at 1 to 2 pixels per frame, so here "slow" is below about 1.5 and "fast" above about 1.75. Fast
+# ones come straight from fission or an accelerator (ACEL); graphite, beryllium and liquid hydrogen slow them down.
+# Most metals turn into LAVA(themselves) when hot, so reactions inside stars and bombs are written for LAVA(X).
+
+group @hot_cadmium = CADM LAVA(CADM)
+group @any_virus = VIRS VRSS VRSG
+group @hot_lithium = LITH LAVA(LITH)
+group @hot_phosphorus = PHOS LAVA(PHOS)
+group @hot_lead = LEAD LAVA(LEAD)
+group @hot_iron = IRON LAVA(IRON)
+group @hot_sand = SAND LAVA(SAND)
+group @hot_glass = GLAS LAVA(GLAS)
+group @any_caesium = CESM LCSM
+group @any_fluorine = FLRN LQUD(FLRN)
+group @any_ammonia = AMNA LQUD(AMNA)
+
+# Neutron capture, breeding and fission
+URAN => NEPT + ELEC ; hit=NEUT v=..1.6 rate=1% heat=+40 | Neptunium breeding: U-238 captures a slow neutron, then beta-decays to neptunium-239
+URAN => FPRD + NEUT*2 ; hit=NEUT v=1.85.. rate=2% heat=+900 press=+4 | Fast fission of natural uranium: U-238 only splits above about 1 MeV, so slow neutrons breed and fast ones burn
+THOR => U233 + ELEC ; hit=NEUT v=..1.6 rate=0.8% heat=+60 | Thorium to uranium-233: Th-232 captures, then decays through protactinium-233
+U233 => FPRD + NEUT*2 + PHOT(blue) ; hit=NEUT rate=6% heat=+1800 press=+5 | Uranium-233 fission: U-233 releases about 2.5 neutrons per slow fission
+U233 + U233 => FPRD + U233 + NEUT*3 ; P=40.. rate=0.2% heat=+2500 press=+8 | Prompt critical uranium-233: Squeezing fissile metal shortens the neutron path until the chain runs by itself
+UO2 => FPRD + NEUT*2 ; hit=NEUT v=..1.6 rate=3% heat=+900 press=+1 | Fuel pellet fission: Enriched oxide fuel in a thermal reactor
+UO2 => UO2 + PHOT(violet) ; hit=NEUT T=1800K.. v=1.5.. rate=8% | Doppler brake in hot fuel: Heat broadens the U-238 resonances, so hot fuel eats the neutrons that would have kept it going
+NEPT => FPRD + NEUT*3 ; hit=NEUT v=1.6.. rate=5% heat=+1500 press=+4 | Neptunium fast critical: Np-237 has a bare critical mass near 60 kg but only for fast neutrons
+PLUT => AMER + ELEC ; hit=NEUT v=..1.3 T=..600K rate=0.4% | Plutonium to americium: Two captures and a beta decay, the way smoke detector americium is made
+AMER => CALF + ELEC*2 + PHOT(violet) ; hit=NEUT v=..1.6 rate=0.2% | Climbing to californium: A long string of captures and beta decays, done for months in high-flux reactors
+CALF => FPRD + NEUT*4 ; rate=0.015% heat=+1200 press=+2 | Californium spontaneous fission: Cf-252 splits with no trigger and gives about 3.8 neutrons
+CALF => FPRD + NEUT*4 ; hit=NEUT rate=12% heat=+2200 press=+7 | Californium chain: Cf-251 has one of the smallest known critical masses, under 10 kg
+BORN => LITH + ALPH + PHOT(red) ; hit=NEUT rate=25% heat=+90 | Boron captures a neutron: B-10 splits into lithium-7 and an alpha particle, used in cancer therapy and shutdown rods
+@hot_lithium => TRIT + ALPH ; hit=NEUT v=..1.6 rate=8% heat=+120 | Lithium-6 breeds tritium: Li-6(n,t), the blanket reaction for fusion reactors
+@hot_lithium => TRIT + ALPH + NEUT ; hit=NEUT v=1.8.. rate=5% heat=+60 press=+2 | Castle Bravo surprise: Li-7 also makes tritium from fast neutrons and keeps the neutron, which made the 1954 test 2.5 times too big
+HE3 => TRIT + PROT ; hit=NEUT rate=25% heat=+60 | Helium-3 neutron counter: He-3(n,p) is the basis of proportional counters
+CADM => CADM + PHOT(violet) ; hit=NEUT v=..1.6 rate=25% heat=+8 | Cadmium control rod: Cd-113 swallows slow neutrons and gives a burst of gamma rays, but fast ones fly past
+GADO => GADO + ELEC*2 ; hit=NEUT rate=25% heat=+15 | Gadolinium Auger shower: Gd-157 has the largest capture cross-section of any stable nucleus and sheds electrons
+XENN => NBLE + PHOT(violet) ; hit=NEUT rate=25% | Burning out the xenon poison: Xe-135 absorbs neutrons and smothers reactors until the flux burns it away
+BERY => HELI + NEUT*2 + ALPH ; hit=NEUT v=1.75.. rate=4% | Beryllium neutron doubler: Be-9(n,2n) breaks into two alphas and returns two neutrons
+BERY => BERY + NEUT%95 ; hit=NEUT v=1.5..1.75 rate=25% heat=+2 | Beryllium slows neutrons: A light nucleus takes a big share of the energy at each bounce
+GRPH => GRPH + NEUT%95 ; hit=NEUT v=1.5.. rate=20% heat=+2 | Graphite moderation: About 114 bounces in graphite turn a fast neutron into a slow one
+GRPH => GRPH ; hit=NEUT T=500K..750K rate=5% heat=+350 | Wigner energy release: Atoms knocked out of place in cold graphite snap back when warmed, the cause of the 1957 Windscale fire
+GOLD => MERC + ELEC + PHOT(violet) ; hit=NEUT v=..1.6 rate=1% | Gold becomes mercury: Au-198 decays to Hg-198, alchemy run backwards
+MERC => GOLD + NEUT*2 ; hit=NEUT v=1.9.. rate=0.6% heat=+30 | Mercury becomes gold: Hg-198(n,2n) leads to stable Au-197 under fusion neutrons
+PTNM => GOLD + ELEC ; hit=NEUT v=..1.6 rate=0.6% | Platinum becomes gold: Pt-196 captures and Pt-197 beta-decays to gold
+IRDM => PTNM + ELEC + PHOT(violet)*2 ; hit=NEUT v=..1.6 rate=2% | Iridium becomes platinum: Ir-192, the gamma source used to X-ray welds, decays to platinum
+BSMH => POLO + ELEC ; hit=NEUT v=..1.6 rate=0.6% | Bismuth to polonium: Bi-209 to Bi-210 to Po-210, how polonium is made on purpose
+COPR => ZINC + POSI ; hit=NEUT v=..1.6 rate=1% | Copper emits positrons: Cu-64 decays three ways, one of them giving positrons for PET scans
+ZINC => COPR + PROT ; hit=NEUT v=1.75.. rate=2% | Zinc knocks out a proton: Zn-64(n,p)Cu-64
+SODM => SODM + PHOT(violet)*2 + ELEC ; hit=NEUT v=..1.6 rate=5% | Radioactive sodium coolant: Na-24 makes sodium coolant glow with hard gammas for days
+IRON => BRMT + NEUT%90 ; hit=NEUT v=1.75.. T=..550K rate=0.4% | Reactor vessel embrittlement: Fast neutrons knock iron atoms loose until the steel goes brittle
+BRMT => IRON + NEUT%90 ; hit=NEUT T=725K..1200K rate=1% | Hot annealing heals iron: Heating irradiated vessels to about 450 C lets the damage heal
+N2 => CRBN + PROT ; hit=NEUT v=..1.6 rate=2% | Carbon-14 from nitrogen: N-14(n,p)C-14, the source of all radiocarbon
+O2 => N2 + PROT + PHOT(violet) ; hit=NEUT v=1.75.. rate=3% | Nitrogen-16 flash: O-16(n,p)N-16, the seven-second gamma emitter in reactor steam lines
+H2 => D2 + PHOT(blue) ; hit=NEUT v=..1.6 rate=5% | Hydrogen catches a neutron: The 2.2 MeV capture that built the first deuterium in the Big Bang
+D2 => TRIT + PHOT(violet) ; hit=NEUT T=30K.. v=..1.6 rate=1% | Deuterium becomes tritium: Slow build-up of tritium in heavy water reactors
+CHLR => SUFR + PROT ; hit=NEUT v=..1.6 rate=3% | Sulfur-35 from chlorine: Cl-35(n,p)S-35
+@hot_phosphorus => SUFR + ELEC*2 ; hit=NEUT v=..1.6 rate=2% | Phosphorus-32 decays: P-32 is a pure beta emitter that becomes sulfur-32
+SICN => NSCN + ELEC ; hit=NEUT v=..1.6 rate=4% | Neutron-doped silicon: Si-30 turns into phosphorus evenly through the crystal, how power electronics wafers are doped
+PSCN => SICN + ALPH ; hit=NEUT v=..1.6 rate=5% | Boron burned out of P-type silicon: The boron dopant splits, so the chip loses its doping
+ALUM => SODM + ALPH + PHOT(violet) ; hit=NEUT v=1.75.. rate=2% | Aluminium to sodium-24: Al-27(n,a)Na-24, a standard fast neutron dosimeter
+ALMP => SLCN + ELEC + PHOT(blue) ; hit=NEUT v=..1.6 rate=2% | Aluminium powder to silicon: Al-28 lasts two minutes and becomes silicon-28
+CLCM => NBLE + ALPH ; hit=NEUT v=1.75.. rate=3% | Hunting hidden bomb tests: Ca-40(n,a)Ar-37 is the gas inspectors sniff for above underground tests
+NBLE => NBLE + ELEC + PHOT(red) ; hit=NEUT v=..1.6 rate=5% | Argon-41 plume: Air-cooled reactors vent glowing-hot radioactive argon-41
+NEON => O2 + ALPH ; hit=NEUT v=1.75.. rate=2% | Neon to oxygen: Ne-20(n,a)O-17
+@hot_lead => @hot_lead + NEUT*2 ; hit=NEUT v=1.85.. rate=4% heat=+8 | Lead multiplies fast neutrons: Pb(n,2n), used as a multiplier in fusion blankets
+@hot_lead => BSMH + ELEC ; hit=NEUT v=..1.3 rate=1% | Lead creeps into bismuth: The last step of the slow capture process in old stars
+RDMD => GRPH ; hit=NEUT v=1.6.. T=900K.. rate=1% heat=+60 | Diamond turns to graphite: Radiation damage plus heat undoes the diamond structure
+RDMD => RDMD ; hit=NEUT v=1.6.. T=..700K rate=2% tint=#4FA36A | Green irradiated diamond: Knocked-out atoms leave vacancies that colour the stone green
+QRTZ => GLAS ; hit=NEUT keep v=1.75.. rate=1% heat=+20 | Quartz goes glassy: Metamictisation, a crystal shaken into glass without melting
+CNCT => STNE ; hit=NEUT keep v=1.75.. rate=0.4% press=+0.3 | Concrete swells and crumbles: Quartz grains in reactor shielding expand up to 14 percent and crack the paste
+CBNT => N2 + ALPH ; hit=NEUT v=..1.6 rate=3% heat=+40 | Boron nitride armour: The boron burns away and leaves nitrogen gas behind
+TCHN => PALD + ELEC*2 ; hit=NEUT v=..1.6 rate=2% | Technetium transmutation: Long-lived Tc-99 becomes ruthenium and then palladium, a way to destroy waste
+RADM => THOR + ELEC ; hit=NEUT v=..1.6 rate=1% | Radium to thorium: Ra-226 to Ra-227 to Ac-227 to Th-227
+FLIB => FLIB + TRIT + HELI ; hit=NEUT rate=10% heat=+50 | Molten salt breeds tritium: Lithium in FLiBe coolant splits, the main tritium leak of a molten salt reactor
+LID => TRIT + D2 + ALPH ; hit=NEUT rate=12% heat=+800 press=+3 | Lithium deuteride blanket: Dry thermonuclear fuel makes its own tritium on the spot
+LBE => POLO + ELEC ; hit=NEUT v=..1.3 rate=0.2% | Coolant makes poison: Lead-bismuth submarines slowly filled their coolant with polonium
+CORM => CORM + NEUT*2 + PHOT(blue) ; hit=NEUT v=..1.6 rate=5% heat=+700 press=+1 | Corium goes critical again: Melted fuel can restart a chain reaction when water moderates it
+UF6 => FPRD + NEUT*2 + FLRN ; hit=NEUT v=..1.6 rate=2% heat=+1400 press=+6 | Criticality in a gas cylinder: Uranium gas enriched too far becomes a tiny gas-core reactor
+SCNT => SCNT + PHOT(blue)*2 ; hit=NEUT rate=25% | Neutrons light up a scintillator: Lithium-loaded glass flashes blue for each neutron it catches
+LHEL => LHEL + NEUT%95 ; hit=NEUT T=..2.2K v=1.1.. rate=25% press=+0.05 | Ultracold neutrons: A neutron gives all its energy to one phonon in superfluid helium and nearly stops
+LHYD => LHYD + NEUT%95 ; hit=NEUT v=1.3.. rate=25% heat=+0.5 | Cold neutron source: Liquid hydrogen cells feed cold neutron beams to research halls
+LAVA(IRON) => GOLD + PHOT(red)*2 ; hit=NEUT T=8500K.. P=120.. rate=5% heat=-200 | Rapid neutron capture: Merging neutron stars turn iron-like seeds into gold in under a second
+LAVA(IRON) => COPR + ELEC ; hit=NEUT T=2500K..8000K v=..1.6 rate=2% | Slow capture in a red giant: The s-process climbs one neutron at a time past iron
+HE3 => PROT + PHOT(red)*3 ; hit=NEUT cat=XENN rate=25% | Neutron-pumped laser: He-3 and xenon lased from reactor neutrons alone in the 1970s
+@hot_sand => TRNT ; hit=NEUT T=1700K.. rate=25% tint=#6FA287 | Trinitite: Desert sand swept into a fireball and rained back as green glass
+
+# Alpha particles
+BERY => CRBN + NEUT ; hit=ALPH rate=25% heat=+10 | Discovery of the neutron: Chadwick, 1932: Be-9(a,n)C-12
+N2 => O2 + PROT ; hit=ALPH rate=8% | First artificial transmutation: Rutherford, 1917: N-14(a,p)O-17
+ALUM => PHOS + NEUT + POSI ; hit=ALPH rate=5% | First artificial radioactivity: The Joliot-Curies, 1934: Al-27(a,n)P-30
+BORN => N2 + NEUT + POSI ; hit=ALPH rate=6% | Boron neutron source: B-10(a,n)N-13, which gives off a positron
+LITH => BORN + NEUT ; hit=ALPH T=400K.. rate=4% | Lithium run backwards: Li-7(a,n)B-10 needs extra energy, the reverse of boron capture
+FLRN => SODM + NEUT + POSI ; hit=ALPH rate=8% | Fluorine neutron source: F-19(a,n)Na-22
+UF6 => UF6 + NEUT ; hit=ALPH rate=10% | Uranium gas announces itself: Alpha decay in UF6 hits its own fluorine, so inspectors weigh cylinders by neutrons
+NEON => SLCN + NEUT ; hit=ALPH T=3500K.. rate=5% | Red giant neutron source: Ne-22(a,n) feeds the s-process in massive stars
+CRBN => O2 + PHOT(violet) ; hit=ALPH T=3000K..3850K rate=5% heat=+900 | Carbon to oxygen: C-12(a,g)O-16 decides how much carbon exists for life
+O2 => NEON + PHOT(violet) ; hit=ALPH T=7000K.. rate=5% heat=+700 | Oxygen to neon: O-16(a,g)Ne-20, the next step up the alpha ladder
+PAPR => PAPR + HELI ; hit=ALPH rate=25% heat=+4 | Stopped by a sheet of paper: A few centimetres of air or one sheet of paper stops an alpha
+SCNT => SCNT + PHOT(green) ; hit=ALPH rate=25% | Spinthariscope: Crookes counted single flashes on a zinc sulfide screen in 1903
+WATR => H2O2 + H2 ; hit=ALPH rate=6% | Alpha radiolysis of water: Dense alpha tracks make hydrogen and peroxide, a worry for waste storage
+GOLD => GOLD + ALPH ; hit=ALPH rate=2% heat=+3 | Rutherford scattering: One in thousands bounces straight back, which revealed the nucleus
+BSMH => POLO + NEUT*2 + PHOT(violet) ; hit=ALPH rate=4% | Astatine for medicine: Bi-209(a,2n)At-211, which decays to polonium-211
+URAN => PLUT + NEUT + ELEC ; hit=ALPH rate=3% | Plutonium by alpha beam: U-238(a,n)Pu-241
+AMER => CALF + NEUT*2 ; hit=ALPH rate=0.04% | Berkelium step: Berkeley, 1949: americium plus alphas made berkelium, which leads on to californium
+ICEI => O2 + HELI + H2 ; hit=ALPH T=..220K rate=3% | Ganymede's thin air: Radiation splits ice on Jupiter's moons and leaves a faint oxygen atmosphere
+NBLE => NBLE + ELEC ; hit=ALPH keep rate=15% | Ionisation chamber: Each alpha knocks loose thousands of electrons along its track
+AMER + SMKE => AMER ; rate=3% zap | Smoke detector: Smoke soaks up the ions that americium makes, and the drop trips the alarm
+PLSM => PLSM + HELI ; hit=ALPH rate=25% heat=+1200 | Alpha heating: Trapped alphas keep a burning plasma hot without outside power
+
+# Protons and spallation
+@hot_lithium => none + ALPH*2 ; hit=PROT v=1.5.. rate=12% heat=+500 | Splitting the atom: Cockcroft and Walton, 1932: Li-7 plus a proton gives two alphas
+LAVA(BORN) => none + ALPH*3 ; hit=PROT T=2500K.. rate=15% heat=+1500 press=+3 | Fusion without neutrons: p + B-11 gives three alphas and almost no neutrons
+@hot_lead => MERC + NEUT*4 ; hit=PROT v=2.5.. rate=10% heat=+120 | Spallation in lead: A fast proton boils neutrons off a heavy nucleus
+MERC => MERC + NEUT*3 ; hit=PROT v=2.5.. rate=15% press=+6 heat=+80 | Mercury target cavitation: Each pulse at a spallation source sends a shock through the mercury that pits the steel
+O2 => FLRN + NEUT + POSI ; hit=PROT v=1.5.. rate=6% | Cyclotron fluorine: O-18(p,n)F-18, made each morning for PET scans
+N2 => CRBN + ALPH + POSI ; hit=PROT v=1.5.. rate=5% | Carbon-11: N-14(p,a)C-11
+CRBN => N2 + POSI + PHOT(violet) ; hit=PROT T=3000K.. rate=8% heat=+300 | First step of the CNO cycle: C-12(p,g)N-13, how stars heavier than the Sun burn hydrogen
+D2 => HE3 + PHOT(violet) ; hit=PROT T=1500K.. rate=12% heat=+700 | Deuterium burning: Lights up protostars before real hydrogen burning begins
+LAVA(BERY) => HELI + POSI + NTRI*2 + ALPH ; hit=PROT T=4500K.. rate=3% | Boron-8 neutrinos: A rare solar branch that makes most of the neutrinos we can detect
+BERY => D2 + ALPH*2 + NEUT ; hit=PROT T=..1550K v=1.8.. rate=10% | Accelerator neutron source: Be-9 falls apart under protons
+FLRN => O2 + ALPH + PHOT(violet) ; hit=PROT v=1.. rate=10% heat=+200 | Fluorine gamma lines: F-19(p,a)O-16 gives 6 and 7 MeV gammas used to calibrate detectors
+NEON => SODM + PHOT(violet) ; hit=PROT T=3500K.. rate=5% heat=+250 | Neon to sodium: The neon-sodium cycle in giant stars
+LAVA(SODM) => NEON + ALPH ; hit=PROT T=4500K.. rate=8% heat=+350 | Sodium back to neon: Na-23(p,a)Ne-20 closes the neon-sodium cycle
+LAVA(ALUM) => SLCN + PHOT(violet) ; hit=PROT T=5000K.. rate=5% heat=+400 | Aluminium to silicon in stars: Al-27(p,g)Si-28
+FLSH => FLSH ; hit=PROT v=..2.5 rate=25% heat=+120 | Bragg peak: A proton drops most of its energy where it stops, so therapy beams spare the tissue in front
+@any_virus => none ; hit=PROT keep rate=25% heat=+5 | Proton beam kills virus: Heavy ionisation shreds genetic material
+SICN => SLCN + H2 ; hit=PROT T=670K.. rate=5% press=+0.5 | Hydrogen splits a wafer: Implanted hydrogen blisters and lifts off a thin slice, the Smart Cut process
+GOLD => QGPP ; hit=PROT v=7.. rate=20% press=+15 temp=9999K | Quark-gluon plasma: Heavy nuclei hit at near light speed melt into free quarks
+COPR => ZINC + NEUT + POSI ; hit=PROT v=2.. rate=3% | Proton knocks copper to zinc: Cu-63(p,n)Zn-63, a common beam-stop activation
+LAVA(PHOS) => SLCN + ALPH ; hit=PROT T=4000K.. rate=5% heat=+250 | Phosphorus to silicon: P-31(p,a)Si-28 closes the silicon-phosphorus cycle in novae
+
+# Electrons, positrons, muons, neutrinos and gammas
+TUNG => TUNG + PHOT(violet) ; hit=ELEC rate=25% heat=+60 | X-ray tube: About one percent of the beam becomes X-rays and the rest heats the anode
+SCNT => SCNT + PHOT(green) ; hit=ELEC rate=25% | Phosphor screen: How every tube television drew its picture
+XENN => XENN + PHOT(violet)*2 ; hit=ELEC P=4.. rate=25% | Xenon excimer lamp: Two xenon atoms stick only while excited, then part and emit 172 nm ultraviolet
+XENN => PLSM ; hit=ELEC P=..-1 rate=20% press=+0.6 | Hall thruster: Electrons ionise thin xenon, which is then thrown out of the back of a spacecraft
+LHEL => LHEL + ELEC%80 ; hit=ELEC rate=25% heat=+0.05 | Electron bubble: An electron pushes helium atoms away and floats in its own 2 nm cavity
+SALT => SALT ; hit=ELEC rate=25% tint=#D9A441 | Coloured salt: Electrons caught in missing chlorine sites turn rock salt amber
+RDMD => RDMD + PHOT(blue) ; hit=ELEC rate=25% | Diamond cathodoluminescence: Natural diamonds glow blue in an electron beam, revealing growth rings
+LAVA(BERY) => LAVA(LITH) + NTRI ; hit=ELEC T=3000K.. rate=8% heat=+100 | Beryllium-7 captures an electron: The solar line of neutrinos measured by Borexino
+SFLD => SFLD + POSI%90 ; hit=POSI rate=25% heat=+0.5 | Solid neon slows positrons: Frozen neon is the best known moderator for positron beams
+AERO => AERO + PHOT(blue) + PHOT(violet)*2 ; hit=POSI rate=25% | Positronium in aerogel: A positron and electron orbit each other in the pores, then vanish into three gammas
+N2 => N2 + POSI%90 + PHOT(violet) ; hit=POSI P=..0 rate=10% | Positron trap: Thin nitrogen cools positrons by exciting its electrons, the trick behind antimatter traps
+LHEL => HELI + PHOT(yellow)*2 ; hit=APRT rate=25% heat=+1 | Antiprotonic helium: Antiprotons usually die in a trillionth of a second but survive microseconds inside a helium atom
+U233 => FPRD + NEUT*4 + PHOT(violet)*2 ; hit=APRT rate=25% heat=+3000 press=+10 | Antimatter-triggered fission: One antiproton annihilating in a nucleus frees far more neutrons than a neutron would
+D2 => ALPH + NEUT ; hit=MUON keep cat=TRIT T=..1200K rate=25% heat=+1500 press=+3 | Muon-catalysed fusion: A muon pulls the nuclei 200 times closer, so they fuse even when cold
+H2 => HE3 + PHOT(violet) ; hit=MUON keep cat=D2 T=..600K rate=12% heat=+500 | Alvarez's cold fusion: Seen by accident in a 1956 bubble chamber photo
+HELI => HELI + PHOT(violet) ; hit=MUON rate=15% | Muon sticks to helium: In just under one fusion in a hundred the helium carries the muon off, which is why the scheme cannot break even
+CRBN => BORN + NTRI + ELEC ; hit=MUON v=..2 rate=10% | Muon capture on carbon: C-12 becomes boron-12
+O2 => N2 + NTRI + PHOT(violet) ; hit=MUON v=..2 rate=6% | Muon capture on oxygen: O-16 becomes nitrogen-16
+URAN => FPRD + NEUT*2 ; hit=MUON rate=15% heat=+1200 press=+4 | Muon-induced fission: The falling muon hands its energy straight to the uranium nucleus
+GOLD => PTNM + NTRI + PHOT(violet)*2 ; hit=MUON v=..2 rate=10% | Muons write gold into platinum: Au-197 captures the muon after giving off muonic X-rays that can date Roman coins
+SCNT => SCNT + PHOT(violet) ; hit=MUON keep rate=25% | Cosmic ray telescope: Muons pass straight through and leave a flash, enough to image the inside of pyramids
+CHLR => NBLE + ELEC ; hit=NTRI rate=1% | Homestake solar neutrinos: Cl-37 becomes Ar-37, counted a few atoms at a time in a tank of dry-cleaning fluid
+DSTW => DSTW + ELEC + PHOT(blue)*3 ; hit=NTRI rate=1% | Neutrino in a water tank: A struck electron outruns light in water and leaves a ring of blue Cherenkov light
+BERY => HELI + NEUT + ALPH ; light=uv|violet T=900K.. rate=5% | Gamma rays break beryllium: Be-9 has the loosest neutron of any stable nucleus
+D2 => H2 + NEUT ; light=uv|violet T=1500K.. rate=8% | Gamma rays split deuterium: The reverse of neutron capture, which delayed the first nuclei in the Big Bang
+@hot_lead => @hot_lead + POSI + ELEC ; light=uv|violet T=1800K.. rate=8% | Pair production: Near a heavy nucleus, a hard gamma turns into matter and antimatter
+LAVA(IRON) => HELI + NEUT*2 ; light=uv|violet T=9000K.. P=60.. rate=25% heat=-3500 press=-20 | Iron core collapse: Gammas tear iron back into helium, stealing the heat that held up the star
+BOSE => BOSE + PHOT(yellow)%95 ; light=any rate=25% press=+0.02 | Stopped light: Lene Hau's group slowed light to a walking pace and then stopped it in a condensate
+RBDM => RBDM ; light=any T=..150K rate=25% heat=-25 | Laser cooling: Atoms that absorb light head-on lose speed with each kick
+UF6 => URAN + FLRN ; light=uv|violet T=..240K rate=8% | Laser enrichment of uranium: A tuned infrared laser shakes only the wanted isotope apart
+GOLD => GOLD + PHOT(violet)*2 ; light=any cat=LID T=900K..1330K rate=25% heat=+1200 press=+5 | Hohlraum: Lasers hit a gold can, and its X-rays squeeze the fuel capsule inside
+SCNT => SCNT + PHOT(blue)*3 ; light=uv|violet rate=25% | Gamma scintillation: Sodium iodide turns one gamma into a shower of blue light
+LHEL => LHEL ; light=any T=..2.17K rate=25% press=+1.5 | Superfluid fountain: A little light on one side of a porous plug sends superfluid helium jetting upward
+HELI + NEON => HELI + NEON + PHOT(red) ; P=..3 spark rate=4% | Helium-neon laser: Excited helium passes its energy to neon, which lases at 632.8 nm
+
+# Fusion
+D2 + TRIT => ALPH + none + NEUT ; T=3000K.. P=8.. rate=15% heat=+3000 press=+16 | D-T fusion: The easiest fusion reaction, peaking near 65 keV
+D2 + D2 => HE3 + none + NEUT ; T=5000K.. P=20.. rate=5% heat=+1500 press=+8 | D-D fusion to helium-3: One of two equal branches
+D2 + D2 => TRIT + none + PROT ; T=5000K.. P=20.. rate=5% heat=+1700 press=+8 | D-D fusion to tritium: The other branch, with no neutron
+D2 + HE3 => ALPH + none + PROT ; T=6500K.. P=25.. rate=12% heat=+3200 press=+14 | D-He3 fusion: Cleaner and hotter, with all its energy in charged particles
+TRIT + TRIT => ALPH + none + NEUT*2 ; T=5500K.. P=20.. rate=6% heat=+1800 press=+10 | T-T fusion: Gives two neutrons that share the energy in a smear
+HE3 + HE3 => HELI + none + PROT*2 ; T=7000K.. P=30.. rate=10% heat=+2200 press=+10 | End of the pp chain: How most of the Sun's helium is finished
+HE3 + TRIT => ALPH + D2 ; T=7500K.. P=30.. rate=5% heat=+2000 press=+8 | He3-T fusion: A rare branch that hands back a deuteron
+HE3 + HELI => LAVA(BERY) + none + PHOT(violet) ; T=6000K.. P=40.. rate=4% heat=+400 | Beryllium-7 branch: He-3(a,g)Be-7, about 15 percent of solar fusion
+HELI + HELI + HELI => LAVA(CRBN) + none + none + PHOT(violet)*2 ; T=8000K.. P=70.. rate=3% heat=+2000 press=+6 | Triple alpha: Works only thanks to a carbon energy level Hoyle predicted in 1953
+LAVA(CRBN) + LAVA(CRBN) => NEON + none + ALPH ; T=8800K.. P=110.. rate=3% heat=+1500 press=+12 | Carbon burning: Starts in stars above eight solar masses
+NEON => O2 + ALPH ; light=uv|violet T=9200K.. P=60.. rate=10% heat=+300 | Neon burning: Gammas strip neon back to oxygen, and the loose alpha feeds what is left
+O2 + O2 => SLCN + none + ALPH ; T=9400K.. P=120.. rate=3% heat=+1500 press=+15 | Oxygen burning: O-16 pairs make silicon and helium
+LAVA(SLCN) + HELI => LAVA(IRON) + none + PHOT(red)*2 ; T=9500K.. P=130.. rate=5% heat=+300 | Silicon burning: The last fuel, spent in about one day before a star's core falls in
+LAVA(LITH) + H2 => HELI + HELI ; T=3500K.. P=46.. rate=5% heat=+900 | Brown dwarf lithium test: Lithium still showing in a dim star means it is too light to be a true one
+LAVA(LITH) + D2 => ALPH + ALPH ; T=4500K.. P=30.. rate=8% heat=+3000 press=+14 | Lithium-6 and deuterium: 22 MeV with no neutrons in the main branch
+LID => ALPH + NEUT + D2 ; T=4500K.. P=35.. rate=12% heat=+3500 press=+25 | Thermonuclear ignition: Solid fusion fuel lit by the squeeze and heat of a fission primary
+D2 + TRIT => HELI + none + NEUT ; T=..1500K P=..2 spark rate=1% heat=+30 | Sealed neutron tube: Oil wells are logged with pencil-sized accelerators that fuse a little gas at a time
+D2 + TUNG => HE3 + TUNG + NEUT + PHOT(violet) ; P=..-2 spark rate=2% heat=+60 | Farnsworth fusor: A charged wire grid in near vacuum, built by hobbyists in garages
+THDR + N2 => THDR + CRBN + NEUT + POSI ; rate=2% | Lightning makes antimatter: Thunderstorm gammas knock neutrons from nitrogen, confirmed in Japan in 2017
+D2 + O2 => DEUT + none + FIRE ; T=850K.. P=..20 rate=15% heat=+900 press=+2 | Heavy water from burning deuterium: It burns like hydrogen, but what drips out is heavy water
+
+# Decay and storage
+TRIT => HE3 + ELEC ; T=..3000K rate=0.02% | Tritium decay: Half-life 12.3 years, the main source of helium-3
+AMER => NEPT + ALPH + PHOT(violet) ; rate=0.001% | Americium decay: Am-241 becomes neptunium-237 over 432 years
+RADM => RADN + ALPH ; rate=0.01% heat=+60 | Radium decay: Radium keeps itself warmer than its surroundings
+RADN => POLO + ALPH ; rate=0.04% | Radon to polonium: Rn-222 lasts 3.8 days, then its solid daughters stick to whatever is near
+POLO => LEAD + ALPH ; rate=0.02% heat=+150 | Polonium to lead: Po-210 becomes lead-206, the end of the uranium chain
+URAN => THOR + ALPH ; rate=0.00004% | Uranium decay: U-238 is half gone after 4.5 billion years
+U233 => THOR + ALPH + PHOT(violet) ; rate=0.0002% | Uranium-233 decay: Its thorium-229 daughter holds the nuclear clock transition
+NEPT => PLUT + ELEC ; T=310K.. rate=0.06% | Neptunium-239 decay: Half-life 2.4 days, the last step to plutonium
+FPRD => XENN + ELEC ; rate=0.04% heat=+120 | Fission yields xenon: Iodine-135 feeds the xenon that poisons reactors hours after shutdown
+FPRD => CESM + PHOT(violet) ; rate=0.02% heat=+80 | Fission yields caesium: Caesium-137 stays dangerous for centuries
+FPRD => TCHN + ELEC ; rate=0.02% heat=+60 | Fission yields technetium: About six percent of fissions end at Tc-99
+FPRD => PALD + PHOT(red) ; T=1500K.. rate=0.06% | Fission platinoids: Hot spent fuel grows tiny metal beads of ruthenium, rhodium and palladium
+XENN => CESM + ELEC ; cat=FPRD rate=0.03% | Xenon-135 to caesium-135: Half-life 9.1 hours, which sets how long a poisoned reactor must wait
+PLUT + BERY => PLUT + BERY + NEUT*2 + PHOT(blue) ; rate=0.4% heat=+60 | Demon core: A slipped beryllium shell reflected neutrons back and killed Louis Slotin in 1946
+PLUT + WATR => PLUT + WATR + NEUT + PHOT(blue) ; rate=0.15% heat=+25 | Water makes it critical: Water slows neutrons, so a safe amount of dry metal can be unsafe when wet
+URAN + DSTW => URAN + WTRV + NEUT ; T=..500K P=10.. rate=0.2% heat=+70 | Oklo natural reactor: Groundwater ran a reactor in Gabon 1.7 billion years ago, switching off each time it boiled
+RADM + SCNT => RADM + SCNT + PHOT(green) ; rate=5% | Radium dial paint: Glow-in-the-dark watch dials, and the women who painted them
+TRIT + SCNT => TRIT + SCNT + PHOT(green) ; rate=5% | Tritium exit sign: Soft beta rays on phosphor glow for ten years with no power
+TRIT + SICN => TRIT + SICN ; rate=1% zap | Betavoltaic battery: Beta particles make electron-hole pairs in silicon, a tiny battery that lasts decades
+PLUT + BSMH => PLUT + BSMH ; cat=PTCT rate=1% heat=+6 zap | Nuclear thermoelectric battery: Bismuth telluride turned plutonium's warmth into power for 1970s heart pacemakers
+@any_caesium + CLST => none + CLST ; T=..400K rate=5% tint=#B9A77C | Caesium locked in clay: Frayed illite layers grip radioactive caesium and stop it reaching crops
+FPRD + @hot_glass => none + @hot_glass ; T=1300K.. rate=3% tint=#2C4A2E | Vitrified waste: Fission products are dissolved in molten glass to hold them still
+RADN + CRBN => none + CRBN + PHOT(violet) ; T=..280K rate=10% | Radon caught on cold charcoal: Charcoal canisters are how homes are tested for radon
+FPRD + WATR => FPRD + WATR + PHOT(blue) ; rate=3% heat=+6 | Cherenkov glow of spent fuel: Beta particles outrun light in the storage pool
+FPRD + CLUD => none + WATR ; rate=10% tint=#1B1B1B | Black rain: Soot and fallout seed raindrops after a firestorm
+FPRD + DUST => none + DUST + ELEC ; T=..1500K rate=5% tint=#8C8F5A | Fallout on dust: Hot vapour condenses on dust and drifts downwind
+TCHN + BRMT => TCHN + IRON ; T=..550K rate=2% | Technetium stops rust: A few parts per million of pertechnetate keeps steel bright for decades
+TRIT + IRON => HELI + BRMT ; P=8.. rate=0.4% | Tritium swells steel: Tritium soaks in and decays to helium bubbles that crack the metal
+HELI + GLAS => none + GLAS + HELI ; T=700K.. rate=2% | Helium leaks through hot glass: Helium atoms are small enough to wander through silica
+IODN + FLSH => none + FLSH ; cat=FPRD T=..350K rate=2% tint=#C8B8E0 optional | Iodine tablets: Stable iodine in salt fills the thyroid first so the radioactive kind cannot
+
+# Reactor materials and accidents
+ZIRC + WTRV => CRMC + H2 ; T=1450K.. rate=5% heat=+350 press=+1 | Zircaloy steam fire: Hot cladding strips oxygen from steam, the hydrogen that blew up Fukushima
+ZIRC + O2 => CRMC + PLSM + PHOT(any)*2 ; T=1100K.. rate=10% temp=4500K | Zirconium flash: Zirconium burns so white it was used in photo flashbulbs
+LAVA(ZIRC) + UO2 => CORM + CORM ; T=2100K.. rate=5% | Fuel dissolves in cladding: Molten zirconium eats uranium oxide a thousand degrees below its melting point
+UO2 => CORM + XENN ; T=3120K.. rate=10% | Meltdown: Fuel melts at 2847 C and lets go of its trapped gas
+UO2 + FPRD => UO2 + XENN ; T=1700K..3100K rate=1% press=+2 | Fission gas release: Gas bubbles link up along grain edges and pressurise the fuel rod
+CORM + CNCT => CORM + CO2 + H2 ; T=1300K.. rate=3% heat=-15 | Corium eats concrete: The melt gnaws through the basement floor and gives off burnable gas
+CORM + WATR => UO2 + WTRV ; T=1200K.. rate=15% press=+14 heat=-600 | Steam explosion: Melt shatters into droplets and flashes the water at once
+CORM + IRON => CORM + LAVA(IRON) ; T=1400K.. rate=5% | Corium burns through steel: Vessel steel melts near 1500 C, far below the melt
+CORM + SAND => TRNT ; T=..2300K rate=5% tint=#C9C35B | Chernobylite: Sand and fuel fused into a yellow-crystalled lava under reactor 4
+CORM + BORN => UO2 ; rate=8% heat=-250 | Boron dropped on the core: Helicopters dropped 40 tonnes of boron carbide to stop the chain reaction
+CORM + @hot_lead => CORM + SMKE ; T=1300K.. rate=4% heat=-200 | Lead shields the melt: Some of the lead dropped at Chernobyl boiled away, carrying heat and fumes with it
+CORM => TRNT ; T=..1300K rate=1% tint=#3A342C | Elephant's Foot: The flow froze into a black glassy mass too radioactive to approach
+UO2 + O2 => URAN ; T=550K..1000K rate=2% press=+0.6 | Popcorn fuel: UO2 becomes U3O8, swells by a third and bursts its cladding
+URAN + O2 => UO2 + FIRE + EMBR*2 ; T=750K.. rate=5% heat=+500 | Uranium sparks: Fine uranium burns in air with bright sparks, like penetrator dust
+URAN + WTRV => UO2 + H2 ; T=500K.. rate=2% heat=+120 | Uranium takes water apart: Why uranium is never quenched wet when hot
+URAN + D2 => URAN ; T=480K..620K rate=5% heat=+60 press=-0.5 | Hydride burning: Uranium powder drinks deuterium and gives it back when heated further
+URAN + FLRN => UF6 ; T=450K.. rate=10% heat=+450 | Uranium hexafluoride: Burning uranium in fluorine for the enrichment plants
+UO2 + FLRN => UF6 + O2 ; T=620K.. rate=8% heat=+250 | Fluoride volatility: Fluorine lifts uranium out of spent fuel as a gas
+UF6 + WTRV => URAN + HFAC ; rate=20% heat=+120 tint=#D8D86A optional | Hexafluoride meets damp air: A white cloud of acid and yellow uranyl fluoride
+UF6 + WATR => UO2 + HFAC ; rate=10% heat=+200 press=+1.5 optional | Hexafluoride release in water: Uranium dust and hydrofluoric acid in one step
+UF6 + CLCM => URAN + SALT + FIRE ; T=700K.. rate=15% heat=+1400 press=+2 | Ames process: Calcium tears off the fluorine and leaves uranium metal, two tons a week in Iowa
+UF6 + ALUM => URAN + LAVA(ALUM) ; T=900K.. rate=10% heat=+900 press=+5 | Hexafluoride attacks hot aluminium: Overheated compressors in gas diffusion plants could explode this way
+UO2 + ACID => none + ACID + NO2 ; T=330K.. rate=4% tint=#C7D63A optional | Acid dissolves fuel: The first step of reprocessing, giving a yellow uranyl solution and brown fumes
+PLUT + O2 => PLUT + SMKE + EMBR ; T=430K.. rate=3% heat=+220 | Plutonium glove box fire: Plutonium turnings lit themselves at Rocky Flats in 1957 and 1969
+PLUT + H2 => UO2 + FIRE + EMBR ; cat=O2 T=350K.. rate=5% heat=+350 | Hydride makes plutonium crumble: A hydride skin makes plutonium corrode ten billion times faster
+FLIB + WTRV => FLIB + HFAC ; T=800K.. rate=3% optional | Salt coolant meets steam: Moisture turns fluoride salt into corrosive hydrogen fluoride
+FLIB + UO2 => FLIB ; cat=UF6 T=850K.. rate=5% heat=+30 tint=#3FA65A | Salt dissolves fuel: Uranium tetrafluoride turns clear FLiBe salt green
+FLIB + BERY => FLIB ; cat=CAUS T=750K.. rate=2% | Beryllium keeps salt gentle: A beryllium rod in the salt mops up free fluorine before it corrodes the pipes
+FLIB + XENN => FLIB + NBLE ; T=800K.. rate=10% press=+0.2 | Xenon bubbles out of salt: Molten salt lets go of xenon poison that solid fuel would trap
+LBE + LBE => LEAD + BSMH ; T=..396K rate=2% | Molten pool freezes apart: The coolant froze in a Soviet submarine and wrecked the reactor
+LEAD + BSMH => LBE + LBE ; T=398K.. rate=5% heat=-10 | Eutectic melting: Two metals that melt at 327 and 271 C melt together at 125 C
+LBE + IRON => LBE + BRMT ; T=620K..760K rate=0.6% | Liquid metal cracks steel: Liquid lead-bismuth creeps along grain edges and embrittles steel
+LBE + O2 => LEAD ; T=780K.. rate=2% heat=+40 tint=#C9A227 | Coolant slag: Too much oxygen makes lead oxide crust that blocks the channels
+POLO + LBE => none + LBE ; T=420K.. rate=5% heat=+30 | Polonium dissolves in coolant: Lead polonide keeps most of the poison in the metal
+@hot_cadmium + CORM => SMKE + CORM ; T=1040K.. rate=10% | Cadmium rods melt: Control metal boils away before the fuel melts, leaving nothing to stop the reaction
+TCHN + O2 => none + SMKE ; T=580K.. rate=3% tint=#E8D7A0 | Technetium boils off: Its oxide Tc2O7 boils at 311 C and escapes from waste melters
+BERY + O2 => CRMC + FIRE + PHOT(any) ; T=1250K.. rate=5% heat=+900 | Beryllium burns: Beryllium powder gives more heat per gram than almost any metal
+@hot_sand + LAVA(COPR) => TRNT ; T=1500K.. P=50.. rate=10% tint=#A6403A | Quasicrystal from a bomb: Red trinitite holds a five-fold crystal that should not exist, found in 2021
+GADO + MGNT => GADO + MGNT ; T=4K..320K spark rate=20% heat=-12 | Gadolinium magnet fridge: Its atoms line up in a field and cool when let go, reaching far below 1 K
+UF6 + H2 => UF6 + PLSM ; T=4500K.. rate=10% press=+5 | Gas-core rocket: Glowing uranium gas heats hydrogen by light alone in a paper engine from the 1960s
+RADM + WATR => RADM + H2 + O2%50 ; rate=0.4% heat=+8 | Self-heating radium steam: Sealed radium salts burst their vials as radiation split the moisture inside
+
+# Plasma
+PLSM + WTRV => PLSM + H2 + O2 ; T=3300K.. rate=10% heat=-400 | Plasma splits steam: Above 3000 C, water falls apart with no electricity
+PLSM + CO2 => PLSM + CRBN + O2 ; T=4500K.. rate=8% heat=-300 | Plasma cracks carbon dioxide: Tested on Mars missions as a way to make air
+PLSM + GAS => PLSM + RDMD ; P=..1 rate=2% | Diamond from gas: Atomic hydrogen etches graphite faster than diamond, so only diamond grows
+PLSM + GAS => PLSM + ACTY + H2*2 ; P=2.. rate=8% | Huels arc process: A one-metre arc turned natural gas into acetylene in Germany from 1940
+PLSM => NBLE + PHOT(red)*2 ; hit=ELEC T=..6000K rate=25% | Recombination: When ions catch electrons, the plasma dims to gas and gives off light
+PLSM + LAVA(LITH) => none + LAVA(LITH) ; T=454K.. rate=20% heat=+60 | Lithium wall: A lithium-coated wall soaks up stray ions and makes the core hotter
+HELI + TUNG => none + BRMT ; cat=PLSM T=1000K..2100K rate=2% | Tungsten fuzz: Helium plasma grows black nano-fuzz on reactor tungsten
+PLSM + NEON => none + NEON + PHOT(red)*2 ; T=..9000K rate=20% heat=+80 | Radiative divertor: Neon puffed in at the edge radiates the heat before it can burn the wall
+PLSM + LCSM => PLSM + PLSM + ELEC*2 ; T=1800K.. rate=15% | Seeded MHD generator: A pinch of caesium makes hot gas conduct enough to generate power with no moving parts
+THDR + SLCN => none + BALI ; rate=3% press=+1 | Ball lightning from soil: One theory says lightning vaporises silica into a glowing ball of silicon fluff
+THDR + TUNG => THDR + PLSM + PHOT(violet)*4 ; rate=8% press=-8 temp=9999K | Z-pinch: Current squeezes tungsten wires into a hair-thin X-ray source
+THDR + GOLD => THDR + PLSM ; rate=10% press=+12 temp=8000K | Exploding bridgewire: A gold wire turned to vapour in under a microsecond fires detonators in perfect step
+PLSM + LNTG => none + CGN ; rate=2% heat=-200 | Arc in liquid nitrogen: Plasma has made polymer nitrogen without the crushing pressure
+FLRN + SICN => none + none + SMKE ; cat=PLSM rate=10% | Plasma etching: Fluorine from a plasma eats trenches into every microchip as silicon tetrafluoride gas
+XENN + CHLR => XENN + CHLR + PHOT(violet)*2 ; spark rate=8% | Excimer laser: XeCl exists only while excited and emits 308 nm light
+N2 + IRON => none + IRON ; cat=PLSM T=650K..900K rate=3% tint=#6E6A75 | Plasma nitriding: A glow discharge hardens gears with a nitride skin
+QGPP => PROT + APRT + POSI + NEUT ; T=..9000K rate=10% heat=-500 | Hadronisation: As the quark soup cools, it freezes into protons, neutrons and antimatter
+GLUE + PAPR => GLUE + PAPR + PHOT(violet) ; P=..-4 rate=1% | X-rays from sticky tape: Tape peeled in a vacuum gives enough X-rays to image a finger
+NBLE + WATR => NBLE + WATR + PHOT(blue) ; P=18.. rate=2% heat=+200 | Sonoluminescence: A collapsing argon bubble flashes as hot as the Sun's surface
+SUGR => SUGR + PHOT(blue) ; P=9.. rate=1% | Crushed sugar spark: Breaking crystals separate charge and light up the nitrogen in the air
+H2 => H2 + PHOT(red) ; P=..-1 spark rate=5% | Hydrogen line glow: A discharge in thin hydrogen glows pink-red with the Balmer line
+BORN + IRON => none + IRON ; cat=PLSM rate=4% tint=#4D4A45 | Boron-coated wall: Tokamak walls are boronised to soak up stray oxygen
+PLSM + TUNG => none + TUNG + PHOT(violet)*2 ; T=6000K.. rate=5% heat=+120 | Tungsten boils into plasma: A few tungsten atoms radiate enough to put out a fusion plasma
+
+# Cryogenics
+LHEL + N2 => LHEL + NICE ; T=..150K rate=25% press=-1.5 heat=-60 | Cryopump: Cold surfaces freeze air out and leave a better vacuum than any pump
+LNTG + O2 => LNTG + LO2 ; T=..185K rate=20% press=-0.5 heat=-40 | Liquid air trap: Oxygen condenses blue inside open nitrogen flasks and has blown up labs
+LHEL + LQUD(HE3) => LHEL + LQUD(HE3) ; T=0.02K..2.5K rate=25% temp=0.01K | Dilution refrigerator: Mixing helium-3 into helium-4 reaches ten millikelvin and cools quantum computers
+LQUD(HE3) => LQUD(HE3) ; T=0.003K..1K P=22.. rate=25% temp=0.002K | Pomeranchuk cooling: Squeezing helium-3 until it freezes makes it colder, because its solid is more disordered
+LHEL + YBCO => HELI + YBCO ; T=5K.. spark rate=25% press=+5 heat=+20 | Magnet quench: One warm spot spreads and boils tonnes of helium, as at the LHC in 2008
+YBCO + WTRV => COPR ; T=370K.. rate=2% | Steam eats the superconductor: YBCO breaks into copper oxide and barium hydroxide in damp air
+YBCO + H2 => CRMC + WTRV ; T=550K.. rate=5% heat=+30 | Losing superconducting oxygen: Pull out one oxygen atom in seven and it becomes a green insulator
+LHYD + LO2 => WTRV + PLSM ; cat=@flame rate=25% temp=3500K press=+9 | Hydrolox: The Saturn V upper stage and Space Shuttle fuel
+LO2 + CRBN => CO2 + FIRE ; cat=@flame rate=25% temp=3200K press=+14 | Oxyliquit: Soot soaked in liquid oxygen was a mining explosive from 1895
+LO2 + OIL => FIRE + PLSM ; P=4.. rate=25% press=+16 temp=3000K | Shock-sensitive tarmac: A dropped tool can set off oil soaked with liquid oxygen
+LHYD + O2 => LHYD + LO2 ; T=..160K rate=25% press=-0.5 heat=-60 | Frozen air in hydrogen: Air freezes solid in liquid hydrogen and settles as an explosive snow
+LHYD + IRON => H2 + IRON ; T=..170K rate=3% heat=+12 press=+0.5 | Ortho to para hydrogen: Fresh liquid hydrogen boils itself away as its spins flip, unless iron oxide does it first
+LITH + FLRN => PLSM + HFAC ; cat=LHYD rate=25% temp=4500K press=+12 optional | Lithium-fluorine-hydrogen rocket: The highest exhaust speed ever measured from a chemical engine, 542 seconds
+@any_fluorine + LHYD => HFAC + PLSM ; rate=25% press=+8 temp=4000K optional | Fluorine lights cold hydrogen: They ignite on contact even at -250 C
+LNTG + WATR => N2 + SNOW ; rate=10% press=+2.5 heat=-20 | Leidenfrost burst: Water poured into nitrogen flashes it to 700 times its volume
+LNTG => NICE + N2 ; P=..-3 rate=5% heat=-14 | Pumped nitrogen freezes: Boiling carries heat away so fast that the rest turns to snow
+WATR => ICEI + WTRV ; T=268K..280K P=..-4 rate=2% heat=-4 | Triple point: In a vacuum, water boils and freezes at the same time
+DRIC + ETHN => CO2 + ETHN ; T=196K.. rate=10% heat=-15 | Dry ice slush bath: A lab bath that holds at -72 C
+DRIC + WATR => CO2 + WATR + FOG ; T=225K.. rate=10% press=+0.6 heat=-8 | Dry ice geyser: The fog is water, not carbon dioxide
+RBDM => BOSE ; T=..0.5K rate=5% temp=0.0002K | Ultracold rubidium: JILA, 1995: 2000 atoms fell into a single quantum state
+BOSE => RBDM ; T=1K.. rate=0.01% | Condensate warms up: A millionth of a degree is enough to ruin it
+BOSE + MGNT => EMBR + MGNT + EMBR*2 ; spark rate=25% press=-3 | Bosenova: Flip the field and the condensate implodes, then bursts like a tiny supernova
+EMBR + BOSE => EMBR + EMBR + EMBR ; rate=25% press=+0.1 | Bosenova shock: The burst runs through the rest of the condensate and throws hot atoms out
+BOSE + BOSE => LRBD + BOSE ; P=1.. rate=2% heat=+3 | Three-body loss: Crowded atoms bond into molecules, and the energy throws them out
+HELI + LAVA(IRON) => HELI + LAVA(IRON) ; T=1300K.. rate=20% heat=-60 | Helium cools the quench: Helium carries heat six times better than air and cools sprayed metal drops into glass
+LHEL + H2 => HELI + LHYD ; T=..160K rate=25% press=-0.8 heat=-60 | Cold trapped hydrogen fluff: Helium lines block solid when hydrogen leaks in
+YBCO + LO2 => YBCO + O2 ; T=85K.. rate=2% heat=-5 | Superconducting oxygen refill: Oxygen soaks back in and restores superconductivity
+LHEL + PLSM => HELI ; rate=25% press=+5 heat=-400 | Hot helium lifts off: One litre of liquid helium swells to 750 litres of gas
+LNTG + CLUD => N2 + SNOW ; rate=10% heat=-10 | Fogless frost: Cloud droplets freeze below -40 C, which is how nitrogen seeding clears airport fog
+
+# Foof
+LQUD(FLRN) + LO2 => FOOF ; cat=THDR T=..130K rate=20% | Making FOOF: An electric discharge at -183 C, first done in 1933
+FOOF => FLRN + O2 ; T=190K.. rate=20% heat=+150 press=+4 | FOOF falls apart: It decomposes at a steady four percent a day even at -160 C
+FOOF + ICEI => O2 + HFAC ; T=130K.. rate=25% press=+14 heat=+600 optional | FOOF meets ice: A. G. Streng recorded that ice explodes with it at -133 C
+FOOF + CHLR => PLSM + CAUS ; rate=25% press=+10 heat=+900 | FOOF meets chlorine: A violent explosion at -133 C, with a flash
+FOOF + SUFR => FIRE + CAUS + O2 ; rate=25% press=+9 heat=+1000 | FOOF meets sulfur: Sulfur ends up as sulfur hexafluoride, with a flash and a great deal of heat
+FOOF + ETHN => PLSM + HFAC ; rate=25% press=+15 heat=+1200 optional | FOOF meets ethanol: Solid ethanol blew up at -183 C
+FOOF + GAS => FIRE + HFAC ; rate=25% press=+12 heat=+1100 optional | FOOF meets methane: Drops of it set off frozen methane
+FOOF + UO2 => O2 + UF6 ; T=..350K rate=15% heat=+120 | FOOF turns fuel to gas: Los Alamos used it to lift uranium and plutonium off surfaces while cold
+FOOF + PTNM => O2 + PTNM ; rate=8% heat=+200 tint=#7A2A1A | FOOF meets platinum: Platinum fluoride forms where even fluorine needs heat
+FOOF + @any_ammonia => N2 + HFAC + PLSM ; rate=25% press=+16 heat=+1300 optional | FOOF meets ammonia: Ammonia is packed with hydrogen, and FOOF burns it even near -160 C
+
+# High pressure
+SNOW => ICE7 ; P=55.. rate=10% heat=+30 | Ice VII: Water ice packed into two interlocked lattices above 2 GPa
+WATR => ICE7 ; T=275K.. P=75.. rate=5% heat=+60 | Hot ice: Squeezed hard enough, water freezes while hotter than boiling
+ICE7 => ICEI ; P=..25 rate=5% press=+1.5 heat=-20 | Ice VII springs back: Only kept by pressure, except as specks trapped inside diamonds
+ICE7 => ICE7 + PROT ; T=2000K.. P=120.. rate=2% tint=#0C0C12 | Superionic ice: Black ice where hydrogen flows like a liquid, likely inside Uranus and Neptune
+H2 => MTHY ; T=..700K P=170.. rate=5% | Metallic hydrogen by cold squeeze: Predicted in 1935 and still argued over in diamond anvils
+LHYD => MTHY ; P=110.. rate=10% heat=+800 | Metallic hydrogen by shock: Livermore saw liquid hydrogen turn metallic under a gas gun shock in 1996
+MTHY => H2 + H2 ; P=..30 rate=20% heat=+2500 press=+22 | Metallic hydrogen lets go: If it could be kept, it would hold 20 times the energy of rocket fuel
+MTHY + O2 => PLSM + WTRV ; rate=25% temp=6000K press=+20 | Metallic hydrogen burns: Atoms joining and burning at the same time
+HELI + MTHY => HELI + MTHY ; P=90.. rate=5% heat=+60 | Helium rain: Helium drops fall through Saturn's metallic hydrogen and keep the planet warm
+N2 => CGN ; T=1900K.. P=110.. rate=8% | Cubic gauche nitrogen: Triple bonds snap into a diamond-like net of single bonds, first made in 2004
+CGN => N2 + N2*2 ; T=500K.. P=..60 rate=25% heat=+2800 press=+32 | Polymeric nitrogen detonates: Five times the energy of TNT, and the only smoke is air
+CGN => N2 + N2*2 ; spark rate=25% heat=+2800 press=+32 | Spark sets off polymeric nitrogen: A bond waiting to snap back
+O2 => RDO2 ; T=..700K P=80.. rate=10% | Red oxygen: Four O2 molecules join into an O8 cluster, first solved in 2006
+LO2 => RDO2 ; P=65.. rate=10% heat=+60 | Red oxygen from liquid: Blue to pink to orange to dark red as the pressure climbs
+RDO2 => O2 + O2*2 ; P=..35 rate=10% press=+6 | Red oxygen springs back: Dense oxygen turned back to gas all at once
+RDO2 + CRBN => CO2 + PLSM ; T=500K.. rate=25% temp=4500K press=+10 | Red oxygen feeds a fire: Solid oxidiser packed as tightly as metal
+RDO2 => RDO2 + ELEC ; P=150.. spark rate=20% heat=-5 tint=#D8DCE4 | Metallic oxygen: Near a million atmospheres, oxygen turns shiny and superconducts below 0.6 K
+WTRV + IRON => H2 + BRMT ; T=1400K.. P=100.. rate=5% heat=+60 | Iron peroxide rusts the deep Earth: Water carried to the core boundary makes FeO2 and lets hydrogen loose
+XENN + LAVA(IRON) => none + LAVA(IRON) ; T=2000K.. P=130.. rate=5% tint=#7C6A8E | Missing xenon: Earth has far less xenon than it should, perhaps because the core's iron took it
+XENN => XENN + ELEC ; P=120.. spark rate=20% tint=#7FB7E8 | Metallic xenon: Xenon turns sky blue and conducts above 130 GPa
+XENN + WATR => none + ICEI ; T=..290K P=6.. rate=5% heat=+6 tint=#DDEBFF | Xenon in an ice cage: Clathrate ice forms above 0 C, and may explain why xenon is an anaesthetic
+BORN + N2 => CBNT ; T=1700K.. P=50.. rate=5% | Cubic boron nitride: Second only to diamond in hardness, first made in 1957
+CBNT => BORN + N2 ; T=1900K.. P=..10 rate=1% | Boron nitride softens: Without pressure the hard form turns back to soft flakes
+CBNT + LAVA(IRON) => CBNT + BRMT + EMBR ; P=3.. rate=5% | Nitride tools beat diamond: Diamond dissolves in hot iron, but boron nitride keeps cutting
+RDMD + @hot_iron => CRBN + @hot_iron ; T=1000K.. P=..20 rate=3% | Diamond dissolves in hot iron: Carbon soaks into the steel, which is why diamond cannot machine it
+GRPH + @hot_iron => RDMD + @hot_iron ; P=45.. T=1550K.. rate=4% | Belt press diamond: General Electric, 1954: molten metal carries carbon from graphite to diamond
+RDMD + BORN => RDMD ; T=2000K.. P=50.. rate=5% tint=#3E6FA8 | Blue superconducting diamond: Heavy boron doping turns diamond blue and superconducting at 4 K
+CO2 => RDMD + O2 ; T=2400K.. P=120.. rate=3% | Carbon dioxide breaks into diamond: Deep in the mantle CO2 splits into diamond and free oxygen
+GEL + CO2 => AERO + CO2 ; T=304K..500K P=7.. rate=5% | Supercritical drying: Past its critical point carbon dioxide has no surface tension, so the gel keeps its shape
+CO2 + OIL => CO2 + none + GAS ; T=304K..550K P=7.. rate=4% | Supercritical extraction: The way coffee is decaffeinated and hops are stripped
+SLTW => SALT + WTRV ; P=130.. T=640K.. rate=5% | Salt drops out of supercritical water: Above 374 C water stops dissolving salt
+O2 + WTRV => FIRE + WTRV ; cat=OIL T=650K.. P=20.. rate=5% heat=+250 | Fire under water: Hydrothermal flames burn inside supercritical water
+SODM => SODM + PHOT(red) ; P=140.. spark rate=20% tint=#2A2A2E | Crushed sodium goes dark: Squeezed to 200 GPa, sodium stops being a metal and turns clear
+PALD + H2 => PALD ; T=..600K rate=5% press=-1.5 heat=+8 | Hydrogen squeezed into palladium: Palladium swallows 900 times its own volume of hydrogen
+PALD => PALD + H2 ; cat=H2 T=620K.. rate=1% heat=-10 | Palladium gives hydrogen back: Heat opens the hydride again, the basis of ultra-pure hydrogen filters
+PALD + D2 => BRMT ; P=25.. rate=2% heat=+70 | Palladium swells and cracks: The deuteride takes up ten percent more room, and once fooled people into announcing cold fusion
+H2 + O2 => WTRV ; cat=PALD T=..800K rate=25% heat=+90 | Flameless recombiner: Boxes of palladium plates quietly burn off hydrogen in reactor buildings
+
+# Isotopes and superheavy elements
+DEUT => D2 + O2%50 ; spark rate=5% | Heavy water electrolysis: The Vemork plant in Norway made it a drop at a time
+D2 + WATR => H2 + DEUT ; cat=PTNM rate=5% heat=+5 | Isotope swap on platinum: Deuterium prefers to sit in water, the basis of heavy water plants
+SODM + DEUT => BASE + D2 ; rate=10% heat=+350 press=+2 | Sodium in heavy water: The same bang as ordinary water, but the bubbles are heavy hydrogen
+LAVA(LITH) + D2 => LID ; T=750K..1500K P=..15 rate=10% heat=+90 | Making lithium deuteride: Molten lithium burns quietly in deuterium
+LID + WATR => BASE + D2 ; rate=20% heat=+300 press=+2 | Lithium deuteride hates water: One reason thermonuclear parts are built in dry rooms
+DEUT + PLNT => DEUT + DUST ; T=280K.. rate=0.3% | Heavy water poisons plants: Seeds will not sprout in it, because heavier bonds slow every enzyme
+LAVA(CLCM) + LAVA(CALF) => FPRD + none + ALPH*3 + NEUT*3 ; T=9000K.. P=60.. rate=2% press=+10 | Oganesson: Ca-48 on Cf-249 made element 118, one atom at a time, each gone in under a millisecond
+LAVA(ZINC) + LAVA(LEAD) => FPRD + none + ALPH*4 + NEUT ; T=9000K.. P=60.. rate=2% | Copernicium: Zn-70 on Pb-208 in Darmstadt, 1996
+LAVA(IRON) + LAVA(BSMH) => FPRD + none + ALPH*2 + POSI ; T=9000K.. P=60.. rate=2% | Meitnerium: Fe-58 on Bi-209 in 1982 gave a single atom
+THOR => RADM + ALPH ; cat=CRMC rate=0.02% | Radium cow: Thorium held on a ceramic column drips out radium for cancer drugs
+URAN => FPRD + NEUT*2 ; P=100.. rate=0.05% heat=+800 | Natural fission in the ground: Flerov and Petrzhak measured spontaneous fission of uranium in a Moscow metro station in 1940
+
+# Isotopes of the other packs' elements
+MOLY => TCHN + PHOT(violet) ; hit=NEUT v=..1.6 rate=3% optional | Molybdenum cow: Mo-98 catches a neutron and Mo-99 decays to technetium, the source of 40 million medical scans a year
+MNGN => IRON + ELEC + PHOT(violet) ; hit=NEUT v=..1.6 rate=3% optional | Manganese bath: Mn-55 to Mn-56 to Fe-56, still the standard way to count the output of a neutron source
+SILV => CADM + ELEC ; hit=NEUT v=..1.6 rate=4% optional | Silver to cadmium: Ag-109 to Ag-110 to Cd-110, which Fermi used in 1934 because it decays in seconds
+IODN => XENN + ELEC ; hit=NEUT v=..1.6 rate=4% optional | Szilard-Chalmers iodine: I-127 to I-128 to Xe-128, and the recoil breaks the atom out of its molecule
+KALI => CLCM + ELEC + PHOT(violet) ; hit=NEUT v=..1.6 rate=1% optional | Potassium to calcium: K-41 to K-42 to Ca-42
+KALI => NBLE + POSI%10 ; rate=0.00005% optional | Potassium-argon clock: K-40 decays to argon trapped in rock, which dates volcanic ash and early human fossils
+NIKL => COPR + NEUT + POSI ; hit=PROT rate=4% optional | Cyclotron copper-64: Ni-64(p,n)Cu-64 on a nickel target, for tumour scans
+GALM => GALM + ELEC ; hit=NTRI rate=1% heat=+10 optional | GALLEX: Ga-71 turns to germanium-71 for even the weakest solar neutrinos, counted in 30 tonnes of gallium under a mountain
+LAVA(ALUM) => MGSM + ALPH ; hit=PROT T=4000K.. rate=5% heat=+200 optional | Magnesium-aluminium cycle: Al-27(p,a)Mg-24 in giant stars
+MGSM => SLCN + NEUT ; hit=ALPH rate=4% optional | Magnesium neutron source: Mg-26(a,n)Si-29
+AGCL + URAN => AGCL + URAN ; T=..320K rate=0.2% tint=#1E1C1C optional | Becquerel's plate: a uranium salt fogged a wrapped photographic plate in 1896 and revealed radioactivity
+DNA => AMNO ; hit=ALPH rate=20% optional | Double-strand break: one alpha crossing a nucleus snaps both strands, far harder to repair than X-ray damage
+QRTZ => QRTZ ; hit=ALPH rate=5% tint=#5B4636 | Smoky quartz: radiation frees electrons at aluminium impurities and browns the crystal
+PSTY => RDMD + H2*2 ; P=90.. T=1000K.. rate=5% optional | Diamond rain: shocked polystyrene makes nanodiamonds in a trillionth of a second, as methane may inside Neptune
+LQUD(H2S) => LQUD(H2S) ; P=120.. T=..203K spark zap rate=25% tint=#30343C optional | Rotten-egg superconductor: squeezed hydrogen sulfide carries current without loss at 203 K, found in 2015
+YBCO => YBCO ; T=..93K spark zap rate=25% heat=-0.5 | Persistent current: below 93 K a current in a superconducting ring keeps going for years

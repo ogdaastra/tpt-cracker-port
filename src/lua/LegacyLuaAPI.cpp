@@ -601,6 +601,7 @@ int luatpt_set_property(lua_State* l)
 	}
 	else
 		luaL_error(l, "Expected number or element name as argument 2");
+	luacon_sim->NoteOutsideChange();
 
 	if (!lua_isnumber(l, 3) || acount >= 6)
 	{

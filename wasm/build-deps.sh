@@ -27,15 +27,22 @@ JOBS="$(nproc 2>/dev/null || echo 4)"
 
 log() { echo "[build-deps] $*" >&2; }
 
-fetch_tarball() { # url sha256 -> path
-	local url="$1" sha="$2" out="$SRC/$(basename "$1")"
-	if [ ! -f "$out" ] || ! echo "$sha  $out" | sha256sum -c --quiet - 2>/dev/null; then
-		log "downloading $url"
-		curl -fsSL --retry 2 -o "$out.part" "$url"
-		mv "$out.part" "$out"
-	fi
-	echo "$sha  $out" | sha256sum -c --quiet - || { echo "checksum mismatch for $out" >&2; exit 1; }
-	echo "$out"
+fetch_tarball() { # url sha256 [mirror-url mirror-sha256]... -> path (mirrors are for networks that block the first host)
+	local url sha out
+	while [ $# -ge 2 ]; do
+		url="$1" sha="$2" out="$SRC/$(basename "$1")"
+		shift 2
+		if ! echo "$sha  $out" | sha256sum -c --status - 2>/dev/null; then
+			log "downloading $url"
+			curl -fsSL --retry 2 -o "$out" "$url" || true
+		fi
+		if echo "$sha  $out" | sha256sum -c --status - 2>/dev/null; then
+			echo "$out"
+			return
+		fi
+		log "download or checksum failed: $url"
+	done
+	exit 1
 }
 
 fetch_git() { # url tag commit dest
@@ -103,7 +110,8 @@ write_pc bzip2    1.0.6  "-sUSE_BZIP2=1" "-sUSE_BZIP2=1"
 
 # ---------------------------------------------------------------- Lua 5.1.5 (as C++)
 if [ ! -f "$WASM_PREFIX/lib/liblua5.1-c++.a" ]; then
-	lua_tgz="$(fetch_tarball https://www.lua.org/ftp/lua-5.1.5.tar.gz 2640fc56a795f29d28ef15e13c34a47e223960b0240e8cb0a82d9b0738695333)"
+	lua_tgz="$(fetch_tarball https://www.lua.org/ftp/lua-5.1.5.tar.gz 2640fc56a795f29d28ef15e13c34a47e223960b0240e8cb0a82d9b0738695333 \
+		http://archive.ubuntu.com/ubuntu/pool/universe/l/lua5.1/lua5.1_5.1.5.orig.tar.gz 2640fc56a795f29d28ef15e13c34a47e223960b0240e8cb0a82d9b0738695333)"
 	rm -rf "$SRC/lua-5.1.5" && tar -C "$SRC" -xzf "$lua_tgz" # rebuilt per variant (objects stay in the tree)
 	cd "$SRC/lua-5.1.5/src"
 	# Compiled as C++ so lua_error() unwinds with C++ exceptions (LUAI_THROW in luaconf.h) rather than
@@ -153,8 +161,9 @@ write_pc jsoncpp 1.9.5 "-I$WASM_PREFIX/include" "-L$WASM_PREFIX/lib -ljsoncpp"
 
 # ---------------------------------------------------------------- fftw 3.3.10 (float)
 if [ "$GRAVFFT" = 1 ] && [ ! -f "$WASM_PREFIX/lib/libfftw3f.a" ]; then
-	fftw_tgz="$(fetch_tarball https://www.fftw.org/fftw-3.3.10.tar.gz 56c932549852cddcfafdab3820b0200c7742675be92179e59e6215b340e26467)"
-	rm -rf "$SRC/fftw-3.3.10" && tar -C "$SRC" -xzf "$fftw_tgz"
+	fftw_tgz="$(fetch_tarball https://www.fftw.org/fftw-3.3.10.tar.gz 56c932549852cddcfafdab3820b0200c7742675be92179e59e6215b340e26467 \
+		http://archive.ubuntu.com/ubuntu/pool/main/f/fftw3/fftw3_3.3.10.orig.tar.gz 5499874012aa6ea6c597b8c3807494e271ab2426a889e95d5cc4d154b825e8a0)"
+	rm -rf "$SRC/fftw-3.3.10" && mkdir "$SRC/fftw-3.3.10" && tar -C "$SRC/fftw-3.3.10" --strip-components=1 -xzf "$fftw_tgz"
 	log "building fftw 3.3.10 (single precision)"
 	cd "$SRC/fftw-3.3.10"
 	CFLAGS="$DEP_CFLAGS" emconfigure ./configure --prefix="$WASM_PREFIX" \

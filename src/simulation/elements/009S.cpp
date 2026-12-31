@@ -73,7 +73,7 @@ static int update(UPDATE_FUNC_ARGS) {
 
 		if (!r)
 			ni = sim->create_part(-1, x + parts[i].tmp, y + parts[i].tmp2, PT_009S);
-		else if (rt == PT_WATR || rt == PT_DSTW || rt == PT_SLTW || rt == PT_CBNW || rt == PT_IOSL || rt == PT_SWTR ||
+		else if (rt == PT_WATR || rt == PT_DSTW || rt == PT_SLTW || rt == PT_CBNW || rt == PT_SWTR ||
 				rt == PT_MILK || rt == PT_PULP || rt == PT_GLUE || rt == PT_WTRV || rt == PT_MUD || rt == PT_BCTR ||
 				rt == PT_BLOD) {
 			ni = ID(r);		

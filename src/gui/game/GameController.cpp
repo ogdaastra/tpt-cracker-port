@@ -382,6 +382,7 @@ ui::Point GameController::NormaliseBlockCoord(ui::Point point)
 
 void GameController::DrawRect(int toolSelection, ui::Point point1, ui::Point point2)
 {
+	gameModel->GetSimulation()->NoteOutsideChange();
 	Simulation * sim = gameModel->GetSimulation();
 	Tool * activeTool = gameModel->GetActiveTool(toolSelection);
 	gameModel->SetLastTool(activeTool);
@@ -396,6 +397,7 @@ void GameController::DrawRect(int toolSelection, ui::Point point1, ui::Point poi
 
 void GameController::DrawLine(int toolSelection, ui::Point point1, ui::Point point2)
 {
+	gameModel->GetSimulation()->NoteOutsideChange();
 	Simulation * sim = gameModel->GetSimulation();
 	Tool * activeTool = gameModel->GetActiveTool(toolSelection);
 	gameModel->SetLastTool(activeTool);
@@ -410,6 +412,7 @@ void GameController::DrawLine(int toolSelection, ui::Point point1, ui::Point poi
 
 void GameController::DrawFill(int toolSelection, ui::Point point)
 {
+	gameModel->GetSimulation()->NoteOutsideChange();
 	Simulation * sim = gameModel->GetSimulation();
 	Tool * activeTool = gameModel->GetActiveTool(toolSelection);
 	gameModel->SetLastTool(activeTool);
@@ -424,6 +427,7 @@ void GameController::DrawFill(int toolSelection, ui::Point point)
 
 void GameController::DrawPoints(int toolSelection, ui::Point oldPos, ui::Point newPos, bool held)
 {
+	gameModel->GetSimulation()->NoteOutsideChange();
 	Simulation * sim = gameModel->GetSimulation();
 	Tool * activeTool = gameModel->GetActiveTool(toolSelection);
 	gameModel->SetLastTool(activeTool);
@@ -475,6 +479,7 @@ void GameController::TransformSave(matrix2d transform)
 
 void GameController::ToolClick(int toolSelection, ui::Point point)
 {
+	gameModel->GetSimulation()->NoteOutsideChange();
 	Simulation * sim = gameModel->GetSimulation();
 	Tool * activeTool = gameModel->GetActiveTool(toolSelection);
 	Brush * cBrush = gameModel->GetBrush();
@@ -487,6 +492,7 @@ void GameController::ToolClick(int toolSelection, ui::Point point)
 
 void GameController::RunCommand(String command)
 {
+	gameModel->GetSimulation()->NoteOutsideChange();
 	commandInterface->Command(command);
 }
 
@@ -798,6 +804,7 @@ void GameController::Exit()
 
 void GameController::ResetAir()
 {
+	gameModel->GetSimulation()->NoteOutsideChange();
 	Simulation * sim = gameModel->GetSimulation();
 	sim->air->Clear();
 	for (int i = 0; i < NPART; i++)
@@ -811,6 +818,7 @@ void GameController::ResetAir()
 
 void GameController::ResetSpark()
 {
+	gameModel->GetSimulation()->NoteOutsideChange();
 	Simulation * sim = gameModel->GetSimulation();
 	for (int i = 0; i < NPART; i++)
 		if (sim->parts[i].type == PT_SPRK)
@@ -1095,7 +1103,7 @@ int GameController::GetNumMenus(bool onlyEnabled)
 	if (onlyEnabled)
 	{
 		// Only the classic side-bar column: scripts use this number to put their own buttons above the
-		// menu buttons (manager.lua, tptmp.lua), and the menus from SC_ORGANIC on are in a second column.
+		// menu buttons (manager.lua), and the menus from SC_ORGANIC on are in a second column.
 		std::vector<Menu*> menuList = gameModel->GetMenuList();
 		for (int i = 0; i < (int)menuList.size() && i < SC_ORGANIC; i++)
 			if (menuList[i]->GetVisible())

@@ -7,7 +7,7 @@ import * as h from './helpers.mjs';
 test.use({ ...devices['Pixel 7'], permissions: ['accelerometer', 'gyroscope', 'magnetometer'] });
 
 const results = {};
-test.afterAll(() => h.writeArtifact('tilt.json', results));
+test.afterEach(() => h.writeArtifact('tilt.json', results));
 
 const step = (page, frames) => page.evaluate((f) => window.tptPage.module.ccall('tpt_benchmark', 'number', ['number', 'number'], [f, 0]), frames);
 const orient = (page, beta, gamma) => page.evaluate(([b, g]) => {

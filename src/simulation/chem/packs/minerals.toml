@@ -1,0 +1,437 @@
+# New elements of the minerals pack. Ids 700-799 (see docs/CHEMISTRY.md).
+
+[CALC]
+id = 700
+state = "solid"
+color = "#E8E4D4"
+desc = "Calcite (limestone). Calcium carbonate rock. Dissolves in fizzy water, burns to quicklime."
+menu = "minerals"
+hardness = 40
+weight = 100
+
+[QLIM]
+id = 701
+state = "powder"
+color = "#F4F2EA"
+desc = "Quicklime. Calcium oxide. Boils water on contact, glows when white hot."
+menu = "minerals"
+melt = "2613C"
+hardness = 30
+weight = 78
+
+[SLIM]
+id = 702
+state = "powder"
+color = "#DADBD2"
+desc = "Slaked lime. Calcium hydroxide. Sets back into limestone in CO2."
+menu = "minerals"
+hardness = 30
+weight = 66
+
+[HRDW]
+id = 703
+state = "liquid"
+color = "#5A8FC8"
+desc = "Hard water. Water carrying dissolved limestone. Drops it when warmed or degassed."
+menu = "solutions"
+freeze = "-1C"
+water = true
+weight = 31
+
+[NATR]
+id = 704
+state = "powder"
+color = "#E9DFC8"
+desc = "Natron. Soda from dried-up lakes. Flux for glass."
+menu = "minerals"
+melt = "851C"
+hardness = 30
+weight = 60
+
+[SIDR]
+id = 705
+state = "solid"
+color = "#A8815A"
+desc = "Siderite. Iron carbonate. Only stable without oxygen."
+menu = "minerals"
+hardness = 20
+
+[MLCH]
+id = 706
+state = "solid"
+color = "#1F9E5A"
+desc = "Malachite. Green copper carbonate."
+menu = "minerals"
+hardness = 40
+
+[OLIV]
+id = 707
+state = "powder"
+color = "#8FA83A"
+desc = "Olivine. Mantle mineral. Eats CO2 and makes hydrogen from hot water."
+menu = "minerals"
+melt = "1700C"
+hardness = 5
+weight = 88
+
+[SERP]
+id = 708
+state = "solid"
+color = "#4E7A56"
+desc = "Serpentine. Altered olivine. Fibrous, holds water until very hot."
+menu = "minerals"
+hardness = 5
+
+[BSLT]
+id = 709
+state = "solid"
+color = "#3B3B42"
+desc = "Basalt. Quenched lava rock."
+menu = "minerals"
+melt = "1150C"
+hardness = 2
+
+[OPAL]
+id = 710
+state = "solid"
+color = "#CFE6EA"
+desc = "Opal. Water-bearing silica with moving colours."
+menu = "minerals"
+hardness = 1
+
+[ZEOL]
+id = 711
+state = "powder"
+color = "#D8CFE8"
+desc = "Zeolite. Molecular sieve. Traps gases and swaps ions."
+menu = "minerals"
+hardness = 5
+weight = 50
+
+[GYPS]
+id = 712
+state = "solid"
+color = "#F2EDE4"
+desc = "Gypsum. Calcium sulfate. Bakes into plaster and sets again."
+menu = "minerals"
+hardness = 5
+heat_conduct = 40
+
+[BORX]
+id = 713
+state = "powder"
+color = "#F6F6FF"
+desc = "Borax. Dry-lake flux. Swells into glass."
+menu = "minerals"
+hardness = 10
+weight = 55
+
+[FLUO]
+id = 714
+state = "solid"
+color = "#8A5FD0"
+desc = "Fluorite. Glows under UV and when warmed."
+menu = "minerals"
+melt = "1418C"
+hardness = 5
+
+[APAT]
+id = 715
+state = "solid"
+color = "#5FB8B0"
+desc = "Apatite. Phosphate rock, also bone and tooth."
+menu = "minerals"
+melt = "1660C"
+hardness = 25
+
+[HACK]
+id = 716
+state = "solid"
+color = "#DCD6E6"
+desc = "Hackmanite. Turns violet in UV and fades in visible light."
+menu = "minerals"
+melt = "1100C"
+hardness = 10
+
+[CLTR]
+id = 717
+state = "solid"
+color = "#DDEBF5"
+desc = "Methane clathrate. Burning ice. Falls apart when warm or decompressed."
+menu = "minerals"
+temp = "-20C"
+hardness = 0
+heat_conduct = 60
+
+[PYRT]
+id = 718
+state = "solid"
+color = "#C9B24A"
+desc = "Pyrite. Fool's gold. Sparks when struck, makes acid when wet."
+menu = "minerals"
+hardness = 5
+weight = 100
+conducts = true
+
+[CHPY]
+id = 719
+state = "solid"
+color = "#B8923A"
+desc = "Chalcopyrite. Copper iron sulfide with a peacock tarnish."
+menu = "minerals"
+melt = "950C"
+hardness = 5
+conducts = true
+
+[GALN]
+id = 720
+state = "solid"
+color = "#6E7480"
+desc = "Galena. Lead sulfide. Natural semiconductor."
+menu = "minerals"
+melt = "1114C"
+hardness = 15
+conducts = true
+
+[CNBR]
+id = 721
+state = "powder"
+color = "#C8322A"
+desc = "Cinnabar. Mercury sulfide, red."
+menu = "minerals"
+hardness = 0
+weight = 95
+
+[REAL]
+id = 722
+state = "solid"
+color = "#D8502A"
+desc = "Realgar. Red arsenic sulfide. Light makes it crumble yellow."
+menu = "minerals"
+melt = "320C"
+deadly = true
+hardness = 3
+
+[MOLY]
+id = 723
+state = "powder"
+color = "#5C6470"
+desc = "Molybdenite. Molybdenum sulfide. Slippery, a hydrogen catalyst."
+menu = "minerals"
+melt = "2375C"
+weight = 86
+hardness = 1
+
+[MGTT]
+id = 724
+state = "powder"
+color = "#2A2A2E"
+desc = "Magnetite. Black iron oxide, the lodestone. Conducts."
+menu = "minerals"
+melt = "1590C"
+weight = 88
+hardness = 10
+conducts = true
+
+[LIMN]
+id = 725
+state = "powder"
+color = "#C08A2E"
+desc = "Limonite. Yellow hydrated iron rust."
+menu = "minerals"
+weight = 72
+hardness = 25
+
+[JARO]
+id = 726
+state = "powder"
+color = "#D9B93A"
+desc = "Jarosite. Yellow crust left by acid mine water, also found on Mars."
+menu = "minerals"
+weight = 65
+hardness = 5
+
+[VIVI]
+id = 727
+state = "solid"
+color = "#B9D4C8"
+desc = "Vivianite. Colourless iron phosphate that light turns deep blue."
+menu = "minerals"
+hardness = 25
+
+[CRND]
+id = 728
+state = "solid"
+color = "#C23A5E"
+desc = "Corundum. Aluminium oxide. Ruby when it holds a trace of metal."
+menu = "minerals"
+melt = "2040C"
+hardness = 0
+
+[RUTL]
+id = 729
+state = "powder"
+color = "#F7F7F2"
+desc = "Titania. Titanium dioxide. Photocatalyst: does its work in UV."
+melt = "1843C"
+weight = 82
+hardness = 1
+
+[CEOX]
+id = 730
+state = "powder"
+color = "#F1E9B0"
+desc = "Ceria. Cerium oxide. Breathes oxygen in and out."
+melt = "2400C"
+weight = 90
+hardness = 2
+
+[VNOX]
+id = 731
+state = "powder"
+color = "#E0A030"
+desc = "Vanadia. Vanadium pentoxide. Makes sulfuric acid from SO2."
+melt = "690C"
+weight = 74
+hardness = 15
+deadly = true
+
+[BZRX]
+id = 732
+state = "liquid"
+color = "#C0392B"
+desc = "BZ solution. Oscillating mixture, resting state. Waves of blue run through it."
+menu = "solutions"
+freeze = "-3C"
+boil = ["100C", "WTRV"]
+weight = 32
+
+[OZON]
+id = 733
+state = "gas"
+color = "#7FA8E8"
+desc = "Ozone. Strong oxidiser. Shields against UV."
+menu = "gases"
+condense = "-112C"
+freeze = "-192C"
+deadly = true
+weight = 2
+
+[NO]
+id = 734
+state = "gas"
+color = "#C9CDD6"
+desc = "Nitric oxide. Made by lightning and hot flames."
+menu = "gases"
+condense = "-152C"
+freeze = "-164C"
+
+[CO]
+id = 735
+state = "gas"
+color = "#8C8C94"
+desc = "Carbon monoxide. Reducing gas. Burns blue."
+menu = "gases"
+condense = "-191C"
+freeze = "-205C"
+deadly = true
+
+[SULA]
+id = 736
+state = "gas"
+color = "#E4E6EA"
+desc = "Sulfuric acid mist. Fine acid haze. Reflects light."
+menu = "gases"
+deadly = true
+weight = 2
+diffusion = 0.6
+
+[SMOG]
+id = 737
+state = "gas"
+color = "#B08A4A"
+desc = "Photochemical smog. Ozone, nitrates and burnt fuel vapour cooked by sunlight."
+menu = "gases"
+diffusion = 0.5
+weight = 1
+
+[CLOX]
+id = 738
+state = "gas"
+color = "#B6D85A"
+desc = "Chlorine monoxide. Destroys ozone again and again."
+menu = "gases"
+deadly = true
+
+[CFC]
+id = 739
+state = "gas"
+color = "#BFD8D8"
+desc = "Freon. Inert until hard UV breaks it."
+menu = "organic"
+condense = "-30C"
+freeze = "-158C"
+weight = 3
+
+[OHR]
+id = 740
+state = "gas"
+color = "#D6F0FF"
+desc = "Hydroxyl radical. The atmosphere's detergent. Lives for moments."
+menu = "gases"
+
+[THOL]
+id = 741
+state = "powder"
+color = "#B5561E"
+desc = "Tholin. Orange tar made by light and sparks on methane and nitrogen."
+menu = "space"
+weight = 45
+hardness = 5
+
+[HCLG]
+id = 742
+state = "gas"
+color = "#DDE8DD"
+desc = "Hydrogen chloride. Fumes in moist air. Burns back into acid with steam."
+menu = "gases"
+condense = "-85C"
+freeze = "-114C"
+deadly = true
+
+[PCLR]
+id = 743
+state = "powder"
+color = "#E6E0EE"
+desc = "Perchlorate salt. Martian oxidiser. Melts ice, feeds flames with oxygen."
+weight = 62
+hardness = 0
+
+[BZBL]
+id = 744
+state = "liquid"
+color = "#2050C0"
+desc = "BZ solution, fired. Sets off the red solution next to it, then rests."
+freeze = ["-3C", "BZRX"]
+boil = ["100C", "WTRV"]
+menu = "hidden"
+weight = 32
+
+[BZGR]
+id = 745
+state = "liquid"
+color = "#6E4A78"
+desc = "BZ solution, recovering. Can't fire again until it turns red."
+freeze = ["-3C", "BZRX"]
+boil = ["100C", "WTRV"]
+menu = "hidden"
+weight = 32
+
+[PLAS]
+id = 746
+state = "powder"
+color = "#F0EDE6"
+desc = "Plaster of Paris. Baked gypsum. Add water and it sets hard."
+menu = "minerals"
+weight = 58
+hardness = 10

@@ -9,7 +9,7 @@ void Element::Element_CLCM() {
 	Name = "CLCM";
 	Colour = PIXPACK(0xE7E7E7);
 	MenuVisible = 1;
-	MenuSection = SC_POWDERS;
+	MenuSection = SC_METALS;
 	Enabled = 1;
 
 	Advection = 0.4f;
@@ -59,7 +59,7 @@ static int update(UPDATE_FUNC_ARGS) {
 			if (!r) continue;
 			rt = TYP(r);
 
-			if (rt == PT_WATR || rt == PT_DSTW || rt == PT_SWTR || rt == PT_SLTW || rt == PT_CBNW || rt == PT_IOSL || rt == PT_WTRV) {
+			if (rt == PT_WATR || rt == PT_DSTW || rt == PT_SWTR || rt == PT_SLTW || rt == PT_CBNW || rt == PT_WTRV) {
 				sim->part_change_type(i, x, y, PT_H2);
 				return 1;
 			}

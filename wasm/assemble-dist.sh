@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Assembles the static site in dist/ from a finished build directory:
 #   index.html, style.css, tpt-web.js         page (web/)
+#   book.css, book.js, reactions.js           the reactions book, and its data from the chemistry packs
 #   manifest.webmanifest, icons/, sw.js       installable app and offline cache (sw.js named per build)
 #   powder.js, powder.wasm                    the game (Emscripten output)
 #   powder-mt.js, powder-mt.wasm              the threaded build, if build-wasm-mt/ (MT_BUILD_DIR) has one
@@ -22,7 +23,8 @@ done
 
 rm -rf "$DIST"
 mkdir -p "$DIST/source"
-cp web/index.html web/style.css web/tpt-web.js web/manifest.webmanifest "$DIST/"
+cp web/index.html web/style.css web/tpt-web.js web/book.css web/book.js web/manifest.webmanifest "$DIST/"
+python3 src/simulation/chem/chemgen.py book "$DIST/reactions.js"
 mkdir -p "$DIST/vendor" && cp web/vendor/gifenc.js web/vendor/gifenc.LICENSE.md "$DIST/vendor/"
 mkdir -p "$DIST/icons" && cp web/icons/*.png "$DIST/icons/"
 cp "$BUILD_DIR/powder.js" "$BUILD_DIR/powder.wasm" "$DIST/"
@@ -91,7 +93,7 @@ notice() { # title file
 	notice "Eigen 3.3.7 (MPL-2.0; a few files BSD or LGPL-2.1, see COPYING.README), used by the TPT Ultimata circuit solver" "src/eigen/COPYING.README"
 	notice "Eigen: MPL-2.0" "src/eigen/COPYING.MPL2"
 	notice "Eigen: BSD (parts)" "src/eigen/COPYING.BSD"
-	notice "Eigen: LGPL-2.1 (parts: SimplicialCholesky, AMD ordering, IncompleteLUT)" "src/eigen/COPYING.LGPL"
+	notice "Eigen: LGPL-2.1 (parts: SimplicialCholesky, AMD ordering)" "src/eigen/COPYING.LGPL"
 	notice "Eigen: MINPACK (parts)" "src/eigen/COPYING.MINPACK"
 	notice "Lua 5.1.5 (MIT)" "$WORK/src/lua-5.1.5/COPYRIGHT"
 	notice "JsonCpp 1.9.5 (MIT / public domain)" "$WORK/src/jsoncpp-1.9.5/LICENSE"

@@ -97,27 +97,24 @@ void LoginView::NotifyStatusChanged(LoginModel * sender)
 
 void LoginView::OnTick(float dt)
 {
-	//if(targetSize != Size)
+	ui::Point difference = targetSize-Size;
+	if(difference.X!=0)
 	{
-		ui::Point difference = targetSize-Size;
-		if(difference.X!=0)
-		{
-			int xdiff = difference.X/5;
-			if(xdiff == 0)
-				xdiff = 1*isign(difference.X);
-			Size.X += xdiff;
-		}
-		if(difference.Y!=0)
-		{
-			int ydiff = difference.Y/5;
-			if(ydiff == 0)
-				ydiff = 1*isign(difference.Y);
-			Size.Y += ydiff;
-		}
-
-		loginButton->Position.Y = Size.Y-17;
-		cancelButton->Position.Y = Size.Y-17;
+		int xdiff = difference.X/5;
+		if(xdiff == 0)
+			xdiff = 1*isign(difference.X);
+		Size.X += xdiff;
 	}
+	if(difference.Y!=0)
+	{
+		int ydiff = difference.Y/5;
+		if(ydiff == 0)
+			ydiff = 1*isign(difference.Y);
+		Size.Y += ydiff;
+	}
+
+	loginButton->Position.Y = Size.Y-17;
+	cancelButton->Position.Y = Size.Y-17;
 }
 
 void LoginView::OnDraw()
