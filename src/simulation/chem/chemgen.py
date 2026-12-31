@@ -5,10 +5,12 @@
     python3 src/simulation/chem/chemgen.py check --strict   before a release: also lists, and fails on, rows
                                                              that wait for an element or repeat another pack
     python3 src/simulation/chem/chemgen.py generate OUT.h   what the build runs
+    python3 src/simulation/chem/chemgen.py book OUT.js      the reactions book's data (web/book.js), for the page
 
 The format is described in docs/CHEMISTRY.md. Needs nothing but Python.
 """
 import difflib
+import json
 import re
 import sys
 from itertools import product as cartesian
@@ -289,7 +291,8 @@ class Reader:
         row.speed, row.keep, row.zap, row.tint, row.set_temp = (None, None), False, False, 0, 0.0
         row.tints = [0] * MAX_REACTANTS
         seen = set()
-        for word in text.split():
+        row.words = text.split()  # as written, for the book
+        for word in row.words:
             key, eq, value = word.partition('=')
             if key in seen and key != 'cat':
                 raise ValueError(f'{key} is given twice')
@@ -561,9 +564,69 @@ def write_tables(elements, reader, ids, problems):
     return '\n'.join(out)
 
 
+def read_highlights(reader, problems):
+    """packs/highlights.txt: [Section] lines, each followed by the start of one note per line -> {row: section}"""
+    found, section = {}, None
+    rows = [row for row in reader.rows if row.variants]
+    for number, line in enumerate((HERE / 'packs' / 'highlights.txt').read_text().splitlines(), 1):
+        line = line.partition('#')[0].strip()
+        where = f'packs/highlights.txt:{number}'
+        if not line:
+            continue
+        if line.startswith('['):
+            section = line.strip('[]')
+            continue
+        if section is None:
+            problems.error(where, 'a [Section] line comes first')
+            break
+        # the title (up to the colon) if one is exactly this, else the first note that starts like this
+        matches = ([r for r in rows if r.note.partition(': ')[0] == line] or
+                   [r for r in rows if r.note.startswith(line)])
+        if not matches:
+            problems.waiting.append(f"{where}: no reaction's note starts with '{line}'")
+        elif matches[0] in found:
+            problems.error(where, f"'{line}' is already in {found[matches[0]]}")
+        else:
+            found[matches[0]] = section
+    return found
+
+
+def write_book(reader, highlights):
+    """Every reaction as the page's reactions book reads it. A script, not JSON: file:// pages can't fetch."""
+    def species(s):
+        kind, ctype = s
+        return kind if ctype is None else f'{kind}({ctype})'
+    sections = list(dict.fromkeys(highlights.values()))
+    reactions = []
+    for row in reader.rows:
+        if not row.variants:
+            continue  # waiting for an element, or repeated from another pack
+        products = []
+        for token, chance, count in zip(row.product_tokens, row.yields, row.counts):
+            products.append([token, chance, count] if count > 1 else [token, chance] if chance < 100 else token)
+        conditions = {}
+        for word in row.words:
+            key, eq, value = word.partition('=')
+            if key == 'cat':
+                conditions.setdefault('cat', []).append(value.split('|'))
+            elif key != 'optional':
+                conditions[key] = value if eq else 1
+        reaction = {'pack': row.pack, 'note': row.note, 'in': row.reactant_tokens, 'out': products, 'if': conditions}
+        if row in highlights:
+            reaction['best'] = [sections.index(highlights[row]), list(highlights).index(row)]  # chapter, place
+        reactions.append(reaction)
+    book = {
+        'sections': sections,
+        'groups': {name: [species(s) for s in members] for name, members in reader.groups.items()
+                   if not any(isinstance(s[1], int) for s in members)},
+        'reactions': reactions,
+    }
+    return 'window.tptReactions = ' + json.dumps(book, ensure_ascii=False, separators=(',', ':')) + ';\n'
+
+
 def main():
     args = sys.argv[1:]
-    if not args or args[0] not in ('check', 'generate') or (args[0] == 'generate' and len(args) != 2):
+    if not args or args[0] not in ('check', 'generate', 'book') or (args[0] != 'check' and len(args) != 2):
         sys.exit(__doc__)
     problems = Problems()
     ids = built_in_elements()
@@ -571,6 +634,7 @@ def main():
     reader = Reader(problems, ids, energy_particles(elements))
     reader.read()
     tables = write_tables(elements, reader, ids, problems) if not problems.errors else ''
+    highlights = read_highlights(reader, problems)
     strict = '--strict' in args
     for line in problems.repeated + problems.errors + (problems.warnings + problems.waiting if strict else []):
         print(line, file=sys.stderr)
@@ -579,6 +643,9 @@ def main():
                  f'{len(problems.repeated)} repeated from another pack')
     if args[0] == 'generate':
         Path(args[1]).write_text(tables)
+        return
+    if args[0] == 'book':
+        Path(args[1]).write_text(write_book(reader, highlights), encoding='utf-8')
         return
     print(f"{'pack':<12}{'elements':>9}{'reactions':>11}{'rows':>7}")
     for pack in PACKS:

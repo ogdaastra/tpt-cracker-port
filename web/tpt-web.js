@@ -40,7 +40,7 @@
 		const tail = recentErrors.length ? '\n\nRecent messages:\n' + recentErrors.join('\n') : '';
 		$('failure-details').textContent = String(details || '(none)') + tail;
 		$('failure').hidden = false;
-		for (const id of ['btn-import', 'btn-export', 'btn-fullscreen', 'btn-elements', 'btn-record', 'btn-challenges', 'btn-sound', 'btn-rewind', 'btn-world', 'btn-turbo', 'btn-effects']) {
+		for (const id of ['btn-import', 'btn-export', 'btn-fullscreen', 'btn-elements', 'btn-record', 'btn-challenges', 'btn-book', 'btn-sound', 'btn-rewind', 'btn-world', 'btn-turbo', 'btn-effects']) {
 			$(id).disabled = true;
 		}
 	}
@@ -610,6 +610,7 @@
 			canvas.focus();
 		}
 	});
+	window.tptPage.ui = { selectTool, readMenus, storageGet, storageSet, fit, refocus }; // for book.js
 	window.tptPage.elementPanel = { open: setPanel, refresh: () => setPanel(!panel.hidden) };
 
 	function initPanel() {
@@ -2262,7 +2263,7 @@
 				window.tptPage.state = 'running';
 				window.tptPage.timings.firstFrame = performance.now();
 				statusBox.hidden = true;
-				for (const id of ['btn-import', 'btn-export', 'btn-fullscreen', 'btn-record', 'btn-challenges', 'btn-sound', 'btn-rewind', 'btn-world']) {
+				for (const id of ['btn-import', 'btn-export', 'btn-fullscreen', 'btn-record', 'btn-challenges', 'btn-book', 'btn-sound', 'btn-rewind', 'btn-world']) {
 					$(id).disabled = false;
 				}
 				if (world.w !== 612 || world.h !== 384) {
