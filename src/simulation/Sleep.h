@@ -14,6 +14,8 @@
 //  - the map changed next to it (NoteChanged, called wherever the core moves, makes, removes
 //    or changes a particle); liquids also wake when a place within their search distance (30 pixels sideways)
 //    opens up;
+//  - (chemistry packs) a particle sleeps beside something it can react with only while the temperature or the
+//    pressure rules the reaction out, and wakes when that changes;
 //  - a particle that can act on its neighbours by itself (one with an update function that isn't on the
 //    checked list) comes within 2 pixels;
 //  - the air in its cell leaves the range in which it stays put (wind, pressure that would break or boil it);
@@ -54,6 +56,14 @@ struct SleepType
 	bool ownColour = false; // drawn the same way as long as the particle itself stays the same
 };
 
+// What is kept about each particle asleep
+struct SleepPrint
+{
+	uint32_t print; // fingerprint, to see whether anything changed it
+	float temp;
+	float minTemp, maxTemp, minPressure, maxPressure; // beyond these something may happen to it: it wakes
+};
+
 // What one pass over some of the particles awake found, at the start of a frame (several threads: one each)
 struct SleepVisitor
 {
@@ -73,8 +83,7 @@ struct SleepState
 	// particles
 	std::vector<uint64_t> awake;
 	std::vector<uint8_t> quiet; // frames without a change nearby
-	std::vector<uint32_t> print; // fingerprint of a sleeping particle
-	std::vector<float> printTemp;
+	std::vector<SleepPrint> print;
 	std::vector<int> sleeper; // by pixel: the particle asleep there
 	std::vector<int> candidates;
 	// air cells: the range of air a cell's sleepers stay asleep in, and their step on the air's velocity
@@ -87,6 +96,9 @@ struct SleepState
 	std::vector<unsigned char> oldBmap;
 	std::vector<char> reacts; // PT_NUM x PT_NUM: these two, side by side, change each other
 	std::vector<SleepType> types;
+	// the chemistry packs' reactions that a particle looks for by itself (Sleep.cpp, SleepReacts): those of type t
+	// are rules[firstRule[t]] up to rules[firstRule[t + 1]]
+	std::vector<int> rules, firstRule;
 	std::vector<int> energyTypes, farTypes; // light and the like; elements that act on things farther away
 	int asleepCount = 0, awakeCount = 0;
 	bool allAwake = false; // nobody may sleep now: every bit of `awake` is set

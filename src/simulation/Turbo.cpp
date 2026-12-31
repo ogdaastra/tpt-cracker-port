@@ -54,6 +54,7 @@ constexpr int TURBO_REACH_NO_LIQUIDS = int(TURBO_MAX_MOVE) + TURBO_ELEMENT_REACH
 
 constexpr int TURBO_MAX_THREADS = 8;
 constexpr int TURBO_MIN_PARTICLES = 5000;
+constexpr int TURBO_MIN_PARALLEL = 2000; // of those, in tiles that can be updated in parallel
 // The particles are sorted into tiles in this many pieces of the particle list, whatever the number of threads
 constexpr int TURBO_CHUNKS = 8;
 // Tiles are coloured 3 x 3: two tiles of the same colour have two tiles between them
@@ -644,7 +645,7 @@ bool Simulation::TurboFrame()
 			st.specialSum[cy1 * (cw + 1) + cx0] + st.specialSum[cy0 * (cw + 1) + cx0] > 0;
 	};
 
-	int parallelTiles = 0;
+	int parallelTiles = 0, parallelCount = 0;
 	for (auto &set : st.tiles)
 	{
 		set.count = 0;
@@ -661,8 +662,10 @@ bool Simulation::TurboFrame()
 			continue;
 		tile.parallel = true;
 		parallelTiles++;
+		parallelCount += int(set.count);
 	}
-	if (!parallelTiles)
+	// too few to make up for handing out the tiles and going over all particles a second time
+	if (parallelCount < TURBO_MIN_PARALLEL)
 		return false;
 
 	// A new frame for the "updated already" marks

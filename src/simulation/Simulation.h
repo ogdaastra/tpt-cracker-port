@@ -48,6 +48,7 @@ class EMField;
 class GameSave;
 class StressField;
 struct SleepState;
+struct SleepPrint;
 
 class Simulation
 {
@@ -179,6 +180,7 @@ public:
 private:
 	void SleepTypes();
 	bool SleepAllowed(int i);
+	bool SleepReacts(int i, SleepPrint &limits) const;
 	void SleepCell(int cx, int cy);
 	void SleepHeatRow(int y, RNG &rng);
 	void SleepWakeAll();

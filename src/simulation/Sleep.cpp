@@ -203,13 +203,20 @@ void Simulation::SleepTypes()
 				if (int o = find(other))
 					react(t, o);
 		}
+	st.rules.clear();
+	st.firstRule.assign(PT_NUM + 1, 0);
 #if __has_include("chem/Reactions.h")
-	// the chemistry packs: nothing sleeps within reach (2 pixels) of something it can react with, and what can
-	// react by itself never does
-	for (int a = 1; a < PT_NUM; a++)
-		for (int b = a; b < PT_NUM; b++)
-			if (Reactions::Possible(a, b))
-				react(a, b);
+	// of a reaction's reactants only the first looks for the others, so the others may sleep. What needs a spark or
+	// an energy particle needs no care: nobody sleeps near those (they stir)
+	auto &reactions = Reactions::All();
+	for (int t = 1, n = 0; t < PT_NUM; t++)
+	{
+		st.firstRule[t] = int(st.rules.size());
+		for (; n < int(reactions.size()) && reactions[n].reactants[0].type <= t; n++) // sorted by it
+			if (reactions[n].reactants[0].type == t && !reactions[n].hit && !reactions[n].spark)
+				st.rules.push_back(n);
+	}
+	st.firstRule[PT_NUM] = int(st.rules.size());
 #endif
 	for (int t = 1; t < PT_NUM; t++)
 	{
@@ -236,9 +243,6 @@ void Simulation::SleepTypes()
 		GetGravityField(0, 0, e.Gravity, 0, gx, gy);
 		if (gravityMode == 1 || gravityMode == 2)
 			gx = gy = 0;
-#if __has_include("chem/Reactions.h")
-		s.allowed = s.allowed && !Reactions::Alone(t);
-#endif
 		s.ownColour = !scripted && calm[t] && calm[t]->ownColour && e.Graphics == builtin[t].Graphics;
 		s.maxTemp = calm[t] ? calm[t]->maxTemp : FOREVER;
 		s.calm = calm[t] ? calm[t]->calm : nullptr;
@@ -260,6 +264,76 @@ void Simulation::SleepTypes()
 		if (e.Explosive & 2)
 			s.maxPressure = std::min(s.maxPressure, 2.5f);
 	}
+}
+
+// Whether the chemistry packs may do something to particle i at rest, now. If only the temperature or the pressure
+// is in the way, narrows the range it may sleep in.
+bool Simulation::SleepReacts(int i, SleepPrint &limits) const
+{
+#if __has_include("chem/Reactions.h")
+	constexpr float TEMP_MARGIN = 0.5f, PRESSURE_MARGIN = 0.1f;
+	auto &p = parts[i];
+	int first = sleep->firstRule[p.type], last = sleep->firstRule[p.type + 1];
+	if (first == last)
+		return false;
+	int x = (int)(p.x + 0.5f), y = (int)(p.y + 0.5f);
+	auto &all = Reactions::All();
+	int around[8], n = 0;
+	for (int ry = -1; ry <= 1; ry++)
+		for (int rx = -1; rx <= 1; rx++)
+			if (int r = (rx || ry) ? pmap[y + ry][x + rx] : 0)
+				around[n++] = ID(r);
+	float pressure = pv[y / CELL][x / CELL];
+	// possible between these temperatures: if not now, how far off is it?
+	auto rulesOut = [&](const Reactions::Reaction &rule, float low, float high) {
+		if (high < rule.minTemp - TEMP_MARGIN)
+			limits.maxTemp = std::min(limits.maxTemp, rule.minTemp - TEMP_MARGIN);
+		else if (low > rule.maxTemp + TEMP_MARGIN)
+			limits.minTemp = std::max(limits.minTemp, rule.maxTemp + TEMP_MARGIN);
+		else if (pressure < rule.minPressure - PRESSURE_MARGIN)
+			limits.maxPressure = std::min(limits.maxPressure, rule.minPressure - PRESSURE_MARGIN);
+		else if (pressure > rule.maxPressure + PRESSURE_MARGIN)
+			limits.minPressure = std::max(limits.minPressure, rule.maxPressure + PRESSURE_MARGIN);
+		else
+			return false;
+		return true;
+	};
+	for (int k = first; k < last; k++)
+	{
+		auto &rule = all[sleep->rules[k]];
+		if (rule.reactants[0].ctype && rule.reactants[0].ctype != p.ctype)
+			continue;
+		auto coloured = [&](const Particle &q, int place) {
+			return !rule.tints[place] || q.dcolour == rule.tints[place];
+		};
+		if (int other = rule.reactants[1].type)
+		{
+			// (a third reactant or a catalyst may come into reach unnoticed, so those are not asked for)
+			for (int j = 0; j < n; j++)
+			{
+				auto &q = parts[around[j]];
+				if (q.type == other && !(rule.tintOnly && coloured(p, 0) && coloured(q, 1)) &&
+					!rulesOut(rule, std::min(p.temp, q.temp), std::max(p.temp, q.temp)))
+					return true;
+			}
+			continue;
+		}
+		if (rule.tintOnly && coloured(p, 0))
+			continue;
+		bool ready = true;
+		for (int c = 0; c < Reactions::MAX_CATALYSTS && ready; c++)
+			if (int count = rule.catalysts[c].count)
+			{
+				auto *catalysts = Reactions::Catalysts(rule, c);
+				ready = std::any_of(around, around + n, [&](int j) {
+					return std::any_of(catalysts, catalysts + count, [&](Reactions::Species s) { return s.type == parts[j].type; });
+				});
+			}
+		if (ready && !rulesOut(rule, p.temp, p.temp))
+			return true;
+	}
+#endif
+	return false;
 }
 
 // Whether a particle that has been quiet for a while may stop being updated: nothing about it or its
@@ -307,6 +381,13 @@ bool Simulation::SleepAllowed(int i)
 		return false;
 	bool conducts = !IsHeatInsulator(p);
 	if (conducts && aheat_enable && !(e.Properties & PROP_NOAMBHEAT) && std::abs(hv[y / CELL][x / CELL] - p.temp) > 0.01f)
+		return false;
+	auto &limits = st.print[i];
+	limits.minTemp = s.minHeat;
+	limits.maxTemp = s.maxHeat;
+	limits.minPressure = s.minPressure;
+	limits.maxPressure = s.maxPressure;
+	if (SleepReacts(i, limits))
 		return false;
 	const char *reacts = &st.reacts[t * PT_NUM];
 	for (int ry = -2; ry <= 2; ry++)
@@ -378,8 +459,9 @@ void Simulation::SleepCell(int cx, int cy)
 			mul *= s.airMul;
 			addX = addX * s.airMul + s.airAddX;
 			addY = addY * s.airMul + s.airAddY;
-			pvLo = std::max(pvLo, s.minPressure);
-			pvHi = std::min(pvHi, s.maxPressure);
+			auto &limits = st.print[st.sleeper[y * XRES + x]];
+			pvLo = std::max(pvLo, limits.minPressure);
+			pvHi = std::min(pvHi, limits.maxPressure);
 			if (e.HighTemperatureTransition > -1 && (e.Properties & TYPE_LIQUID)) // boils sooner at low pressure
 			{
 				boil = std::max(boil, p.temp + 1.0f);
@@ -506,8 +588,7 @@ bool Simulation::SleepFrameStart(bool do_life_dec)
 		st.awake.assign((NPART + 63) / 64 + 1, 0);
 		st.quiet.assign(NPART, 0);
 		st.sleeper.assign(NPART, 0);
-		st.print.assign(NPART, 0);
-		st.printTemp.assign(NPART, 0);
+		st.print.assign(NPART, {});
 		for (auto *cells : { &st.pvLo, &st.pvHi, &st.vxLo, &st.vxHi, &st.vyLo, &st.vyHi, &st.cellMul, &st.cellAddX, &st.cellAddY, &st.cellHot, &st.cellTemp, &st.cellBoil })
 			cells->assign(cw * ch, 0);
 		for (auto *cells : { &st.cellDirty, &st.cellSleepers, &st.cellBlocksAir })
@@ -727,8 +808,8 @@ bool Simulation::SleepFrameStart(bool do_life_dec)
 		else
 			st.tempShows[w] &= ~bit;
 		st.awake[i >> 6] &= ~(uint64_t(1) << (i & 63));
-		st.print[i] = Fingerprint(p);
-		st.printTemp[i] = p.temp;
+		st.print[i].print = Fingerprint(p);
+		st.print[i].temp = p.temp;
 		markCell(x, y);
 		awakeCount--;
 	}
@@ -861,7 +942,7 @@ void Simulation::SleepWatch()
 					int x = w * 64 + b;
 					int i = st.sleeper[y * XRES + x];
 					bool heated = st.heated[y * st.rowWords + w] >> b & 1;
-					if (Fingerprint(parts[i]) != st.print[i] || (!heated && std::abs(parts[i].temp - st.printTemp[i]) > 0.01f))
+					if (Fingerprint(parts[i]) != st.print[i].print || (!heated && std::abs(parts[i].temp - st.print[i].temp) > 0.01f))
 						st.changed[y * st.rowWords + w] |= uint64_t(1) << b;
 				});
 	};
@@ -971,13 +1052,14 @@ void Simulation::SleepHeatRow(int y, RNG &rng)
 		auto &s = st.types[p.type];
 		if (IsHeatInsulator(p))
 			return;
-		if (p.temp > s.maxHeat || p.temp < s.minHeat)
+		auto &print = st.print[i];
+		if (p.temp > print.maxTemp || p.temp < print.minTemp)
 		{
 			// something may happen to it: it wakes in the next frame (NoteChanged isn't for several threads)
 			st.changed[y * st.rowWords + (x >> 6)] |= uint64_t(1) << (x & 63);
 			return;
 		}
-		st.printTemp[i] = p.temp;
+		print.temp = p.temp;
 		if (s.liquid)
 		{
 			const int c = (y / CELL) * (XRES / CELL) + x / CELL;
@@ -1094,7 +1176,7 @@ int Simulation::SleepAudit(std::vector<int> &wrongByType)
 		auto &a = oldParts[i], &b = parts[i];
 		auto &s = st.types[a.type];
 		// (one that left the temperatures it may sleep at wakes in the next frame)
-		if (s.heats && (std::max(a.temp, b.temp) > s.maxHeat || std::min(a.temp, b.temp) < s.minHeat))
+		if (s.heats && (std::max(a.temp, b.temp) > st.print[i].maxTemp || std::min(a.temp, b.temp) < st.print[i].minTemp))
 			continue;
 		if (a.type != b.type || (int)(a.x + 0.5f) != (int)(b.x + 0.5f) || (int)(a.y + 0.5f) != (int)(b.y + 0.5f) ||
 			(std::abs(a.temp - b.temp) > 0.01f && !s.heats) || a.life != b.life || a.ctype != b.ctype || a.tmp != b.tmp || a.tmp2 != b.tmp2)

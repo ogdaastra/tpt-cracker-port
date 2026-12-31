@@ -11,7 +11,8 @@
 //   simbench save  [scene|all] [directory]                       the scene as a stamp file
 //   simbench same  [scene|all] [frames] [luck]                   pixels where classic and turbo hold different elements
 //   simbench render [scene|all] [warmup] [frames] [threads,...]  drawing instead of simulating
-// WORLD=WxH in the environment picks the world's size.
+// WORLD=WxH in the environment picks the world's size, SEED=n other random numbers. Elements keep state between scenes,
+// so compare scenes with every element in them (zoo) in programs of their own, and over several seeds.
 #include "Config.h"
 #include "graphics/Graphics.h"
 #include "graphics/Renderer.h"
@@ -25,6 +26,9 @@
 #include "simulation/Gravity.h"
 #include "simulation/Simulation.h"
 #include "client/GameSave.h"
+#if __has_include("simulation/chem/Reactions.h")
+# include "simulation/chem/Reactions.h"
+#endif
 
 #include <chrono>
 #include <cstdio>
@@ -238,6 +242,35 @@ const std::vector<Scene> scenes = {
 			n++;
 		}
 	} },
+#if __has_include("simulation/chem/Reactions.h")
+	{ "chem", [](Simulation &sim) { // the first two reactants of the chemistry packs' reactions side by side, at all temperatures
+		sim.SetEdgeMode(1);
+		int n = 0;
+		for (auto &rule : Reactions::All())
+		{
+			if (rule.hit || rule.spark)
+				continue;
+			int x = 6 + (n % 50) * 12, y = 6 + (n / 50) * 10;
+			if (y + 10 > YRES - 4)
+				break;
+			Put(sim, x, y + 6, x + 11, y + 7, PT_DMND);
+			Put(sim, x + 10, y, x + 11, y + 5, PT_DMND);
+			float temp = 150.0f + n * 37 % 1200;
+			for (int py = y + 2; py < y + 6; py++)
+				for (int px = x; px < x + 10; px++)
+				{
+					auto &s = rule.reactants[rule.reactants[1].type ? (px / 2 + py / 2) % 2 : 0];
+					int i = sim.create_part(-1, px, py, s.type);
+					if (i < 0)
+						continue;
+					sim.parts[i].temp = temp + (px - x) * 8;
+					if (s.ctype)
+						sim.parts[i].ctype = s.ctype;
+				}
+			n++;
+		}
+	} },
+#endif
 };
 
 void Step(Simulation &sim, int frames)
@@ -283,7 +316,7 @@ uint64_t Hash(const Simulation &sim)
 	return h;
 }
 
-unsigned int seed = 12345;
+unsigned int seed = getenv("SEED") ? atoi(getenv("SEED")) : 12345;
 
 void Build(Simulation &sim, const Scene &scene)
 {
