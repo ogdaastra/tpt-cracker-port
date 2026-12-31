@@ -31,7 +31,10 @@
 #define SC_CIRCUITS 21
 #define SC_METALS 22
 #define SC_CHEMISTRY 23
-#define SC_TOTAL 24
+#define SC_SOLUTIONS 24
+#define SC_CARBON 25
+#define SC_MINERALS 26
+#define SC_TOTAL 27
 
 #define O_WL_WALLELEC	122
 #define O_WL_EWALL		123
