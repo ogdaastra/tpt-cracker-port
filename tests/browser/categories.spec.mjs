@@ -55,6 +55,10 @@ test('menus: new categories exist, every element is in one menu, no element menu
 	expect(seen.get('DEFAULT_PT_ACID')).toBe('Acids and Solutions');
 	expect(seen.get('DEFAULT_PT_SING')).toBe('Space and Gravity');
 	expect(seen.get('DEFAULT_PT_METL')).toBe('Electronics');
+	// relatives are together: the order comes from MenuOrder.h, not from the ids
+	const ids = byId[22].tools.map((t) => t.id.replace('DEFAULT_PT_', ''));
+	expect(ids[0]).toBe('IRON');
+	expect(ids.indexOf('LRBD')).toBe(ids.indexOf('RBDM') + 1);
 	// raw section numbers used by Lua scripts keep their meaning
 	expect(await h.luaFile(page, 'return elem.SC_SPECIAL .. "," .. elem.SC_DECO .. "," .. elem.SC_ORGANIC .. "," .. elem.SC_METALS')).toBe('11,15,18,22');
 	await h.expectNoUnexplainedErrors(log);

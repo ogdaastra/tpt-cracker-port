@@ -5,7 +5,7 @@ void Element::Element_VACC() {
 	Name = "VACC";
 	Colour = PIXPACK(0xD645AF);
 	MenuVisible = 1;
-	MenuSection = SC_LIQUID; // SC_CRACKER2 in TPT Ultimata
+	MenuSection = SC_ORGANIC; // SC_CRACKER2 in TPT Ultimata
 	Enabled = 1;
 
 	Advection = 0.6f;

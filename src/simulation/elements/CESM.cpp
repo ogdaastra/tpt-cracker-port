@@ -10,7 +10,7 @@ void Element::Element_CESM() {
 	Name = "CESM";
 	Colour = PIXPACK(0xD1E765);
 	MenuVisible = 1;
-	MenuSection = SC_EXPLOSIVE;
+	MenuSection = SC_METALS;
 	Enabled = 1;
 
 	Advection = 0.0f;
