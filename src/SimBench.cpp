@@ -11,6 +11,7 @@
 //   simbench save  [scene|all] [directory]                       the scene as a stamp file
 //   simbench same  [scene|all] [frames] [luck]                   pixels where classic and turbo hold different elements
 //   simbench render [scene|all] [warmup] [frames] [threads,...]  drawing instead of simulating
+//   simbench demolition [runs] [frames]                          brick left when bombs fall on a tower: classic, turbo
 // WORLD=WxH in the environment picks the world's size, SEED=n other random numbers, QUICK=0 turns the short way of
 // Quick.h off. Elements keep state between scenes, so compare scenes with every element in them (zoo) in programs of
 // their own, and over several seeds.
@@ -347,6 +348,44 @@ std::vector<int> Numbers(const char *text)
 }
 }
 
+// The Demolition challenge as its solution plays it: bombs dropped on a brick tower. How much of the tower is left
+// after each run, and the mean, for the classic loop, turbo without sleeping, and turbo.
+void Demolition(Simulation &sim, int runs, int frames)
+{
+	for (int kind = 0; kind < 3; kind++)
+	{
+		sim.turboThreads = kind ? 4 : 0;
+		sim.sleepEnabled = kind == 2;
+		double total = 0;
+		printf("%-24s", kind == 0 ? "classic" : kind == 1 ? "turbo without sleeping" : "turbo");
+		for (int run = 0; run < runs; run++)
+		{
+			seed = 12345 + run;
+			Build(sim, { "demolition", [](Simulation &sim) {
+				for (int y = 372 / CELL; y < YRES / CELL; y++)
+					for (int x = 0; x < XRES / CELL; x++)
+						sim.bmap[y][x] = WL_WALL;
+				Put(sim, 280, 222, 330, 371, PT_BRCK);
+			} });
+			int before = sim.elementCount[PT_BRCK];
+			for (int f = 0; f < frames; f++)
+			{
+				if (f % 30 == 1 && f / 30 < 25)
+					for (int col = 0; col < 4; col++)
+						sim.create_part(-1, 284 + col * 14, 100, PT_BOMB);
+				Step(sim, 1);
+			}
+			int left = 0;
+			for (int i = 0; i < NPART; i++)
+				left += sim.parts[i].type == PT_BRCK;
+			printf(" %5.1f", 100.0 * left / std::max(before, 7650));
+			total += 100.0 * left / std::max(before, 7650);
+		}
+		printf("  mean %.2f%%\n", total / runs);
+		fflush(stdout);
+	}
+}
+
 int main(int argc, char *argv[])
 {
 	if (auto *world = getenv("WORLD"))
@@ -357,6 +396,11 @@ int main(int argc, char *argv[])
 	if (auto *quick = getenv("QUICK"))
 		sim->quickEnabled = atoi(quick);
 	auto *ren = new Renderer(new Graphics(), sim);
+	if (mode == "demolition")
+	{
+		Demolition(*sim, atoi(arg(2, "8")), atoi(arg(3, "700")));
+		return 0;
+	}
 	for (auto &scene : scenes)
 	{
 		if (which != "all" && ("," + which + ",").find(std::string(",") + scene.name + ",") == std::string::npos)

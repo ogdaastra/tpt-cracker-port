@@ -539,6 +539,23 @@ void Simulation::SleepCell(int cx, int cy)
 	st.cellBlocksAir[c] = blocks;
 }
 
+// The sleepers next to (x, y) that come after particle i in the particle loop are updated this frame
+void Simulation::WakeAround(int i, int x, int y)
+{
+	for (int ny = y - 1; ny <= y + 1; ny++)
+		for (int nx = x - 1; nx <= x + 1; nx++)
+			if (sleep->IsAsleep(nx, ny))
+			{
+				int j = sleep->sleeper[ny * XRES + nx];
+				if (j <= i || (sleepAwake[j >> 6] >> (j & 63) & 1))
+					continue;
+				if (turboThread)
+					turboThread->woken.push_back(j);
+				else
+					sleepAwake[j >> 6] |= uint64_t(1) << (j & 63);
+			}
+}
+
 // Everyone awake: sleeping is off, or what the sleepers settled under has changed
 void Simulation::SleepWakeAll()
 {
@@ -578,7 +595,7 @@ bool Simulation::SleepFrameStart(bool do_life_dec)
 		{
 			delete sleep;
 			sleep = nullptr;
-			sleepAwake = sleepChanged = sleepHeated = nullptr;
+			sleepAwake = sleepChanged = sleepHeated = sleepAsleep = nullptr;
 			sleepNoting = false;
 		}
 		return false;
@@ -604,6 +621,7 @@ bool Simulation::SleepFrameStart(bool do_life_dec)
 		st.oldBmap.assign(cw * ch, 0);
 		sleepAwake = st.awake.data();
 		sleepChanged = st.changed.data();
+		sleepAsleep = st.asleep.data();
 		sleepHeated = st.heated.data();
 		sleepRowWords = words;
 	}

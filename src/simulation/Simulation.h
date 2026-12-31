@@ -121,7 +121,7 @@ public:
 	// Settled particles are left out of the frame in turbo mode (Sleep.h, Sleep.cpp)
 	bool sleepEnabled = true;
 	SleepState *sleep = nullptr;
-	uint64_t *sleepAwake = nullptr, *sleepChanged = nullptr, *sleepHeated = nullptr; // its bitmaps, null when turbo mode is off
+	uint64_t *sleepAwake = nullptr, *sleepChanged = nullptr, *sleepHeated = nullptr, *sleepAsleep = nullptr; // its bitmaps, null when turbo mode is off
 	bool sleepNoting = false; // particles may be asleep or falling asleep, so changes have to be noted
 	int sleepRowWords = 0;
 	bool sleepPicture = true; // draw the particles asleep from a kept picture (off in tests)
@@ -134,7 +134,10 @@ public:
 	int SleepAudit(std::vector<int> &wrongByType); // checks that updating the sleepers now would change nothing
 	void SleepBlockAir();
 	int SleepingCount() const;
-	// Something about particle i, at (x, y), changed: it and its neighbours need updating next frame
+	void WakeAround(int i, int x, int y);
+	// Something about particle i, at (x, y), changed: it and its neighbours need updating next frame. Neighbours asleep
+	// that come later in the particle loop still have their turn in this one, as they would awake: what flies past
+	// touches them for a single frame.
 	void NoteChanged(int i, int x, int y)
 	{
 		if (!sleepNoting)
@@ -150,6 +153,17 @@ public:
 		{
 			sleepChanged[y * sleepRowWords + (x >> 6)] |= pixelBit;
 			sleepAwake[i >> 6] |= partBit;
+		}
+		if (x && y && x < XRES - 1 && y < YRES - 1)
+		{
+			const uint64_t *row = sleepAsleep + (y - 1) * sleepRowWords + ((x - 1) >> 6);
+			uint64_t near = row[0] | row[sleepRowWords] | row[2 * sleepRowWords];
+			int shift = (x - 1) & 63;
+			near >>= shift;
+			if (shift > 61)
+				near |= (row[1] | row[sleepRowWords + 1] | row[2 * sleepRowWords + 1]) << (64 - shift);
+			if (near & 7)
+				WakeAround(i, x, y);
 		}
 	}
 	// The temperature changed at (x, y) and around it, up to reach pixels away: heat flows there (SleepHeat)
