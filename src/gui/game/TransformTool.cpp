@@ -211,8 +211,8 @@ TransformWindow::TransformWindow(TransformTool * tool_, Simulation * sim_, ui::P
 void TransformWindow::OnTryExit(ui::Window::ExitMethod method) {
     if (method == ui::Window::MouseOutside) // Clicking outside shouldn't exit since we're clicking
         return;
-	CloseActiveWindow();
-	SelfDestruct();
+    CloseActiveWindow();
+    SelfDestruct();
 }
 
 void TransformWindow::DoMouseDown(int x, int y, unsigned button) {

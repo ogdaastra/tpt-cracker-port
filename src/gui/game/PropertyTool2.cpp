@@ -596,9 +596,9 @@ void PropertyTool2::DrawFill(Simulation *sim, Brush *cBrush, ui::Point position)
     }
     catch (std::exception &e) {
         std::cerr << e.what() << std::endl;
-        delete allocated;
+        delete[] allocated;
         return;
     }
 
-    delete allocated;
+    delete[] allocated;
 }

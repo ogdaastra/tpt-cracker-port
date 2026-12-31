@@ -73,7 +73,6 @@ extern "C"
 }
 #include "eventcompat.lua.h"
 #include "manager.lua.h"
-#include "tptmp.lua.h"
 #include "crackerk.lua.h"
 #include "failsafe.lua.h"
 #include "challenges.lua.h"
@@ -466,17 +465,6 @@ tpt.partsdata = nil");
 			// The browser console is the only place a player can see why a built-in script failed.
 			std::cerr << "built-in manager.lua failed: " << lua_tostring(l, -1) << std::endl;
 #endif
-		}
-		if (!Platform::FileExists("scripts/downloaded/2 LBPHacker-TPTMulti.lua")) // Don't run inbuilt multiplayer when a newer version is already present, prevents the error on startup.
-		{
-			if (luaL_loadbuffer(l, (const char *)tptmp_lua, tptmp_lua_size, "@[built-in tptmp.lua]") || lua_pcall(l, 0, 0, 0))
-			{
-				//Ignore;
-#ifdef __EMSCRIPTEN__
-				// The browser console is the only place a player can see why a built-in script failed.
-				std::cerr << "built-in tptmp.lua failed: " << lua_tostring(l, -1) << std::endl;
-#endif
-			}
 		}
 		if (!Platform::FileExists("debugmode.txt"))
 		{

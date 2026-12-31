@@ -1,4 +1,4 @@
-// Fixes ported from newer official TPT (section 4 of docs/NEXT-PLANS.md): each test builds the situation that
+// Fixes ported from newer official TPT: each test builds the situation that
 // used to hang, crash, corrupt the particle map or drift, and checks that the game now handles it.
 import { test, expect } from '@playwright/test';
 import * as h from './helpers.mjs';
