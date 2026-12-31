@@ -2,17 +2,22 @@
 """Reads the chemistry packs (packs/*.toml elements, packs/*.rxn reactions) and writes the C++ tables.
 
     python3 src/simulation/chem/chemgen.py check            check every pack, print a summary
-    python3 src/simulation/chem/chemgen.py check --strict   the same, and rows still waiting for an element fail
+    python3 src/simulation/chem/chemgen.py check --strict   before a release: also lists, and fails on, rows
+                                                             that wait for an element or repeat another pack
     python3 src/simulation/chem/chemgen.py generate OUT.h   what the build runs
 
-The format is described in docs/CHEMISTRY.md. Needs Python 3.11 or newer, nothing else.
+The format is described in docs/CHEMISTRY.md. Needs nothing but Python.
 """
 import difflib
 import re
 import sys
-import tomllib
 from itertools import product as cartesian
 from pathlib import Path
+
+try:
+    import tomllib
+except ImportError:  # Python 3.10 and older: pip brings its own copy
+    from pip._vendor import tomli as tomllib
 
 HERE = Path(__file__).resolve().parent
 PACKS = {  # name: ids its elements may use
@@ -62,13 +67,20 @@ MENUS = {
     'powders': 'POWDERS', 'solids': 'SOLIDS', 'radioactive': 'NUCLEAR', 'special': 'SPECIAL', 'life': 'ORGANIC',
     'space': 'SPACE', 'metals': 'METALS',
 }
-OTHER_KEYS = {'id', 'name', 'state', 'color', 'desc', 'menu', 'temp', 'melt', 'freeze', 'boil', 'condense', 'sublime',
+OTHER_KEYS = {'penetrates', 'id', 'name', 'state', 'color', 'desc', 'menu', 'temp', 'melt', 'freeze', 'boil', 'condense', 'sublime',
               'crush', 'burst', 'life', 'speed'}
+
+
+def energy_particles(elements):
+    """Elements that are on the map of energy particles, where reactants aren't looked for"""
+    old = {p.stem for p in (HERE.parent / 'elements').glob('*.cpp')
+           if re.search(r'^\s*Properties\s*=.*TYPE_ENERGY', p.read_text(errors='replace'), re.M)}
+    return old | {name for name, e in elements.items() if e['state'] == 'ray'}
 
 
 class Problems:
     def __init__(self):
-        self.errors, self.waiting, self.warnings = [], [], []
+        self.errors, self.waiting, self.warnings, self.repeated = [], [], [], []
 
     def error(self, where, text):
         self.errors.append(f'{where}: error: {text}')
@@ -165,7 +177,8 @@ class Row:
 
 
 class Reader:
-    def __init__(self, problems, ids):
+    def __init__(self, problems, ids, rays):
+        self.rays = rays
         self.problems, self.ids, self.groups, self.rows = problems, ids, {}, []
 
     def element(self, name):
@@ -253,8 +266,15 @@ class Reader:
         row.counts, row.yields, row.reactant_tokens, row.product_tokens = counts, yields, reactants, products
         self.conditions(row, conditions)
         row.variants = self.expand(reactants, products)
+        row.any_tint = bool(row.tint or any(row.tints))
+        for n, tint in enumerate(row.tints):
+            if tint and (n >= len(reactants) or products[n] == 'none'):
+                raise ValueError(f'tint{n + 1} needs a reactant {n + 1} that leaves a product')
         for r, p in row.variants:
-            if r + [None] * (len(p) - len(r)) == p and not (row.heat or row.press or row.flame or row.set_temp or row.tint or row.zap):
+            for s in r:
+                if s[0] in self.rays:
+                    raise ValueError(f'{s[0]} is an energy particle: write hit={s[0]}, not a reactant')
+            if r + [None] * (len(p) - len(r)) == p and not (row.heat or row.press or row.flame or row.set_temp or row.any_tint or row.zap):
                 raise ValueError('this changes nothing')
             for s in p:
                 if s and s[0] in ('LAVA', 'LQUD', 'BRKN') and s[1] is None:
@@ -266,6 +286,7 @@ class Reader:
         row.rate, row.heat, row.press, row.flame = 0.05, 0.0, 0.0, 0
         row.cats, row.hit, row.light, row.spark, row.optional = [], None, 0, False, False
         row.speed, row.keep, row.zap, row.tint, row.set_temp = (None, None), False, False, 0, 0.0
+        row.tints = [0] * MAX_REACTANTS
         seen = set()
         for word in text.split():
             key, eq, value = word.partition('=')
@@ -294,6 +315,8 @@ class Reader:
                 row.flame = 0xFF000000 | colour(value)
             elif key == 'tint':
                 row.tint = 0xFF000000 | colour(value)
+            elif key in ('tint1', 'tint2', 'tint3'):
+                row.tints[int(key[4]) - 1] = 0xFF000000 | colour(value)
             elif key == 'temp':
                 row.set_temp = temperature(value)
             elif key == 'v':
@@ -311,6 +334,8 @@ class Reader:
                 row.hit = 'PHOT'
             elif key == 'hit':
                 row.hit = self.element(value)
+                if row.hit not in self.rays:
+                    raise ValueError(f'{value} is not an energy particle: use it as a reactant or cat=')
             else:
                 raise ValueError(f"don't know '{key}='")
         if 'light' in seen and 'hit' in seen:
@@ -378,7 +403,11 @@ class Reader:
         for row in self.rows:
             key = tuple(sorted(row.reactant_tokens)), tuple(sorted(row.product_tokens)), row.spark, row.hit
             if key in seen:
-                self.problems.error(row.where, f'the same reaction as {seen[key]}')
+                if seen[key].partition(':')[0] == row.where.partition(':')[0]:
+                    self.problems.error(row.where, f'the same reaction as {seen[key]}')
+                else:  # two packs had the same idea: keep the first, so that merging them doesn't stop the build
+                    self.problems.repeated.append(f'{row.where}: repeated: the same reaction as {seen[key]}, left out')
+                    row.variants = []
             seen.setdefault(key, row.where)
             for r, p in row.variants:
                 key = tuple(sorted(map(str, r))), tuple(sorted(map(str, p))), row.spark, row.hit
@@ -407,6 +436,7 @@ def element_code(name, e, ids, problems):
            f"\t\te.Colour = PIXPACK(0x{colour(e['color']):06X});", '\t\te.Enabled = 1;']
     menu = e.get('menu', 'chemistry')
     out.append(f"\t\te.MenuVisible = {int(menu != 'hidden')};")
+    out.append(f"\t\tfromPack[{e['id']}] = true;")
     out.append(f"\t\te.MenuSection = SC_{MENUS.get(menu, 'CHEMISTRY')};")
     for field, value in values.items():
         scale = ' * CFDS' if field in ('AirDrag', 'HotAir') else ''
@@ -447,11 +477,15 @@ def element_code(name, e, ids, problems):
             out.append(f"\t\te.DefaultProperties.temp = {cfloat(temperature(e['temp']))};")
         if 'speed' in e and state != 'ray':
             raise ValueError('only a ray has a speed')
+        if e.get('penetrates') and state != 'ray':
+            raise ValueError('only a ray penetrates')
         life = e.get('life', 480 if state == 'ray' else 0)
         if life:
             out.append(f'\t\te.DefaultProperties.life = {int(life)};')
         if state == 'ray':
             out.append('\t\te.Create = &CreateRay;')
+            out.append('\t\te.Graphics = &RayGraphics;')
+            out.append(f"\t\tpenetrates[{e['id']}] = {int(bool(e.get('penetrates')))};")
             out.append(f"\t\traySpeed[{e['id']}] = {cfloat(e.get('speed', 3))};")
         for value, low_high, kind in ((hot, 'High', 'Temperature'), (cold, 'Low', 'Temperature'),
                                       (change('crush', None), 'High', 'Pressure'),
@@ -501,20 +535,25 @@ def write_tables(elements, reader, ids, problems):
                 order.sort(key=lambda n: (r[n][0] not in pack_names, degree[r[n][0]]))
             slots = [(number(r[n]), '{KEEP, 0}' if p[n] == r[n] else number(p[n]), row.yields[n]) for n in order]
             slots += [('{0, 0}', '{0, 0}', 100)] * (MAX_REACTANTS - len(slots))
+            # tint= colours what changed or is new, or if nothing did, what stays
+            made = any(s and s != old for s, old in zip(p, r + [None] * MAX_EXTRA))
+            tints = [row.tints[n] or (row.tint if p[n] and (p[n] != r[n] or not made) else 0) for n in order]
+            tints = ', '.join(f'0x{t:X}' for t in tints + [0] * (MAX_REACTANTS - len(tints)))
+            tint_only = row.any_tint and r == p and not (row.heat or row.press or row.flame or row.set_temp or row.zap)
             extra = [(number(s), y, c) for s, y, c in zip(p[len(r):], row.yields[len(r):], row.counts[len(r):]) if s]
             extra += [('{0, 0}', 0, 0)] * (MAX_EXTRA - len(extra))
 
             def limit(value, default):
                 return cfloat(default if value is None else value)
             lines.append('\t{ {%s}, {%s}, {%s}, {%s}, {%s}, {%s}, %s, %s, %s, %s, %s, %s, %s, %s, {%s}, %s, 0x%X, %s, %s, '
-                         '0x%X, 0x%X, %s, %s, %s, %d },' % (
+                         '0x%X, 0x%X, {%s}, %s, %s, %s, %s, %d },' % (
                 ', '.join(s[0] for s in slots), ', '.join(s[1] for s in slots), ', '.join(str(s[2]) for s in slots),
                 ', '.join(s[0] for s in extra), ', '.join(str(s[1]) for s in extra), ', '.join(str(s[2]) for s in extra),
                 cfloat(min(1.0, row.rate * STRIDE)), limit(row.t[0], -1), limit(row.t[1], 1e9),
                 limit(row.p[0], -1e9), limit(row.p[1], 1e9), cfloat(row.heat), cfloat(row.set_temp), cfloat(row.press),
                 ', '.join('{%d, %d}' % c for c in cats), ids[row.hit] if row.hit else 0, row.light,
-                limit(row.speed[0], -1), limit(row.speed[1], 1e9), row.flame, row.tint, str(row.spark).lower(),
-                str(row.keep).lower(), str(row.zap).lower(), source))
+                limit(row.speed[0], -1), limit(row.speed[1], 1e9), row.flame, row.tint, tints, str(row.spark).lower(),
+                str(row.keep).lower(), str(row.zap).lower(), str(tint_only).lower(), source))
     out += ['static const Species packCatalysts[] = {'] + [f'\t{c},' for c in catalysts] + ['\t{0, 0}', '};', '']
     out += ['static const Reaction packReactions[] = {'] + lines + ['};', '']
     out += ['static const ReactionInfo packInfo[] = {'] + info + ['};', '']
@@ -528,22 +567,27 @@ def main():
     problems = Problems()
     ids = built_in_elements()
     elements = read_elements(problems, ids)
-    reader = Reader(problems, ids)
+    reader = Reader(problems, ids, energy_particles(elements))
     reader.read()
     tables = write_tables(elements, reader, ids, problems) if not problems.errors else ''
-    for line in problems.warnings + problems.waiting + problems.errors:
+    strict = '--strict' in args
+    for line in problems.repeated + problems.errors + (problems.warnings + problems.waiting if strict else []):
         print(line, file=sys.stderr)
-    if problems.errors or ('--strict' in args and problems.waiting):
-        sys.exit(f'{len(problems.errors)} errors, {len(problems.waiting)} reactions waiting for an element')
+    if problems.errors or (strict and (problems.waiting or problems.repeated)):
+        sys.exit(f'{len(problems.errors)} errors, {len(problems.waiting)} reactions waiting for an element, '
+                 f'{len(problems.repeated)} repeated from another pack')
     if args[0] == 'generate':
         Path(args[1]).write_text(tables)
         return
     print(f"{'pack':<12}{'elements':>9}{'reactions':>11}{'rows':>7}")
     for pack in PACKS:
-        rows = [r for r in reader.rows if r.pack == pack]
+        rows = [r for r in reader.rows if r.pack == pack and r.variants]
         print(f"{pack:<12}{sum(e['pack'] == pack for e in elements.values()):>9}{len(rows):>11}"
               f"{sum(len(r.variants) for r in rows):>7}")
-    print(f"{'total':<12}{len(elements):>9}{len(reader.rows):>11}{sum(len(r.variants) for r in reader.rows):>7}")
+    if problems.waiting:
+        names = sorted({line.partition('no element ')[2].split()[0] for line in problems.waiting if 'no element ' in line})
+        print(f"{len(problems.waiting)} more reactions wait for {', '.join(names)} (--strict lists them)")
+    print(f"{'total':<12}{len(elements):>9}{sum(bool(r.variants) for r in reader.rows):>11}{sum(len(r.variants) for r in reader.rows):>7}")
 
 
 if __name__ == '__main__':
