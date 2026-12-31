@@ -316,7 +316,7 @@
 		if (words.length) {
 			// elements called exactly this first, then titles, then the rest
 			const rank = (r) => (words.every((w) => r.names.has(w)) ? 0 : words.every((w) => r.title.toLowerCase().includes(w)) ? 1 : 2);
-			found.sort((a, b) => rank(a) - rank(b) || a.index - b.index);
+			found.sort((a, b) => rank(a) - rank(b) || (a.best === undefined) - (b.best === undefined) || a.index - b.index);
 		} else if (!searching && r0(book.chapter)) {
 			found.sort((a, b) => a.place - b.place);
 		} else {
@@ -475,9 +475,9 @@
 				prepareFirst.push(`${FIRST[kind]} the ${element(of).name} first.`);
 			}
 		}
-		$('recipe-how').textContent = (second
-			? `Left button draws ${element(first).name}, right button ${element(second).name}.`
-			: `Left button draws ${element(first).name}.`) + (how.length ? ` Needs ${how.join(', ')}.` : '') + prepareFirst.map((t) => ` ${t}`).join('');
+		const hands = [[first, 'Left'], [second, 'Right']].filter(([kind]) => kind).map(([kind, side]) => (element(kind).id
+			? `${side} button draws ${element(kind).name}.` : `${element(kind).name} is in no menu: another reaction has to make it.`));
+		$('recipe-how').textContent = hands.join(' ') + (how.length ? ` Needs ${how.join(', ')}.` : '') + prepareFirst.map((t) => ` ${t}`).join('');
 		$('recipe-done').disabled = tried.has(r.key);
 		$('recipe-done').textContent = tried.has(r.key) ? 'Tried' : 'It worked';
 		bar.hidden = false;

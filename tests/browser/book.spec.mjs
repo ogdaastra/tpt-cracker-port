@@ -11,7 +11,7 @@ async function openBook(page) {
 	await expect(card(page).first()).toBeVisible();
 }
 
-test('the book holds the same reactions as the game, and every ingredient can be picked', async ({ page }) => {
+test('the book holds the same reactions as the game', async ({ page }) => {
 	const log = h.collect(page);
 	await h.openGame(page);
 	await openBook(page);
