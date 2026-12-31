@@ -205,7 +205,7 @@ SULA => SULA ; light=any rate=3% heat=-15 | Volcanic winter: Stratospheric sulfa
 SO2 + WATR => none + ACID ; T=..60C rate=0.2% optional | Acid crater lake: SO2 dissolving and oxidising
 HCLG + WTRV => ACID ; T=..100C rate=3% | Laze: Lava haze where lava meets the sea
 SALT + @rocklava => HCLG + @rocklava ; cat=WTRV rate=3% press=+1 | Lava and sea salt: 2 NaCl + H2O + SiO2 -> 2 HCl + Na2SiO3
-CRBN + LAVA(OLIV) => DMND + LAVA(OLIV) ; T=1000C.. P=60.. rate=0.2% press=+20 | Kimberlite: Carbon crystallises in deep mantle melt
+CO2 + LAVA(OLIV) => DMND + LAVA(OLIV) ; T=1000C.. P=60.. rate=0.2% | Kimberlite: carbonate melt deep in the mantle gives up its carbon as diamond, CO2 -> C + O2
 DMND + OLIV => CO2 + OLIV ; T=1200C.. P=..20 cat=O2 rate=0.2% | Diamond burnback: Diamonds resorb if they rise slowly
 LAVA + NATR => LAVA(NATR) + NATR ; T=500C.. rate=3% tint=#1A1A1A | Carbonatite: Ol Doinyo Lengai, black lava that whitens
 LAVA(NATR) + WTRV => NATR + WTRV ; T=..400C rate=3% tint=#FFFFFF | White lava: Carbonatite turns white overnight
@@ -331,9 +331,9 @@ GLAS + URAN => GLAS + URAN ; T=900C.. rate=3% flame=#80FF20 tint=#A0FF40 | Urani
 H2 + CLOX => HCLG + WTRV ; light=any rate=15% press=+5 flame=#D0FFB0 | Hydrogen chlorine flash: Light alone sets it off
 
 # Catalysis
-BZBL => BZGR ; rate=8% | BZ rests: after firing, bromide builds up again and blocks a second wave
-BZGR => BZRX ; rate=1.5% | BZ ready: the cerium is reduced and the solution can fire again
-BZRX => BZBL ; T=10C..70C rate=0.002% | BZ pacemaker: now and then a spot fires by itself and sends out rings
+BZBL => BZGR ; rate=10% | BZ rests: after firing, bromide builds up again and blocks a second wave
+BZGR => BZRX ; rate=0.3% | BZ ready: the cerium is reduced and the solution can fire again
+BZRX => BZBL ; T=10C..70C rate=0.0003% | BZ pacemaker: now and then a spot fires by itself and sends out rings
 SO2 + O2 => SULA ; T=400C.. cat=VNOX rate=3% heat=+60 optional | Contact process: Vanadium pentoxide makes sulfuric acid
 NO + AMNA + O2 => N2 + WTRV + WTRV ; T=150C..450C cat=VNOX rate=15% | AdBlue: 4 NO + 4 NH3 + O2 -> 4 N2 + 6 H2O, on vanadia in a diesel exhaust
 VNOX + SO2 => VNOX + SULA ; T=600C.. rate=3% tint=#1050A0 optional | Vanadia tarnish: V2O5 reduced to blue VO2
