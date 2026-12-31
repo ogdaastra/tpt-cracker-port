@@ -63,7 +63,7 @@ CLCM => NBLE + ALPH ; hit=NEUT v=1.75.. rate=3% | Hunting hidden bomb tests: Ca-
 NBLE => NBLE + ELEC + PHOT(red) ; hit=NEUT v=..1.6 rate=5% | Argon-41 plume: Air-cooled reactors vent glowing-hot radioactive argon-41
 NEON => O2 + ALPH ; hit=NEUT v=1.75.. rate=2% | Neon to oxygen: Ne-20(n,a)O-17
 @hot_lead => @hot_lead + NEUT*2 ; hit=NEUT v=1.85.. rate=4% heat=+8 | Lead multiplies fast neutrons: Pb(n,2n), used as a multiplier in fusion blankets
-@hot_lead => BSMH + ELEC ; hit=NEUT v=..1.3 rate=0.2% | Lead creeps into bismuth: The last step of the slow capture process in old stars
+@hot_lead => BSMH + ELEC ; hit=NEUT v=..1.3 rate=1% | Lead creeps into bismuth: The last step of the slow capture process in old stars
 RDMD => GRPH ; hit=NEUT v=1.6.. T=900K.. rate=1% heat=+60 | Diamond turns to graphite: Radiation damage plus heat undoes the diamond structure
 RDMD => RDMD ; hit=NEUT v=1.6.. T=..700K rate=2% tint=#4FA36A | Green irradiated diamond: Knocked-out atoms leave vacancies that colour the stone green
 QRTZ => GLAS ; hit=NEUT keep v=1.75.. rate=1% heat=+20 | Quartz goes glassy: Metamictisation, a crystal shaken into glass without melting
