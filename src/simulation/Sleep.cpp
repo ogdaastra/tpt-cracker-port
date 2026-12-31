@@ -1190,7 +1190,7 @@ void Simulation::SleepBlockAir()
 bool Simulation::SleepLocalUpdate(const ByteString &id)
 {
 	static const std::vector<ByteString> local = {
-		"DEFAULT_PT_FIRE", "DEFAULT_PT_PLSM", "DEFAULT_PT_LAVA", "DEFAULT_PT_CFLM", "DEFAULT_PT_WTRV", "DEFAULT_PT_ICEI", "DEFAULT_PT_SNOW",
+		"DEFAULT_PT_FIRE", "DEFAULT_PT_PLSM", "DEFAULT_PT_LAVA", "DEFAULT_PT_HFLM", "DEFAULT_PT_WTRV", "DEFAULT_PT_ICEI", "DEFAULT_PT_SNOW",
 		"DEFAULT_PT_COAL", "DEFAULT_PT_BCOL", "DEFAULT_PT_PLNT", "DEFAULT_PT_CO2", "DEFAULT_PT_NBLE",
 		"DEFAULT_PT_BTRY", "DEFAULT_PT_SWCH", "DEFAULT_PT_CLNE",
 		// a spark acts within 2 pixels on these; what else it can be on, or set off, is in farAlways

@@ -194,6 +194,13 @@ private:
 	std::vector<unsigned char> paintedCache; // graphicscache as it was when they were painted
 	unsigned int paintedWith[6] = {};
 	bool DrawSleepers();
+	// Drawing in bands of rows, on every core
+	std::vector<std::vector<int>> bandLists; // by piece of the particle list and band: the particles to draw
+	std::vector<std::vector<int>> bandCacheable; // by band and element: a particle to fill graphicscache from
+	bool DrawInBands(bool sleepers);
+	template<bool Band>
+	void DrawParticles(bool sleepers, const int *list = nullptr, int count = 0, int top = 0, int bottom = 0, std::vector<int> *cacheable = nullptr);
+	void CacheGraphics(int t, int i);
 };
 
 #endif

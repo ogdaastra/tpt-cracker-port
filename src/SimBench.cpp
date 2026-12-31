@@ -4,9 +4,9 @@
 //   simbench hash  [scene|all] [frames] [threads,...]            state hash per scene, for comparing builds
 //   simbench audit [scene|all] [frames] [threads]                sleeping particles checked against a full copy
 //   simbench air [scene|all] [frames]                            the two versions of the air step: difference, time
-//   simbench picture [scene|all] [frames]                        pixels drawn differently when sleepers come from the picture
+//   simbench picture [scene|all] [frames]                        pixels drawn differently with sleepers from the picture and on 4 threads
 //   simbench compare [scene|all] [frames]                        elements left, classic and turbo, three runs each
-//   simbench drawhash [scene|all] [frames] [threads]            a digest of the pictures drawn in classic mode
+//   simbench drawhash [scene|all] [frames] [threads]            a digest of the pictures drawn, in all display modes
 //   simbench heat  [scene|all] [frames]                          where the heat went, classic and turbo
 //   simbench save  [scene|all] [directory]                       the scene as a stamp file
 //   simbench same  [scene|all] [frames] [luck]                   pixels where classic and turbo hold different elements
@@ -17,6 +17,7 @@
 #include "Config.h"
 #include "graphics/Graphics.h"
 #include "graphics/Renderer.h"
+#include "gui/game/RenderPreset.h"
 #include "common/String.h"
 #include "common/tpt-rand.h"
 #include "gui/interface/Engine.h"
@@ -423,8 +424,10 @@ int main(int argc, char *argv[])
 				auto quick = draw();
 				ren->findingElement = 0;
 				sim->sleepPicture = false;
+				sim->turboThreads = 1;
 				auto whole = draw();
 				sim->sleepPicture = true;
+				sim->turboThreads = 4;
 				for (size_t k = 0; k < whole.size(); k++)
 				{
 					drawnPixels += whole[k] != 0;
@@ -477,6 +480,13 @@ int main(int argc, char *argv[])
 			{
 				Step(*sim, 1);
 				sim->turboThreads = atoi(arg(4, "0")); // for the drawing only
+				if (f % 5 == 0)
+				{
+					auto &preset = ren->renderModePresets[f / 5 % ren->renderModePresets.size()];
+					ren->SetRenderMode(preset.RenderModes);
+					ren->SetDisplayMode(preset.DisplayModes);
+					ren->SetColourMode(preset.ColourMode);
+				}
 				ren->clearScreen(1.0f);
 				ren->RenderBegin();
 				ren->RenderEnd();
@@ -484,6 +494,7 @@ int main(int argc, char *argv[])
 				for (int k = 0; k < WINDOWW * YRES; k++)
 					digest = (digest ^ ren->vid[k]) * 1099511628211ull;
 			}
+			ren->ResetModes();
 			printf("%-16s pictures %016llx\n", scene.name, digest);
 			fflush(stdout);
 		}

@@ -1,6 +1,8 @@
 #include "Renderer.h"
 
 #include <algorithm>
+#include <atomic>
+#include <climits>
 #ifdef __wasm_simd128__
 # include <wasm_simd128.h>
 #endif
@@ -982,17 +984,159 @@ bool Renderer::DrawSleepers()
 	return true;
 }
 
+namespace
+{
+	// Elements whose graphics function was read and found to look at nothing but the particle (LAVA, ICEI and SNOW:
+	// unless what they are made of has one of its own), to change nothing, and to use only plain pixels, blobs, blur
+	// and glow. Those without a function of their own are fine too.
+	const char *const bandGraphics[] = {
+		"DEFAULT_PT_FIRE", "DEFAULT_PT_PLSM", "DEFAULT_PT_HFLM", "DEFAULT_PT_SMKE", "DEFAULT_PT_LAVA", "DEFAULT_PT_ICEI", "DEFAULT_PT_SNOW",
+		"DEFAULT_PT_SPRK", "DEFAULT_PT_WOOD", "DEFAULT_PT_BRCK", "DEFAULT_PT_COPR", "DEFAULT_PT_ACID", "DEFAULT_PT_DEUT", "DEFAULT_PT_HSWC",
+		"DEFAULT_PT_COAL", "DEFAULT_PT_BCOL", "DEFAULT_PT_PLNT", "DEFAULT_PT_QRTZ", "DEFAULT_PT_PQRT", "DEFAULT_PT_SOIL", "DEFAULT_PT_CLST",
+		"DEFAULT_PT_PCLN", "DEFAULT_PT_PUMP", "DEFAULT_PT_SWCH", "DEFAULT_PT_ROCK", "DEFAULT_PT_NEUT", "DEFAULT_PT_PHOT", "DEFAULT_PT_ELEC",
+	};
+	constexpr int BAND_ROWS = 8 * CELL; // the cells of the fire maps belong to one band each
+	constexpr int BAND_REACH = 5; // of the glow
+	constexpr int BAND_PIECES = 8;
+	constexpr int BAND_MIN = 4000; // particles that make it worth the while
+}
+
+// render_parts on all threads (turbo mode). Returns false when this frame can't be split up (nothing drawn yet).
+bool Renderer::DrawInBands(bool sleepers)
+{
+	if (sim->turboThreads <= 1 || findingElement)
+		return false;
+	auto &builtin = GetElements();
+	static std::vector<char> allowed;
+	if (allowed.empty())
+	{
+		allowed.assign(PT_NUM, 0);
+		for (int t = 1; t < PT_NUM; t++)
+			for (auto *id : bandGraphics)
+				if (builtin[t].Identifier == id)
+					allowed[t] = 1;
+	}
+	// by element: how far it may spread, -1 for those that can't be drawn in bands
+	std::vector<int> reach(PT_NUM, -1);
+	for (int t = 1; t < PT_NUM; t++)
+	{
+		auto &e = sim->elements[t];
+		if (e.Graphics && e.Graphics != &Element::defaultGraphics && !(e.Graphics == builtin[t].Graphics && allowed[t]))
+			continue;
+		reach[t] = BAND_REACH;
+		if (graphicscache[t].isready && !(render_mode & PMODE_BLOB) && !colour_mode)
+		{
+			// what DrawParticles makes of its mode
+			unsigned int mode = graphicscache[t].pixel_mode;
+			if ((mode & FIRE_ADD) && !(render_mode & FIRE_ADD))
+				mode |= PMODE_GLOW;
+			if ((mode & FIRE_BLEND) && !(render_mode & FIRE_BLEND))
+				mode |= PMODE_BLUR;
+			if (!(mode & render_mode & (PMODE_GLOW | PMODE_BLUR | PMODE_BLOB)))
+				reach[t] = 0;
+		}
+	}
+	const int last = sim->parts_lastActiveIndex, bands = (YRES + BAND_ROWS - 1) / BAND_ROWS;
+	if (sleepers)
+	{
+		int toDraw = 0;
+		for (int w = 0; w <= last >> 6; w++)
+			toDraw += __builtin_popcountll(drawn[w]);
+		if (toDraw < BAND_MIN)
+			return false;
+	}
+	else if (sim->NUM_PARTS < BAND_MIN)
+		return false;
+
+	// which particles each band needs, in index order
+	bandLists.resize(size_t(bands) * BAND_PIECES);
+	std::atomic<bool> suitable{ true };
+	sim->TurboRows(BAND_PIECES, [&](int from, int to) {
+		for (int piece = from; piece < to; piece++)
+		{
+			auto *lists = &bandLists[size_t(piece) * bands];
+			for (int band = 0; band < bands; band++)
+				lists[band].clear();
+			const int words = (last >> 6) + 1;
+			for (int w = int(int64_t(words) * piece / BAND_PIECES); w < int(int64_t(words) * (piece + 1) / BAND_PIECES); w++)
+				for (uint64_t bits = sleepers ? drawn[w] : ~uint64_t(0); bits; bits &= bits - 1)
+				{
+					int i = w * 64 + __builtin_ctzll(bits);
+					if (i > last)
+						break;
+					auto &p = sim->parts[i];
+					int t = p.type;
+					if (t <= 0 || t >= PT_NUM)
+						continue;
+					int nx = (int)(p.x + 0.5f), ny = (int)(p.y + 0.5f);
+					if (nx < 0 || ny < 0 || nx >= XRES || ny >= YRES)
+						continue;
+					if (reach[t] < 0)
+					{
+						suitable = false;
+						return;
+					}
+					if ((t == PT_LAVA || t == PT_ICEI || t == PT_SNOW) && p.ctype > 0 && p.ctype < PT_NUM &&
+						(sim->elements[p.ctype].MoltenGraphics || sim->elements[p.ctype].FrozenGraphics))
+					{
+						suitable = false;
+						return;
+					}
+					int first = std::max(0, ny - reach[t]) / BAND_ROWS, end = std::min(YRES - 1, ny + reach[t]) / BAND_ROWS;
+					for (int band = first; band <= end; band++)
+						lists[band].push_back(i);
+				}
+		}
+	});
+	if (!suitable)
+		return false;
+	GlowOps(); // (made when first used)
+	BlurOps();
+	bandCacheable.assign(bands, {});
+	sim->TurboRows(bands, [&](int from, int to) {
+		for (int band = from; band < to; band++)
+		{
+			auto &cacheable = bandCacheable[band];
+			cacheable.assign(PT_NUM, -1);
+			int top = band ? band * BAND_ROWS : INT_MIN, bottom = band + 1 < bands ? (band + 1) * BAND_ROWS : INT_MAX;
+			for (int piece = 0; piece < BAND_PIECES; piece++)
+			{
+				auto &list = bandLists[size_t(piece) * bands + band];
+				DrawParticles<true>(sleepers, list.data(), int(list.size()), top, bottom, &cacheable);
+			}
+		}
+	});
+	// elements that turned out to look the same always
+	for (auto &cacheable : bandCacheable)
+		for (int t = 0; t < PT_NUM; t++)
+			if (cacheable[t] >= 0 && !graphicscache[t].isready)
+				CacheGraphics(t, cacheable[t]);
+	return true;
+}
+
+// Fills graphicscache for an element whose graphics function said that it always gives the same
+void Renderer::CacheGraphics(int t, int i)
+{
+	auto &e = sim->elements[t];
+	auto &p = sim->parts[i];
+	gcache_item c;
+	c.pixel_mode = PMODE_FLAT;
+	c.cola = 255;
+	c.colr = PIXR(e.Colour);
+	c.colg = PIXG(e.Colour);
+	c.colb = PIXB(e.Colour);
+	c.firea = c.firer = c.fireg = c.fireb = 0;
+	if (e.Graphics)
+		e.Graphics(this, &p, (int)(p.x + 0.5f), (int)(p.y + 0.5f), &c.pixel_mode, &c.cola, &c.colr, &c.colg, &c.colb, &c.firea, &c.firer, &c.fireg, &c.fireb);
+	c.isready = 1;
+	graphicscache[t] = c;
+}
+
 void Renderer::render_parts()
 {
-	int deca, decr, decg, decb, cola, colr, colg, colb, firea, firer, fireg, fireb, pixel_mode, q, i, t, nx, ny, x;
-	int orbd[4] = {0, 0, 0, 0}, orbl[4] = {0, 0, 0, 0};
-	float gradv, flicker;
-	Particle * parts;
-	Element *elements;
+	int nx, ny;
 	if(!sim)
 		return;
-	parts = sim->parts;
-	elements = sim->elements.data();
 	if (gridSize)//draws the grid
 	{
 		for (ny=0; ny<YRES; ny++)
@@ -1006,20 +1150,38 @@ void Renderer::render_parts()
 	}
 	foundElements = 0;
 	const bool sleepers = DrawSleepers();
-	for(i = 0; i<=sim->parts_lastActiveIndex; i++) {
-		if (sleepers)
+	if (!DrawInBands(sleepers))
+		DrawParticles<false>(sleepers);
+}
+
+// Draws the particles one by one, in index order. Band: only the ones listed (elements of bandGraphics), and only
+// what lands on the rows from top to bottom; several bands at the same time make the same picture.
+template<bool Band>
+void Renderer::DrawParticles(const bool sleepers, const int *list, int count, const int top, const int bottom, std::vector<int> *cacheable)
+{
+	int deca, decr, decg, decb, cola, colr, colg, colb, firea, firer, fireg, fireb, pixel_mode, q, i, t, nx, ny, x;
+	int orbd[4] = {0, 0, 0, 0}, orbl[4] = {0, 0, 0, 0};
+	float gradv, flicker;
+	Particle *parts = sim->parts;
+	Element *elements = sim->elements.data();
+	auto inBand = [top, bottom](int y0, int y1) {
+		return !Band || (y0 >= top && y1 < bottom);
+	};
+	for(int k = 0; Band ? k < count : k<=sim->parts_lastActiveIndex; k++) {
+		if (!Band && sleepers)
 		{
 			// on to the next one that isn't in the picture yet
-			uint64_t bits = drawn[i >> 6] >> (i & 63);
+			uint64_t bits = drawn[k >> 6] >> (k & 63);
 			if (!bits)
 			{
-				i |= 63;
+				k |= 63;
 				continue;
 			}
-			i += __builtin_ctzll(bits);
-			if (i > sim->parts_lastActiveIndex)
+			k += __builtin_ctzll(bits);
+			if (k > sim->parts_lastActiveIndex)
 				break;
 		}
+		i = Band ? list[k] : k;
 		if (sim->parts[i].type && sim->parts[i].type >= 0 && sim->parts[i].type < PT_NUM) {
 			t = sim->parts[i].type;
 
@@ -1030,6 +1192,9 @@ void Renderer::render_parts()
 				continue;
 			if(TYP(sim->photons[ny][nx]) && !(sim->elements[t].Properties & TYPE_ENERGY) && t!=PT_STKM && t!=PT_STKM2 && t!=PT_FIGH)
 				continue;
+			// the other bands near it draw what it spreads there
+			const bool mine = inBand(ny, ny);
+			bool ready = graphicscache[t].isready;
 
 			//Defaults
 			pixel_mode = 0 | PMODE_FLAT;
@@ -1056,7 +1221,7 @@ void Renderer::render_parts()
 			}
 
 			{
-				if (graphicscache[t].isready)
+				if (ready)
 				{
 					pixel_mode = graphicscache[t].pixel_mode;
 					cola = graphicscache[t].cola;
@@ -1072,6 +1237,11 @@ void Renderer::render_parts()
 				{
 					if (!elements[t].Graphics || (*(elements[t].Graphics))(this, &(sim->parts[i]), nx, ny, &pixel_mode, &cola, &colr, &colg, &colb, &firea, &firer, &fireg, &fireb)) //That's a lot of args, a struct might be better
 					{
+						ready = true;
+						if constexpr (Band)
+							(*cacheable)[t] = i;
+						else
+						{
 						graphicscache[t].isready = 1;
 						graphicscache[t].pixel_mode = pixel_mode;
 						graphicscache[t].cola = cola;
@@ -1082,6 +1252,7 @@ void Renderer::render_parts()
 						graphicscache[t].firer = firer;
 						graphicscache[t].fireg = fireg;
 						graphicscache[t].fireb = fireb;
+						}
 					}
 				}
 				if((elements[t].Properties & PROP_HOT_GLOW) && sim->parts[i].temp>(elements[t].HighTemperature-800.0f))
@@ -1218,7 +1389,7 @@ void Renderer::render_parts()
 
 				// a particle asleep that is a plain pixel goes into the picture (the ones whose colour depends on
 				// more than themselves aren't ready in graphicscache)
-				if (sleepers && pixel_mode == PMODE_FLAT && (graphicscache[t].isready || sim->sleep->types[t].ownColour))
+				if (mine && sleepers && pixel_mode == PMODE_FLAT && (ready || sim->sleep->types[t].ownColour))
 				{
 					size_t at = size_t(ny) * sim->sleep->rowWords + (nx >> 6);
 					uint64_t bit = uint64_t(1) << (nx & 63);
@@ -1229,8 +1400,10 @@ void Renderer::render_parts()
 					}
 				}
 
+				if (!mine && !(pixel_mode & (PMODE_BLOB | PMODE_GLOW | PMODE_BLUR)))
+					continue;
 				//Pixel rendering
-				if (pixel_mode & EFFECT_LINES)
+				if (!Band && (pixel_mode & EFFECT_LINES))
 				{
 					if (t==PT_SOAP)
 					{
@@ -1238,7 +1411,7 @@ void Renderer::render_parts()
 							draw_line(nx, ny, (int)(parts[parts[i].tmp].x+0.5f), (int)(parts[parts[i].tmp].y+0.5f), colr, colg, colb, cola);
 					}
 				}
-				if(pixel_mode & PSPEC_STICKMAN)
+				if(!Band && (pixel_mode & PSPEC_STICKMAN))
 				{
 					int legr, legg, legb;
 					playerst *cplayer;
@@ -1360,23 +1533,31 @@ void Renderer::render_parts()
 						}
 					}
 				}
-				if(pixel_mode & PMODE_FLAT)
+				if(mine && (pixel_mode & PMODE_FLAT))
 				{
 					vid[ny*(VIDXRES)+nx] = PIXRGB(colr,colg,colb);
 				}
-				if(pixel_mode & PMODE_BLEND)
+				if(mine && (pixel_mode & PMODE_BLEND))
 				{
 					blendpixel(nx, ny, colr, colg, colb, cola);
 				}
-				if(pixel_mode & PMODE_ADD)
+				if(mine && (pixel_mode & PMODE_ADD))
 				{
 					addpixel(nx, ny, colr, colg, colb, cola);
 				}
 				if(pixel_mode & PMODE_BLOB)
 				{
-					vid[ny*(VIDXRES)+nx] = PIXRGB(colr,colg,colb);
+					if (mine)
+						vid[ny*(VIDXRES)+nx] = PIXRGB(colr,colg,colb);
 
-					if (nx >= 1 && ny >= 1)
+					if (Band && !inBand(ny - 1, ny + 1))
+					{
+						for (int dy = -1; dy <= 1; dy++)
+							for (int dx = -1; dx <= 1; dx++)
+								if ((dx || dy) && inBand(ny + dy, ny + dy))
+									blendpixel(nx + dx, ny + dy, colr, colg, colb, dx && dy ? 112 : 223);
+					}
+					else if (nx >= 1 && ny >= 1)
 					{
 						pixel *centre = vid + ny*(VIDXRES) + nx;
 						FixedBlend blend(BlobAlpha, colr, colg, colb);
@@ -1409,7 +1590,13 @@ void Renderer::render_parts()
 					const int alphas[3] = { (192*cola)/255, (96*cola)/255, cola1 };
 					// the glow reaches 5 pixels; particles are left of XRES and above YRES, so only the
 					// left and top edges need the clipped path
-					if (nx >= 5 && ny >= 5)
+					if (Band && !inBand(ny - 5, ny + 5))
+					{
+						for (auto &op : GlowOps())
+							if (inBand(ny + op.dy, ny + op.dy))
+								addpixel(nx+op.dx, ny+op.dy, colr, colg, colb, alphas[op.a]);
+					}
+					else if (nx >= 5 && ny >= 5)
 					{
 						pixel *centre = vid + ny*(VIDXRES) + nx;
 						for (auto &op : GlowOps())
@@ -1421,7 +1608,13 @@ void Renderer::render_parts()
 				}
 				if(pixel_mode & PMODE_BLUR)
 				{
-					if (nx >= 3 && ny >= 3)
+					if (Band && !inBand(ny - 3, ny + 3))
+					{
+						for (auto &op : BlurOps())
+							if (inBand(ny + op.dy, ny + op.dy))
+								blendpixel(nx+op.dx, ny+op.dy, colr, colg, colb, BlurAlpha[op.a]);
+					}
+					else if (nx >= 3 && ny >= 3)
 					{
 						pixel *centre = vid + ny*(VIDXRES) + nx;
 						FixedBlend blend(BlurAlpha, colr, colg, colb);
@@ -1432,7 +1625,7 @@ void Renderer::render_parts()
 						for (auto &op : BlurOps())
 							blendpixel(nx+op.dx, ny+op.dy, colr, colg, colb, BlurAlpha[op.a]);
 				}
-				if(pixel_mode & PMODE_SPARK)
+				if(!Band && (pixel_mode & PMODE_SPARK))
 				{
 					flicker = float(random_gen()%20);
 					gradv = 4*sim->parts[i].life + flicker;
@@ -1445,7 +1638,7 @@ void Renderer::render_parts()
 						gradv = gradv/1.5f;
 					}
 				}
-				if(pixel_mode & PMODE_FLARE)
+				if(!Band && (pixel_mode & PMODE_FLARE))
 				{
 					flicker = float(random_gen()%20);
 					gradv = flicker + fabs(parts[i].vx)*17 + fabs(sim->parts[i].vy)*17;
@@ -1467,7 +1660,7 @@ void Renderer::render_parts()
 						gradv = gradv/1.2f;
 					}
 				}
-				if(pixel_mode & PMODE_LFLARE)
+				if(!Band && (pixel_mode & PMODE_LFLARE))
 				{
 					flicker = float(random_gen()%20);
 					gradv = flicker + fabs(parts[i].vx)*17 + fabs(parts[i].vy)*17;
@@ -1489,7 +1682,7 @@ void Renderer::render_parts()
 						gradv = gradv/1.01f;
 					}
 				}
-				if (pixel_mode & EFFECT_GRAVIN)
+				if (!Band && (pixel_mode & EFFECT_GRAVIN))
 				{
 					int nxo = 0;
 					int nyo = 0;
@@ -1507,7 +1700,7 @@ void Renderer::render_parts()
 							addpixel(nx+nxo, ny+nyo, colr, colg, colb, 255-orbd[r]);
 					}
 				}
-				if (pixel_mode & EFFECT_GRAVOUT)
+				if (!Band && (pixel_mode & EFFECT_GRAVOUT))
 				{
 					int nxo = 0;
 					int nyo = 0;
@@ -1525,7 +1718,7 @@ void Renderer::render_parts()
 							addpixel(nx+nxo, ny+nyo, colr, colg, colb, 255-orbd[r]);
 					}
 				}
-				if (pixel_mode & EFFECT_DBGLINES && !(display_mode&DISPLAY_PERS))
+				if (!Band && (pixel_mode & EFFECT_DBGLINES) && !(display_mode&DISPLAY_PERS))
 				{
 					// draw lines connecting wifi/portal channels
 					if (mousePos.X == nx && mousePos.Y == ny && i == ID(sim->pmap[ny][nx]) && debugLines)
@@ -1547,6 +1740,8 @@ void Renderer::render_parts()
 					}
 				}
 				//Fire effects
+				if (!mine)
+					continue;
 				if(firea && (pixel_mode & FIRE_BLEND))
 				{
 					firea /= 2;

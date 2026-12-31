@@ -30,7 +30,7 @@ const char *const turboAllowed[] = {
 	"DEFAULT_PT_CNCT", "DEFAULT_PT_OIL", "DEFAULT_PT_GAS", "DEFAULT_PT_SMKE", "DEFAULT_PT_BRCK",
 	"DEFAULT_PT_DMND", "DEFAULT_PT_INSL", "DEFAULT_PT_METL", "DEFAULT_PT_MWAX", "DEFAULT_PT_WAX",
 	"DEFAULT_PT_LNTG", "DEFAULT_PT_LO2", "DEFAULT_PT_PSCN", "DEFAULT_PT_NSCN", "DEFAULT_PT_ROCK",
-	"DEFAULT_PT_CFLM",
+	"DEFAULT_PT_HFLM",
 	// update read: neighbours within 1 pixel; become SLTW, FIRE (ctype WATR), SAND, STNE; remove FIRE, PLNT
 	"DEFAULT_PT_WATR", "DEFAULT_PT_SLTW", "DEFAULT_PT_DSTW", "DEFAULT_PT_WTRV",
 	// Element_FIRE_update (and its legacy half, and Element_THOR_update for molten THOR): neighbours within 2;
