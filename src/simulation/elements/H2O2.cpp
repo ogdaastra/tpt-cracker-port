@@ -7,7 +7,7 @@ void Element::Element_H2O2() {
 	Name = "H2O2";
 	Colour = PIXPACK(0x2738E6);
 	MenuVisible = 1;
-	MenuSection = SC_LIQUID;
+	MenuSection = SC_SOLUTIONS;
 	Enabled = 1;
 
 	Advection = 0.6f;
