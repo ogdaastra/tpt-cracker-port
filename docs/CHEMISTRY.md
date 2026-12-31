@@ -134,6 +134,12 @@ reason if the test just can't see it. GitHub runs both on every push. A native b
 
 In Lua, `sim.reactions()` gives every reaction as a table.
 
+## The reactions book
+
+The page's **Reactions…** button (`web/book.js`) shows every reaction. `wasm/assemble-dist.sh` writes its data from the
+packs (`chemgen.py book`), so new reactions appear by themselves: the note up to the first `: ` is the title, the rest the
+text. The best ones are listed by title in `packs/highlights.txt`; `check --strict` fails if a line there matches nothing.
+
 ## How it runs
 
 `chemgen.py` writes `ReactionTables.h` during the build. `src/simulation/chem/Reactions.cpp` indexes it once at

@@ -7,7 +7,7 @@ const CACHE = 'tpt-' + VERSION;
 // the page itself; the game binary (single-threaded or threaded, whichever the page uses) is added when
 // the page asks for it, so a visitor never downloads both
 const SHELL = [
-	'./', 'index.html', 'style.css', 'tpt-web.js', 'vendor/gifenc.js', 'build-info.json',
+	'./', 'index.html', 'style.css', 'tpt-web.js', 'book.css', 'book.js', 'reactions.js', 'vendor/gifenc.js', 'build-info.json',
 	'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable-512.png',
 	'LICENSE.txt', 'SOURCE.html', 'THIRD_PARTY_NOTICES.txt',
 ];
