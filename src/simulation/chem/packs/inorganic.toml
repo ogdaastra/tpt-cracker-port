@@ -63,9 +63,9 @@ menu = "metals"
 id = 406
 state = "liquid"
 color = "#C4CCD8"
-desc = "Gallium. Freezes just below 30C. Eats aluminium from the inside."
-freeze = "29.7C"
-temp = "35C"
+desc = "Gallium. Stays liquid well below its melting point. Eats aluminium from the inside."
+freeze = "5C"
+temp = "25C"
 conducts = true
 weight = 88
 heat_conduct = 200
@@ -405,6 +405,7 @@ state = "powder"
 color = "#F0E060"
 desc = "Potassium ferrocyanide, yellow prussiate."
 weight = 72
+hardness = 0
 
 [THIO]
 id = 445
@@ -457,6 +458,7 @@ desc = "Vanadium solution, +5, yellow. Reducing it runs through blue and green t
 freeze = "-10C"
 weight = 33
 menu = "liquids"
+hardness = 0
 
 [VAN4]
 id = 451
@@ -466,6 +468,7 @@ desc = "Vanadium solution, +4, blue."
 freeze = "-10C"
 weight = 33
 menu = "liquids"
+hardness = 0
 
 [VAN3]
 id = 452
@@ -475,6 +478,7 @@ desc = "Vanadium solution, +3, green."
 freeze = "-10C"
 weight = 33
 menu = "liquids"
+hardness = 0
 
 [VAN2]
 id = 453
@@ -484,6 +488,7 @@ desc = "Vanadium solution, +2, violet. Air turns it back."
 freeze = "-10C"
 weight = 33
 menu = "liquids"
+hardness = 0
 
 [CUAM]
 id = 454
