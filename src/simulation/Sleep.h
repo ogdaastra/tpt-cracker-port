@@ -86,6 +86,7 @@ struct SleepState
 	std::vector<SleepPrint> print;
 	std::vector<int> sleeper; // by pixel: the particle asleep there
 	std::vector<int> candidates;
+	std::vector<uint8_t> settled; // by candidate: may sleep
 	// air cells: the range of air a cell's sleepers stay asleep in, and their step on the air's velocity
 	std::vector<float> pvLo, pvHi, vxLo, vxHi, vyLo, vyHi;
 	std::vector<float> cellMul, cellAddX, cellAddY, cellHot;

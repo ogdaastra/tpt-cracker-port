@@ -9,13 +9,31 @@ class RNG : public Singleton<RNG>
 {
 private:
 	uint64_t s[2];
-	uint64_t next();
+	uint64_t next() // xoroshiro128+ by David Blackman and Sebastiano Vigna
+	{
+		auto rotl = [](uint64_t x, int k) { return (x << k) | (x >> (64 - k)); };
+		const uint64_t s0 = s[0];
+		uint64_t s1 = s[1];
+		const uint64_t result = s0 + s1;
+		s1 ^= s0;
+		s[0] = rotl(s0, 55) ^ s1 ^ (s1 << 14); // a, b
+		s[1] = rotl(s1, 36); // c
+		return result;
+	}
 public:
 	unsigned int operator()();
 	unsigned int gen();
 	int between(int lower, int upper);
-	bool chance(int nominator, unsigned int denominator);
-	float uniform01();
+	bool chance(int nominator, unsigned int denominator)
+	{
+		if (nominator < 0)
+			return false;
+		return next() % denominator < static_cast<unsigned int>(nominator);
+	}
+	float uniform01()
+	{
+		return static_cast<float>(next()&0xFFFFFFFF)/(float)0xFFFFFFFF;
+	}
 
 	RNG();
 	void seed(unsigned int sd);

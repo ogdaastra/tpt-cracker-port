@@ -11,8 +11,9 @@
 //   simbench save  [scene|all] [directory]                       the scene as a stamp file
 //   simbench same  [scene|all] [frames] [luck]                   pixels where classic and turbo hold different elements
 //   simbench render [scene|all] [warmup] [frames] [threads,...]  drawing instead of simulating
-// WORLD=WxH in the environment picks the world's size, SEED=n other random numbers. Elements keep state between scenes,
-// so compare scenes with every element in them (zoo) in programs of their own, and over several seeds.
+// WORLD=WxH in the environment picks the world's size, SEED=n other random numbers, QUICK=0 turns the short way of
+// Quick.h off. Elements keep state between scenes, so compare scenes with every element in them (zoo) in programs of
+// their own, and over several seeds.
 #include "Config.h"
 #include "graphics/Graphics.h"
 #include "graphics/Renderer.h"
@@ -352,6 +353,8 @@ int main(int argc, char *argv[])
 	std::string mode = argc > 1 ? argv[1] : "speed", which = argc > 2 ? argv[2] : "all";
 	auto arg = [&](int n, const char *fallback) { return argc > n ? argv[n] : fallback; };
 	auto *sim = new Simulation();
+	if (auto *quick = getenv("QUICK"))
+		sim->quickEnabled = atoi(quick);
 	auto *ren = new Renderer(new Graphics(), sim);
 	for (auto &scene : scenes)
 	{

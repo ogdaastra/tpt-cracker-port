@@ -13,6 +13,7 @@
 
 #include "Particle.h"
 #include "Turbo.h"
+#include "Quick.h"
 #include "Stickman.h"
 #include "WallType.h"
 #include "Sign.h"
@@ -92,8 +93,7 @@ public:
 	// last frame did
 	int turboThreads = 0;
 	bool turboSpecial[PT_NUM] = {};
-	std::vector<unsigned int> turboDone; // turboFrameId for the particles updated in parallel this frame
-	unsigned int turboFrameId = 0;
+	std::vector<uint64_t> turboDone; // a bit for each particle: updated in parallel this frame
 	int turboSerialCount = 0; // particles the last turbo frame updated on one thread
 	struct TurboStats
 	{
@@ -111,6 +111,12 @@ public:
 	bool TurboParticleOk(const Particle &p) const;
 	void TurboUpdateList(const int *list, int count);
 	void TurboFree();
+
+	// The short way through the particle loop, for ordinary particles in turbo mode (Quick.h)
+	bool quickEnabled = true;
+	std::vector<QuickType> quickTypes;
+	unsigned int quickRules = 0; // sleepRules when quickTypes was made
+	void QuickTypes();
 
 	// Settled particles are left out of the frame in turbo mode (Sleep.h, Sleep.cpp)
 	bool sleepEnabled = true;
@@ -161,19 +167,20 @@ public:
 				bits[w + 1] |= mask >> (64 - shift);
 		}
 	}
-	// The next particle awake from k on, or one past the last particle (turbo mode)
-	int NextAwake(int k) const
+	// The next particle awake from k on (and not done, if that is given), or one past the last particle (turbo mode)
+	int NextAwake(int k, const uint64_t *done = nullptr) const
 	{
+		auto awake = [&](int w) { return done ? sleepAwake[w] & ~done[w] : sleepAwake[w]; };
 		int last = parts_lastActiveIndex >> 6;
 		int w = k >> 6;
 		if (w > last)
 			return parts_lastActiveIndex + 1;
-		uint64_t bits = sleepAwake[w] >> (k & 63);
+		uint64_t bits = awake(w) >> (k & 63);
 		if (bits)
 			return k + __builtin_ctzll(bits);
 		while (++w <= last)
-			if (sleepAwake[w])
-				return w * 64 + __builtin_ctzll(sleepAwake[w]);
+			if (uint64_t more = awake(w))
+				return w * 64 + __builtin_ctzll(more);
 		return parts_lastActiveIndex + 1;
 	}
 

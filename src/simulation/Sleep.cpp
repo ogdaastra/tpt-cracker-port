@@ -3,6 +3,7 @@
 // the particles that are awake, and let the ones that have been quiet for long enough fall asleep.
 #include "Simulation.h"
 #include "Sleep.h"
+#include "Quick.h"
 #include "Air.h"
 #include "ElementClasses.h"
 #include "Gravity.h"
@@ -107,16 +108,22 @@ uint32_t Fingerprint(const Particle &p)
 // out |= in and the pixels right beside it, up to reach columns away
 void SpreadSideways(const uint64_t *in, uint64_t *out, int words, int reach)
 {
-	for (int w = 0; w < words; w++)
+	// the whole row a few pixels to the right (left), on top of itself, each time as far as it has spread already
+	uint64_t right[(XRES_MAX + 63) / 64], left[(XRES_MAX + 63) / 64];
+	std::copy(in, in + words, right);
+	std::copy(in, in + words, left);
+	for (int spread = 0, k; spread < reach; spread += k)
 	{
-		uint64_t c = in[w], l = w ? in[w - 1] : 0, r = w + 1 < words ? in[w + 1] : 0;
-		if (!(c | l | r))
-			continue;
-		uint64_t o = c;
-		for (int k = 1; k <= reach; k++)
-			o |= (c << k) | (l >> (64 - k)) | (c >> k) | (r << (64 - k));
-		out[w] |= o;
+		k = std::min(spread + 1, reach - spread);
+		for (int w = words - 1; w > 0; w--)
+			right[w] |= right[w] << k | right[w - 1] >> (64 - k);
+		right[0] |= right[0] << k;
+		for (int w = 0; w < words - 1; w++)
+			left[w] |= left[w] >> k | left[w + 1] << (64 - k);
+		left[words - 1] |= left[words - 1] >> k;
 	}
+	for (int w = 0; w < words; w++)
+		out[w] |= right[w] | left[w];
 }
 
 // out |= in and every pixel within reachX columns and reachY rows of it
@@ -527,7 +534,8 @@ void Simulation::SleepCell(int cx, int cy)
 	st.cellHot[c] = hot;
 	st.cellTemp[c] = conductors ? temps / conductors : -1.0f;
 	st.cellBoil[c] = boil;
-	st.anyHot = st.anyHot || hot != 0;
+	if (hot)
+		__atomic_store_n(&st.anyHot, true, __ATOMIC_RELAXED); // (several cells at a time)
 	st.cellBlocksAir[c] = blocks;
 }
 
@@ -646,6 +654,13 @@ bool Simulation::SleepFrameStart(bool do_life_dec)
 	for (int t : st.farTypes)
 		watch = watch || elementCount[t] > 0;
 
+	// body(from, to) over parts of [0, n), at the same time if there are threads
+	auto inParts = [this](int n, const std::function<void(int, int)> &body) {
+		if (turboThreads > 1 && n >= 64)
+			TurboRows(n, body);
+		else
+			body(0, n);
+	};
 	auto note = [&](int x, int y) {
 		st.changed[y * words + (x >> 6)] |= uint64_t(1) << (x & 63);
 	};
@@ -668,6 +683,18 @@ bool Simulation::SleepFrameStart(bool do_life_dec)
 
 	std::fill(st.wake.begin(), st.wake.end(), 0);
 	Spread(st.changed, st.wake, st.scratch, words, 1, 1);
+	if (st.asleepCount)
+		// the shape around a sleeper decides how much wind it bears
+		for (int cy = 0; cy < ch; cy++)
+			for (int w = 0; w < words; w++)
+			{
+				uint64_t bits = 0;
+				for (int y = cy * CELL; y < cy * CELL + CELL; y++)
+					bits |= st.wake[y * words + w];
+				for (int cx = w * 64 / CELL; bits && cx < cw; cx++, bits >>= CELL)
+					if (bits & ((1 << CELL) - 1))
+						st.cellDirty[cy * cw + cx] = 1;
+			}
 	std::vector<uint64_t> &wide = st.scratch2;
 	std::fill(wide.begin(), wide.end(), 0);
 	Spread(st.changed, wide, st.scratch, words, 32, 2);
@@ -721,14 +748,6 @@ bool Simulation::SleepFrameStart(bool do_life_dec)
 			{
 				if (uint64_t bits = st.asleep[y * words + w] & st.wake[y * words + w])
 					wakeBits(y, w, bits);
-				// the shape around a sleeper decides how much wind it bears
-				if (uint64_t bits = st.changed[y * words + w])
-					ForBits(bits, [&](int b) {
-						int x = w * 64 + b;
-						for (int cy = std::max(0, (y - 1) / CELL); cy <= std::min(ch - 1, (y + 1) / CELL); cy++)
-							for (int cx = std::max(0, (x - 1) / CELL); cx <= std::min(cw - 1, (x + 1) / CELL); cx++)
-								st.cellDirty[cy * cw + cx] = 1;
-					});
 			}
 
 	// where the maps need clearing: anywhere if something may have written to them without saying so
@@ -783,13 +802,26 @@ bool Simulation::SleepFrameStart(bool do_life_dec)
 		}
 
 	// 5. Those that have been quiet for long enough fall asleep
-	for (int i : st.candidates)
+	st.settled.resize(st.candidates.size());
+	inParts(int(st.candidates.size()), [&](int from, int to) {
+		for (int k = from; k < to; k++)
+		{
+			int i = st.candidates[k];
+			auto &p = parts[i];
+			int x = (int)(p.x + 0.5f), y = (int)(p.y + 0.5f);
+			st.settled[k] = !(near[y * words + (x >> 6)] >> (x & 63) & 1) && SleepAllowed(i);
+			if (st.settled[k])
+				st.print[i].print = Fingerprint(p);
+		}
+	});
+	for (size_t k = 0; k < st.candidates.size(); k++)
 	{
+		int i = st.candidates[k];
 		auto &p = parts[i];
 		int x = (int)(p.x + 0.5f), y = (int)(p.y + 0.5f);
 		int w = y * words + (x >> 6);
 		uint64_t bit = uint64_t(1) << (x & 63);
-		if ((near[w] & bit) || !SleepAllowed(i))
+		if (!st.settled[k])
 		{
 			st.quiet[i] = 0; // look again in a while
 			continue;
@@ -808,7 +840,6 @@ bool Simulation::SleepFrameStart(bool do_life_dec)
 		else
 			st.tempShows[w] &= ~bit;
 		st.awake[i >> 6] &= ~(uint64_t(1) << (i & 63));
-		st.print[i].print = Fingerprint(p);
 		st.print[i].temp = p.temp;
 		markCell(x, y);
 		awakeCount--;
@@ -820,13 +851,24 @@ bool Simulation::SleepFrameStart(bool do_life_dec)
 		asleep += __builtin_popcountll(bits);
 	st.asleepCount = asleep;
 	st.awakeCount = awakeCount;
-	for (int cy = 0; cy < ch; cy++)
-		for (int cx = 0; cx < cw; cx++)
-			if (st.cellDirty[cy * cw + cx])
+	inParts(ch, [&](int from, int to) {
+		for (int cy = from; cy < to; cy++)
+		{
+			uint64_t rows[(XRES_MAX + 63) / 64] = {}; // columns with a sleeper in this row of cells
+			for (int y = cy * CELL; y < cy * CELL + CELL; y++)
+				for (int w = 0; w < words; w++)
+					rows[w] |= st.asleep[y * words + w];
+			for (int cx = 0; cx < cw; cx++)
 			{
-				st.cellDirty[cy * cw + cx] = 0;
-				SleepCell(cx, cy);
+				int c = cy * cw + cx;
+				if (!st.cellDirty[c])
+					continue;
+				st.cellDirty[c] = 0;
+				if (st.cellSleepers[c] || (rows[cx * CELL >> 6] >> (cx * CELL & 63) & ((1 << CELL) - 1)))
+					SleepCell(cx, cy);
 			}
+		}
+	});
 	NUM_PARTS = asleep + awakeCount;
 	st.settledView = asleep > 0;
 	return true;
@@ -1046,11 +1088,20 @@ void Simulation::SleepHeat()
 void Simulation::SleepHeatRow(int y, RNG &rng)
 {
 	auto &st = *sleep;
+	const QuickType *types = quickTypes.data();
+	// how much heat a particle holds, 0 if it takes none
+	auto capacityOf = [&](const Particle &q) {
+		auto &type = types[q.type];
+		if (type.heat == QuickType::ORDINARY)
+			return type.heatCapacity;
+		return type.heat == QuickType::INSULATES || IsHeatInsulator(q) ? 0.0f : HeatCapacityOf(q);
+	};
 	auto one = [&](int x) {
 		int i = st.sleeper[y * XRES + x];
 		auto &p = parts[i];
 		auto &s = st.types[p.type];
-		if (IsHeatInsulator(p))
+		float capacity = capacityOf(p);
+		if (!capacity)
 			return;
 		auto &print = st.print[i];
 		if (p.temp > print.maxTemp || p.temp < print.minTemp)
@@ -1083,15 +1134,15 @@ void Simulation::SleepHeatRow(int y, RNG &rng)
 		}
 		Particle *with[8];
 		int n = 0;
-		float capacity = HeatCapacityOf(p), heat = p.temp * capacity, low = p.temp, high = p.temp;
+		float heat = p.temp * capacity, low = p.temp, high = p.temp;
 		for (int ry = -1; ry <= 1; ry++)
 			for (int rx = -1; rx <= 1; rx++)
 				if (int r = (rx || ry) ? pmap[y + ry][x + rx] : 0)
 				{
 					auto &q = parts[ID(r)];
-					if (IsHeatInsulator(q))
+					float hc = capacityOf(q);
+					if (!hc)
 						continue;
-					float hc = HeatCapacityOf(q);
 					capacity += hc;
 					heat += q.temp * hc;
 					low = std::min(low, q.temp);
