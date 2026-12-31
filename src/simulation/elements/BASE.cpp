@@ -1,4 +1,5 @@
 #include "simulation/ElementCommon.h"
+#include "simulation/chem/Reactions.h"
 
 static int update(UPDATE_FUNC_ARGS);
 static int graphics(GRAPHICS_FUNC_ARGS);
@@ -9,7 +10,7 @@ void Element::Element_BASE()
 	Name = "BASE";
 	Colour = PIXPACK(0x5C5CFF);
 	MenuVisible = 1;
-	MenuSection = SC_LIQUID;
+	MenuSection = SC_SOLUTIONS;
 	Enabled = 1;
 
 	Advection = 0.6f;
@@ -57,7 +58,7 @@ static int update(UPDATE_FUNC_ARGS)
 			if (BOUNDS_CHECK && (rx || ry))
 			{
 				r = pmap[y + ry][x + rx];
-				if (!r)
+				if (!r || Reactions::Owned(PT_BASE, TYP(r)))
 					continue;
 				switch (TYP(r))
 				{

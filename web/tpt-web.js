@@ -505,8 +505,8 @@
 		const chip = document.createElement('button');
 		chip.type = 'button';
 		chip.className = 'chip';
-		chip.textContent = tool.name || tool.id;
-		chip.title = tool.desc ? `${tool.name}: ${tool.desc}` : tool.name;
+		chip.textContent = tool.name || tool.id.replace(/^DEFAULT_WL_/, '');
+		chip.title = tool.desc ? `${chip.textContent}: ${tool.desc}` : chip.textContent;
 		chip.dataset.id = tool.id;
 		chip.style.setProperty('--c', tool.color);
 		chip.addEventListener('click', () => selectTool(tool.id, 0));

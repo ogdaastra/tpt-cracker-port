@@ -8,7 +8,7 @@ void Element::Element_CBMB() {
 	Name = "CBMB";
 	Colour = PIXPACK(0x4AD998);
 	MenuVisible = 1;
-	MenuSection = SC_FORCE;
+	MenuSection = SC_EXPLOSIVE;
 	Enabled = 1;
 
 	Advection = 0.6f;

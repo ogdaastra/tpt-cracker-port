@@ -1,0 +1,9 @@
+# Reactions that reactions.lua can't see happen: "pack formula", one a line
+# Nothing changes in total: helium passes through glass
+nuclear HELI + GLAS => none + GLAS + HELI
+# It sparks a conductor that touches, and there is none in the box
+organic HAIR + VULC => HAIR + VULC
+# Soap starts washing the colour off again in the same frame
+organic MILK + SOAP => MILK + SOAP
+# Algae usually breathe the CO2 before it is looked for
+organic ALGE + OIL => ALGE + CO2%50

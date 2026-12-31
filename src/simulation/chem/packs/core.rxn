@@ -1,0 +1,18 @@
+# Groups every pack may use, and a few reactions that show the format (docs/CHEMISTRY.md).
+# A pack may define its own groups in its own file; group names are shared by all packs.
+
+group @water   = WATR DSTW SLTW
+group @purewater = WATR DSTW
+group @alkali  = LITH SODM RBDM CESM
+group @carbon  = COAL BCOL CRBN
+group @flame   = FIRE PLSM CFLM
+group @pgm     = PTNM IRDM
+
+# molten things: LAVA(X) is molten X. One row, three reactions: the group stands for each of its members
+LAVA(GLAS) + @carbon => LAVA(SLCN) + CO2 ; T=1700C.. rate=2% heat=-100 | Carbon strips the oxygen from molten silica: SiO2 + C -> Si + CO2
+# a catalyst has to touch, and is not used up
+H2O2 => DSTW + O2 ; cat=@pgm|LEAD rate=8% heat=+40 | Peroxide splits on platinum metals: 2 H2O2 -> 2 H2O + O2
+# electricity: one of the particles, or one touching them, is sparked
+SLTW => BASE + H2 + CHLR ; cat=GRPH spark rate=20% | Chlor-alkali cell with graphite electrodes: 2 NaCl + 2 H2O -> 2 NaOH + H2 + Cl2
+# light: the photon is absorbed
+H2O2 => DSTW + O2 ; light=uv|violet rate=25% | Ultraviolet light breaks peroxide apart: 2 H2O2 -> 2 H2O + O2

@@ -31,7 +31,7 @@ async function startPaused(page) {
 		return 0`);
 }
 
-const SHOWN_SECTIONS = new Set([...Array(16).keys(), 18, 19, 20, 21, 22]);
+const SHOWN_SECTIONS = new Set([...Array(16).keys(), 18, 19, 20, 21, 22, 23, 24, 25, 26]);
 
 test('every added element exists, is in a menu, and runs without breaking the simulation', async ({ page }) => {
 	test.setTimeout(240_000);
@@ -53,7 +53,7 @@ test('every added element exists, is in a menu, and runs without breaking the si
 	expect(new Set(names).size, 'element names are unique').toBe(names.length);
 	for (const e of info) {
 		expect.soft(e.enabled, `${e.name} enabled`).toBe(1);
-		// sections 0-15 and the port's 18-22 are shown; 16 and 17 are Cracker's hidden menus
+		// sections 0-15 and the port's 18-26 are shown; 16 and 17 are Cracker's hidden menus
 		if (e.visible) expect.soft(SHOWN_SECTIONS.has(e.section), `${e.name} is in a shown menu (section ${e.section})`).toBe(true);
 	}
 	// names from the element list the user asked for

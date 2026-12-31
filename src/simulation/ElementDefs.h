@@ -68,7 +68,10 @@
 #define OLD_PT_WIND 147
 
 // Change this to change the amount of bits used to store type in pmap (and a few elements such as PIPE and CRAY)
-#define PMAPBITS 9
+// 10 is the most there is room for: a particle's index in a world of XRES_MAX x YRES_MAX takes 20 bits, and a Game of
+// Life rule packed above the type (CLNE, CONV, brushes...) takes 21, in an int that must stay positive.
+// Saves say how many bits they were made with (GameSave::pmapbits); Simulation::Load repacks what differs.
+#define PMAPBITS 10
 #define PMAPMASK ((1<<PMAPBITS)-1)
 #define ID(r) ((r)>>PMAPBITS)
 #define TYP(r) ((r)&PMAPMASK)

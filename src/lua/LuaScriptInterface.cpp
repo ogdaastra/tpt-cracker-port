@@ -41,6 +41,7 @@
 #include "common/Platform.h"
 #include "graphics/Graphics.h"
 #include "graphics/Renderer.h"
+#include "simulation/chem/Reactions.h"
 #include "simulation/Air.h"
 #include "simulation/ElementCommon.h"
 #include "simulation/ElementClasses.h"
@@ -922,6 +923,7 @@ void LuaScriptInterface::initSimulationAPI()
 {
 	//Methods
 	struct luaL_Reg simulationAPIMethods [] = {
+		{"reactions", simulation_reactions},
 		{"partNeighbours", simulation_partNeighbours},
 		{"partNeighbors", simulation_partNeighbours},
 		{"partChangeType", simulation_partChangeType},
@@ -1124,6 +1126,71 @@ void LuaScriptInterface::set_map(int x, int y, int width, int height, float valu
 			else if (map == 5)
 				luacon_sim->gravmap[ny*XRES/CELL+nx] = value; //gravx/y don't seem to work, but this does. opposite of tpt
 		}
+}
+
+// sim.reactions(): every reaction of the chemistry packs (docs/CHEMISTRY.md), as tables
+int LuaScriptInterface::simulation_reactions(lua_State *l)
+{
+	auto number = [l](const char *key, double value) {
+		lua_pushnumber(l, value);
+		lua_setfield(l, -2, key);
+	};
+	auto species = [l, number](const char *key, const Reactions::Species *list, int count) {
+		lua_newtable(l);
+		for (int n = 0; n < count; n++)
+		{
+			if (!list[n].type)
+				continue;
+			lua_newtable(l);
+			number("type", list[n].type);
+			number("ctype", list[n].ctype);
+			lua_rawseti(l, -2, n + 1);
+		}
+		lua_setfield(l, -2, key);
+	};
+	lua_newtable(l);
+	int count = 0;
+	for (auto &reaction : Reactions::All())
+	{
+		auto &info = Reactions::Info(reaction);
+		lua_newtable(l);
+		for (auto &text : { std::make_pair("pack", info.pack), std::make_pair("formula", info.formula), std::make_pair("note", info.note) })
+		{
+			lua_pushstring(l, text.second);
+			lua_setfield(l, -2, text.first);
+		}
+		number("row", reaction.info + 1);
+		species("reactants", reaction.reactants, Reactions::MAX_REACTANTS);
+		species("products", reaction.products, Reactions::MAX_REACTANTS); // type -1: stays as it is
+		lua_newtable(l); // percent
+		for (int n = 0; n < Reactions::MAX_REACTANTS; n++)
+		{
+			lua_pushinteger(l, reaction.yields[n]);
+			lua_rawseti(l, -2, n + 1);
+		}
+		lua_setfield(l, -2, "yields");
+		species("extra", reaction.extra, Reactions::MAX_EXTRA);
+		species("catalysts", Reactions::Catalysts(reaction, 0), reaction.catalysts[0].count);
+		species("catalysts2", Reactions::Catalysts(reaction, 1), reaction.catalysts[1].count);
+		number("chance", reaction.chance / Reactions::STRIDE);
+		number("minTemp", reaction.minTemp);
+		number("maxTemp", reaction.maxTemp);
+		number("minPressure", reaction.minPressure);
+		number("maxPressure", reaction.maxPressure);
+		number("heat", reaction.heat);
+		number("setTemp", reaction.setTemp);
+		number("pressure", reaction.pressure);
+		number("hit", reaction.hit);
+		number("light", reaction.light);
+		number("minSpeed", reaction.minSpeed);
+		number("maxSpeed", reaction.maxSpeed);
+		number("flame", reaction.flame);
+		number("tint", reaction.tints[0] ? reaction.tints[0] : reaction.tints[1] ? reaction.tints[1] : reaction.extraTint);
+		number("spark", reaction.spark);
+		number("zap", reaction.zap);
+		lua_rawseti(l, -2, ++count);
+	}
+	return 1;
 }
 
 int LuaScriptInterface::simulation_partNeighbours(lua_State * l)
@@ -3025,6 +3092,10 @@ void LuaScriptInterface::initElementsAPI()
 	SETCONST(l, SC_CHARACTERS);
 	SETCONST(l, SC_CIRCUITS);
 	SETCONST(l, SC_METALS);
+	SETCONST(l, SC_CHEMISTRY);
+	SETCONST(l, SC_SOLUTIONS);
+	SETCONST(l, SC_CARBON);
+	SETCONST(l, SC_MINERALS);
 
 	//Element identifiers
 	for(int i = 0; i < PT_NUM; i++)

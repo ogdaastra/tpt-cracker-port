@@ -28,6 +28,7 @@ subdir('mvsd')
 subdir('circuits')
 subdir('magnetics')
 
+subdir('chem')
 subdir('elements')
 subdir('simtools')
 

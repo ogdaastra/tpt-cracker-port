@@ -1,0 +1,405 @@
+# New elements of the nuclear pack. Ids 600-699 (see docs/CHEMISTRY.md).
+
+[D2]
+id = 600
+state = "gas"
+color = "#6C8CFF"
+desc = "Deuterium gas. Heavy hydrogen, the easy half of fusion fuel."
+condense = "23.7K"
+freeze = "18.7K"
+weight = 1
+diffusion = 2.0
+neutron_pass = true
+menu = "gases"
+
+[TRIT]
+id = 601
+state = "gas"
+color = "#7FE0C8"
+desc = "Tritium. Radioactive hydrogen, fuses with D2, slowly turns into HE3."
+condense = "25K"
+freeze = "20.6K"
+weight = 1
+diffusion = 1.8
+radioactive = true
+neutron_pass = true
+menu = "radioactive"
+
+[HE3]
+id = 602
+state = "gas"
+color = "#E8D8A0"
+desc = "Helium-3. Catches neutrons, burns cleanly in fusion, chills LHEL."
+condense = "3.2K"
+weight = 1
+diffusion = 2.0
+gravity = -0.1
+neutron_pass = true
+menu = "gases"
+
+[HELI]
+id = 603
+state = "gas"
+color = "#F2E6C0"
+desc = "Helium. Rises, never burns, turns into LHEL below 4.2 K."
+condense = ["4.2K", "LHEL"]
+weight = 1
+diffusion = 2.2
+gravity = -0.15
+menu = "gases"
+
+[LHEL]
+id = 604
+state = "liquid"
+color = "#DDEEFF"
+desc = "Liquid helium. The coldest coolant, boils with a rush of gas."
+boil = ["4.4K", "HELI"]
+temp = "1.8K"
+weight = 5
+heat_conduct = 8
+menu = "liquids"
+
+[LHYD]
+id = 605
+state = "liquid"
+color = "#A8C4FF"
+desc = "Liquid hydrogen. Rocket fuel at -253 C, slows neutrons."
+boil = ["20.4K", "H2"]
+temp = "17K"
+weight = 4
+neutron_pass = true
+menu = "liquids"
+
+[MTHY]
+id = 606
+state = "metal"
+color = "#B9BED6"
+desc = "Metallic hydrogen. Needs crushing pressure, bursts when released."
+temp = "500K"
+weight = 100
+menu = "special"
+
+[ALPH]
+id = 607
+state = "ray"
+color = "#FFB347"
+desc = "Alpha particle. Short range, transmutes light elements."
+life = 90
+speed = 2.5
+menu = "radioactive"
+
+[MUON]
+id = 608
+state = "ray"
+color = "#C77DFF"
+desc = "Muon. A heavy electron that can cause fusion in cold gas."
+life = 400
+speed = 3.5
+penetrates = true
+menu = "radioactive"
+
+[LID]
+id = 609
+state = "powder"
+color = "#C9D2E0"
+desc = "Lithium deuteride. Dry thermonuclear fuel, hates water."
+weight = 35
+neutron_pass = true
+menu = "explosives"
+
+[BERY]
+id = 610
+state = "metal"
+color = "#A9B7B0"
+desc = "Beryllium. Multiplies and slows neutrons, gives them off near alphas."
+melt = "1287C"
+neutron_pass = true
+hardness = 6
+menu = "metals"
+
+[BORN]
+id = 611
+state = "powder"
+color = "#4A3B32"
+desc = "Boron. Swallows neutrons, stops chain reactions."
+melt = "2076C"
+weight = 60
+neutron_pass = true
+menu = "powders"
+
+[CADM]
+id = 612
+state = "metal"
+color = "#BFC7D1"
+desc = "Cadmium. Control rods that stop slow neutrons, melts early."
+melt = "321C"
+neutron_pass = true
+hardness = 10
+menu = "metals"
+
+[GADO]
+id = 613
+state = "metal"
+color = "#C4C1B4"
+desc = "Gadolinium. The best neutron catcher, cools when demagnetised."
+melt = "1312C"
+neutron_pass = true
+hardness = 8
+menu = "metals"
+
+[ZIRC]
+id = 614
+state = "metal"
+color = "#B5BAB9"
+desc = "Zirconium. Fuel cladding, makes hydrogen in very hot steam."
+melt = "1855C"
+neutron_pass = true
+hardness = 2
+menu = "metals"
+
+[UO2]
+id = 615
+state = "solid"
+color = "#3B3A30"
+desc = "Uranium dioxide. Reactor fuel pellets, needs slow neutrons."
+hardness = 0
+heat_conduct = 60
+radioactive = true
+neutron_pass = true
+menu = "radioactive"
+
+[UF6]
+id = 616
+state = "gas"
+color = "#E9EFC8"
+desc = "Uranium hexafluoride. Heavy gas used for enrichment."
+temp = "70C"
+weight = 45
+gravity = 0.25
+diffusion = 0.4
+deadly = true
+radioactive = true
+neutron_pass = true
+menu = "radioactive"
+
+[U233]
+id = 617
+state = "powder"
+color = "#9AA53A"
+desc = "Uranium-233. Bred from THOR, splits with any neutron."
+weight = 90
+meltable = 0
+radioactive = true
+neutron_pass = true
+menu = "radioactive"
+
+[NEPT]
+id = 618
+state = "powder"
+color = "#6E7F8C"
+desc = "Neptunium. The step between URAN and PLUT."
+melt = "644C"
+weight = 91
+radioactive = true
+neutron_pass = true
+menu = "radioactive"
+
+[AMER]
+id = 619
+state = "powder"
+color = "#D3C8D8"
+desc = "Americium. Alpha source found in smoke detectors."
+melt = "1176C"
+weight = 85
+radioactive = true
+neutron_pass = true
+menu = "radioactive"
+
+[CALF]
+id = 620
+state = "powder"
+color = "#E6B8A2"
+desc = "Californium. Spits out neutrons without being asked."
+melt = "900C"
+weight = 88
+deadly = true
+radioactive = true
+neutron_pass = true
+menu = "radioactive"
+
+[TCHN]
+id = 621
+state = "powder"
+color = "#A6A9AD"
+desc = "Technetium. No stable form exists, stops steel from rusting."
+melt = "2157C"
+weight = 82
+radioactive = true
+neutron_pass = true
+menu = "radioactive"
+
+[RADM]
+id = 622
+state = "powder"
+color = "#D8F5E1"
+desc = "Radium. Warm to the touch, gives off RADN and alphas."
+melt = "700C"
+temp = "45C"
+weight = 70
+deadly = true
+radioactive = true
+neutron_pass = true
+menu = "radioactive"
+
+[XENN]
+id = 623
+state = "gas"
+color = "#9FB8E8"
+desc = "Xenon. Smothers reactors, lases, drives ion engines."
+condense = "165K"
+freeze = "161K"
+weight = 20
+gravity = 0.12
+diffusion = 0.5
+neutron_pass = true
+menu = "gases"
+
+[FPRD]
+id = 624
+state = "powder"
+color = "#8A6B3F"
+desc = "Fission products. Hot ash of split atoms, slowly sorts itself out."
+temp = "300C"
+weight = 80
+deadly = true
+radioactive = true
+neutron_pass = true
+menu = "radioactive"
+
+[CORM]
+id = 625
+state = "liquid"
+color = "#FF7A1A"
+desc = "Corium. Molten reactor core that eats steel and concrete."
+temp = "2600C"
+weight = 96
+advection = 0.1
+deadly = true
+glows_hot = true
+radioactive = true
+neutron_pass = true
+menu = "radioactive"
+
+[FLIB]
+id = 626
+state = "liquid"
+color = "#BFEFE6"
+desc = "FLiBe. Molten fluoride salt coolant, breeds tritium."
+freeze = "459C"
+temp = "650C"
+weight = 45
+neutron_pass = true
+menu = "liquids"
+
+[LBE]
+id = 627
+state = "liquid"
+color = "#8D8FA0"
+desc = "Lead-bismuth. Liquid metal coolant that slowly makes POLO."
+temp = "300C"
+weight = 93
+conducts = true
+heat_conduct = 200
+neutron_pass = true
+menu = "liquids"
+
+[SCNT]
+id = 628
+state = "solid"
+color = "#C8FFE0"
+desc = "Scintillator. Flashes when any radiation hits it."
+melt = "850C"
+neutron_pass = true
+menu = "sensors"
+
+[PALD]
+id = 629
+state = "metal"
+color = "#D9D4CC"
+desc = "Palladium. Soaks up hydrogen, joins it with oxygen without flame."
+melt = "1555C"
+hardness = 3
+neutron_pass = true
+menu = "metals"
+
+[YBCO]
+id = 630
+state = "metal"
+color = "#22252B"
+desc = "YBCO. Ceramic superconductor, keep it colder than LN2."
+hardness = 15
+heat_conduct = 40
+menu = "electronics"
+
+[BOSE]
+id = 631
+state = "liquid"
+color = "#6A5BFF"
+desc = "Bose-Einstein condensate. Thousands of atoms acting as one."
+temp = "0.0001K"
+weight = 3
+heat_conduct = 40
+menu = "special"
+
+[ICE7]
+id = 632
+state = "solid"
+color = "#A7D3E8"
+desc = "Ice VII. Water squeezed solid, stays frozen even when hot."
+temp = "350K"
+neutron_pass = true
+menu = "special"
+
+[CBNT]
+id = 633
+state = "solid"
+color = "#C79A3B"
+desc = "Cubic boron nitride. Nearly as hard as diamond, survives hot iron."
+hardness = 0
+neutron_pass = true
+menu = "solids"
+
+[CGN]
+id = 634
+state = "solid"
+color = "#D9ECFF"
+desc = "Polymeric nitrogen. Five times TNT, and the smoke is air."
+menu = "explosives"
+
+[RDO2]
+id = 635
+state = "solid"
+color = "#8E1B1B"
+desc = "Red oxygen. Eight-atom clusters that only exist under pressure."
+hardness = 0
+menu = "special"
+
+[TRNT]
+id = 636
+state = "solid"
+color = "#7DAE8B"
+desc = "Trinitite. Glass left behind by a nuclear fireball."
+melt = "1500C"
+neutron_pass = true
+menu = "minerals"
+
+[FOOF]
+id = 637
+state = "liquid"
+color = "#E8622C"
+desc = "Dioxygen difluoride. Explodes with nearly everything, even ice."
+freeze = "119K"
+temp = "140K"
+weight = 28
+deadly = true
+menu = "explosives"
