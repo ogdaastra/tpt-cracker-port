@@ -126,7 +126,7 @@ RUBR + LAVA(SUFR) => VULC + VULC ; T=140C.. rate=8% heat=+8 | Goodyear's vulcani
 RUBR + @curdler => VULC%50 + @curdler ; T=..60C rate=5% tint1=#F4EFD8 | Acid curdles latex like milk
 RUBR + AMNA => RUBR + none ; rate=10% heat=-1 tint1=#FDFBF0 | A little ammonia keeps latex runny on its way from the plantation
 RUBR + CHLR => BAKE + ACID ; T=50C.. rate=5% tint1=#E8D8B8 | Chlorinated rubber sets hard, used in ship paint
-VULC + @flame => VULC%60 + @flame + SMKE*3 + SO2%40 ; T=250C.. rate=3% heat=+60 flame=#D05010 optional | Tyre fires burn for months in thick smoke
+VULC + @flame => VULC%60 + @flame + SO2%40 + SMKE*2 ; T=250C.. rate=3% heat=+20 flame=#D05010 optional | Tyre fires burn for months in thick smoke
 VULC => OIL + CRBN + GAS%50 ; T=450C.. rate=2% heat=-20 | Tyre pyrolysis turns rubber back into oil and carbon black
 VULC => BRKN(VULC) ; T=..-70C P=2.. rate=25% | Below its glass transition rubber shatters like a plate
 VULC + BCTR => RUBR + BCTR ; T=25C..45C rate=0.3% | Some bacteria eat the sulfur bridges and make old rubber sticky again
