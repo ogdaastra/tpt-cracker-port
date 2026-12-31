@@ -6,7 +6,7 @@ import { createHash } from 'node:crypto';
 import * as h from './helpers.mjs';
 
 const results = { scenes: {} };
-test.afterAll(() => h.writeArtifact('turbo.json', results));
+test.afterEach(() => h.writeArtifact('turbo.json', results));
 
 const call = (page, name, ret, types, args) =>
 	page.evaluate(([n, r, t, a]) => window.tptPage.module.ccall(n, r, t, a), [name, ret, types, args]);
@@ -92,13 +92,14 @@ async function runScene(page, scene, threads) {
 	return { ...(await stateHash(page)), turboFrames: after.frames - before.frames, last: after, specialTouched: after.specialTouched - before.specialTouched };
 }
 
-test('turbo: the same result on one thread and on four, run after run; special particles never changed in parallel', async ({ page }) => {
+for (const scene of Object.keys(SCENES)) {
+test(`turbo, ${scene}: the same result on one thread and on four, run after run; special particles never changed in parallel`, async ({ page }) => {
 	test.skip(!!process.env.TPT_START_PATH, 'file:// pages are never cross-origin isolated: no threads');
 	test.setTimeout(600_000);
 	const log = h.collect(page);
 	await h.openGame(page);
 	expect(await page.evaluate(() => crossOriginIsolated), 'the threaded build').toBe(true);
-	for (const scene of Object.keys(SCENES)) {
+	{
 		const one = await runScene(page, scene, 1);
 		const four = await runScene(page, scene, 4);
 		const again = await runScene(page, scene, 4);
@@ -111,11 +112,12 @@ test('turbo: the same result on one thread and on four, run after run; special p
 			expect(r.specialTouched, `${scene}: no special particle changed in parallel`).toBe(0);
 	}
 	// the scene with SOAP, sparks, a detector wall, a time field, photons and a stick figure also kept some on one thread
-	expect(results.scenes.mixed.four.last.serial).toBeGreaterThan(0);
+	if (scene === 'mixed') expect(results.scenes.mixed.four.last.serial).toBeGreaterThan(0);
 	await h.expectNoUnexplainedErrors(log);
 });
+}
 
-test('turbo: nothing lost or doubled, a big world runs faster, off gives back the classic simulation', async ({ page }) => {
+test('@quiet turbo: nothing lost or doubled, a big world runs faster, off gives back the classic simulation', async ({ page }) => {
 	test.skip(!!process.env.TPT_START_PATH, 'file:// pages are never cross-origin isolated: no threads');
 	test.setTimeout(300_000);
 	await h.openGame(page, { query: 'world=916x576x1' });
