@@ -105,7 +105,7 @@ color = "#C9D2E0"
 desc = "Lithium deuteride. Dry thermonuclear fuel, hates water."
 weight = 35
 neutron_pass = true
-menu = "radioactive"
+menu = "explosives"
 
 [BERY]
 id = 610
@@ -320,7 +320,7 @@ color = "#C8FFE0"
 desc = "Scintillator. Flashes when any radiation hits it."
 melt = "850C"
 neutron_pass = true
-menu = "radioactive"
+menu = "sensors"
 
 [PALD]
 id = 629
@@ -391,7 +391,7 @@ color = "#7DAE8B"
 desc = "Trinitite. Glass left behind by a nuclear fireball."
 melt = "1500C"
 neutron_pass = true
-menu = "radioactive"
+menu = "minerals"
 
 [FOOF]
 id = 637
