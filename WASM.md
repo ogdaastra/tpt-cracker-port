@@ -42,11 +42,17 @@ same versions via `git clone` / checksummed tarballs. The native desktop build i
 
 ```sh
 cd tests/browser && npm ci && npx playwright install chromium
-npx playwright test                                   # serves dist/ on 127.0.0.1:8765
-TPT_BASE_URL=https://<deployment>/ npx playwright test   # against a deployment
+npm test                                              # everything; serves dist/ on 127.0.0.1:8765
+npx playwright test app.spec.mjs                      # one file
+TPT_BASE_URL=https://<deployment>/ npm test           # against a deployment
 ```
 
-The suite drives the game through its own UI (mouse, keyboard, the in-game Lua console) and saves
+Tests run side by side, one per core. While a test waits (`waitFrames`, `waitGame`), `clock.mjs` skips the game's
+sleeps between frames: the game runs exactly the frames it would have, without the waiting. Tests that compare
+speeds measure over real time and are marked `@quiet`; `npm test` runs those last, one at a time. To look into a
+failure, run that test with `--trace on`.
+
+The suite drives the game through its own UI (mouse, keyboard) and its Lua and saves
 screenshots and measurements to `artifacts/browser/`. `added-elements.spec.mjs` covers the added elements,
 `categories.spec.mjs` the split menus and the page's element browser, `heat-pipe.spec.mjs` heat pipes, `record.spec.mjs` video/GIF recording and screenshots, `ultimata-tools.spec.mjs` Ultimata's tools and field switches, `threads.spec.mjs` the threaded build and its fallback, `upstream-fixes.spec.mjs` fixes and physics from newer TPT, `challenges.spec.mjs` challenge mode (every reference solution wins, doing nothing never does, one challenge played by hand, ink budget, locks, saved stars), `render.spec.mjs` that the display modes draw the same pixels as before the renderer was sped up, `app.spec.mjs` the installable app (manifest, offline start, update banner), `gallery.spec.mjs` the "My saves" gallery (thumbnails, search, sort, rename, delete, open, stamps, reload). `fps.spec.mjs` the speed and drawing caps in the Simulation options (set, measured, kept after reload), `sound.spec.mjs` the sound effects (off by default, every kind plays and isn't silent, volume, kept after reload), `rewind.spec.mjs` rewinding (a moment 10 s back comes back exactly, resume, back to now, Shift+Backspace, off), `touch.spec.mjs` phones and tablets (one finger draws, pinch and pan don't, taps land under the finger when zoomed, the touch bar), `undo.spec.mjs` deep undo (60 strokes undone to an empty screen and redone exactly, the memory cap), `tilt.spec.mjs` tilt to pour (direction from the sensor angles, sand pours both ways, shake, gravity restored). `TPT_BROWSER_CHANNEL=msedge` uses an installed Edge.
 
@@ -85,9 +91,10 @@ VERCEL_TOKEN=... ./wasm/deploy-vercel.sh          # preview, prints the URL
 VERCEL_TOKEN=... ./wasm/deploy-vercel.sh --prod   # production
 ```
 
-CI (`.github/workflows/wasm.yml`) builds from scratch, validates the binary, runs the browser tests,
-and, when the repository has a `VERCEL_TOKEN` secret, deploys a preview and reruns the tests against
-it. Production only on a manual run with `production: true`.
+CI (`.github/workflows/wasm.yml`) builds both variants (reusing the SDK, the dependencies and compiled files whose
+sources have not changed), validates them, runs the browser tests over HTTP and from the offline ZIP on several
+machines. Only a run started by hand deploys: a preview, which the tests are then rerun against, and production with
+`production: true` (needs the `VERCEL_TOKEN` secret).
 
 ## Offline
 

@@ -5,7 +5,7 @@ import { test, expect } from '@playwright/test';
 import * as h from './helpers.mjs';
 
 const results = { sizes: {} };
-test.afterAll(() => h.writeArtifact('world.json', results));
+test.afterEach(() => h.writeArtifact('world.json', results));
 
 const lua = (page, expr) => h.loopLua(page, expr);
 const canvasSize = (page) => page.evaluate(() => [document.querySelector('#canvas').width, document.querySelector('#canvas').height]);
