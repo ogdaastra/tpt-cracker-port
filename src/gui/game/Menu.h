@@ -37,6 +37,7 @@ public:
 
 	void AddTool(Tool * tool_);
 	void ClearTools();
+	void SortElements();
 };
 
 

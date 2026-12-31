@@ -11,7 +11,7 @@ void Element::Element_TRBN() {
 	Name = "TRBN";
 	Colour = PIXPACK(0xDDDDDD);
 	MenuVisible = 1;
-	MenuSection = SC_SENSOR;
+	MenuSection = SC_ELEC;
 	Enabled = 1;
 
 	Advection = 0.0f;
