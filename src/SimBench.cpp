@@ -229,6 +229,25 @@ const std::vector<Scene> scenes = {
 		Put(sim, 20, 195, 590, 195, PT_FIRE, 4);
 		Put(sim, 100, 100, 140, 140, PT_PLSM);
 	} },
+	{ "magnets", [](Simulation &sim) { // electromagnets on PSCN, on NSCN and on both, among metal powder, plates and light
+		sim.SetEdgeMode(1);
+		int emgt = sim.GetParticleType("EMGT");
+		for (int n = 0; n < 6; n++)
+		{
+			int x = 60 + n % 3 * 200, y = 100 + n / 3 * 160;
+			for (int k = 0; k < 5; k++)
+				Put(sim, x, y + k * 4, x + 59, y + k * 4 + 1, emgt); // a coil of five bars
+			Put(sim, x - 2, y, x - 1, y + 17, emgt);
+			if (n % 3 != 1)
+				Put(sim, x + 60, y, x + 60, y + 8, PT_PSCN);
+			if (n % 3 != 0)
+				Put(sim, x + 60, y + 9, x + 60, y + 17, PT_NSCN);
+			Put(sim, x + 62, y, x + 62, y + 17, PT_BTRY);
+			Put(sim, x, y - 30, x + 59, y - 20, PT_BRMT);
+			Put(sim, x, y + 30, x + 59, y + 32, PT_METL);
+			Put(sim, x, y - 12, x + 59, y - 12, PT_PHOT, 3);
+		}
+	} },
 	{ "zoo", [](Simulation &sim) { // a patch of every element, on sand
 		sim.SetEdgeMode(1);
 		int n = 0;

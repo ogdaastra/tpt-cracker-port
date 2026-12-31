@@ -55,6 +55,7 @@
 #include "lua/LuaScriptHelper.h"
 #endif
 
+void Element_MGNT_fields(Simulation *sim);
 extern int Element_PPIP_ppip_changed;
 extern int Element_LOLZ_RuleTable[9][9];
 extern int Element_LOLZ_lolz[XRES_MAX/9][YRES_MAX/9];
@@ -4020,6 +4021,8 @@ void Simulation::UpdateParticles(int start, int end)
 	CIRCUITS::update_all_circuits();
 
 	Reactions::BeginFrame(this);
+	if (start == 0)
+		Element_MGNT_fields(this);
 	bool wholeFrame = start == 0 && end >= NPART - 1;
 	if (sleep && wholeFrame)
 	{
