@@ -1,1 +1,473 @@
 # Reactions of the organic pack (see docs/CHEMISTRY.md).
+
+group @germs = BCTR YEST
+group @mild = VNGR CTRC
+group @coldwater = WATR DSTW
+group @curdler = ACID VNGR CTRC
+group @greens = PLNT VINE
+
+# --- Benzene, phenol, aniline
+BENZ + @flame => FIRE + @flame + CRBN%40 + SMKE ; rate=20% heat=+150 flame=#FFB040 | Benzene burns yellow and rains soot, because it has as much carbon as hydrogen: 2 C6H6 + 15 O2 -> 12 CO2 + 6 H2O at best
+BENZ + H2 => MWAX ; cat=@pgm T=150C.. P=3.. heat=+60 | Hydrogen adds to the ring on platinum and leaves a waxy cycloalkane: C6H6 + 3 H2 -> C6H12
+BENZ + H2O2 => PHNL + WATR ; cat=RUST|BRMT|IRON T=..60C rate=3% heat=+10 optional | Fenton's reagent puts an OH on the ring: C6H6 + H2O2 -> C6H5OH + H2O, with iron
+BENZ + ETYL => STYR + H2 ; cat=ACID|VITR T=120C.. rate=4% optional | Friedel-Crafts ethylation, then loss of hydrogen: C6H6 + C2H4 -> C6H5C2H3 + H2
+BENZ + OZON => OXAL + O2 ; rate=1% heat=+30 optional | Ozone cuts the ring into two-carbon pieces, which once proved where its double bonds are
+BENZ + AMNA => ANLN + H2 ; cat=@pgm T=300C.. rate=2% | Direct amination on platinum: C6H6 + NH3 -> C6H5NH2 + H2
+BENZ + BRMN => CARM + ACID ; cat=IRON rate=3% heat=+25 optional | Bromine only touches benzene when iron helps: C6H6 + Br2 -> C6H5Br + HBr
+BENZ + HNO3 => ANLN + WATR ; cat=TIN T=40C.. rate=3% heat=+40 optional | Nitrate the ring, then tin reduces it: the classic two-step road to aniline
+PHNL + FRML => BAKE + WTRV ; cat=ACID|VITR T=70C.. rate=8% heat=+40 optional | Novolac cure, Bakelite's acid route: phenol + formaldehyde -> resin + water
+PHNL + FRML => BAKE + WATR ; cat=BASE T=40C.. rate=2% heat=+15 tint1=#C8762A | Resole cure in base gives clear orange Catalin instead of dark Bakelite
+PHNL + BRMN => SNOW + ACID ; rate=20% optional | The orange vanishes and white tribromophenol snows down: C6H5OH + 3 Br2 -> C6H2Br3OH + 3 HBr
+PHNL + FECL => PHNL + none ; rate=20% tint1=#5A1E96 optional | Iron(III) chloride turns phenol deep violet, a school laboratory test
+PHNL + O2 => PHNL + none ; T=20C.. rate=0.5% tint1=#D9707A | Old phenol blushes pink as air turns traces of it into quinones
+PHNL + ACTN => BAKE + WATR ; cat=ACID|VITR T=50C.. rate=3% heat=+15 tint1=#F2EAD0 optional | Two phenols and an acetone make bisphenol A, the start of clear resins: 2 C6H5OH + C3H6O -> C15H16O2 + H2O
+PHNL + BCTR => PHNL + DYST ; rate=8% | Carbolic acid: Lister's first antiseptic bursts bacteria
+PHNL + PRTN => PHNL + GELT ; rate=5% tint1=#F4EDE4 | Phenol unfolds protein on contact, turning clear egg white milky
+PHNL + H2 => MWAX ; cat=@pgm T=120C.. P=5.. | Hydrogenation to cyclohexanol, the first step towards nylon
+PHNL + @alkali => BASE + @alkali%50 + H2 ; rate=5% heat=+20 | Phenol is acidic enough to give up hydrogen to alkali metals: 2 PhOH + 2 Na -> 2 PhONa + H2
+ANLN + HNO3 => AZOD + WATR ; T=..5C rate=8% heat=+4 optional | Diazotisation: keep it ice cold and you get dye, let it warm and you get tar
+ANLN + HNO3 => CRBN + N2 + SMKE*3 + CRBN ; T=25C.. rate=8% heat=+90 press=+1 optional | Warm nitroaniline froths up into a towering black foam snake
+ANLN + KMNO => ANLN + none ; T=..60C rate=8% tint1=#8E4585 optional | Perkin was after malaria medicine in 1856 and got mauve, the first synthetic dye
+ANLN + H2O2 => PANI + WATR ; cat=ACID|VITR T=..40C rate=8% heat=+8 optional | Aniline chains up into green conducting polymer: n C6H5NH2 + n H2O2 -> (C6H4NH)n + 2n H2O
+ANLN + CHLR => ANLN + none ; T=..50C rate=10% tint1=#6A2C91 | Runge's test of 1834: bleach turns aniline purple
+ANLN + AZOD => AZOD + AZOD ; cat=ACID|VITR T=..30C rate=4% heat=+4 optional | Azo coupling spreads the colour through the oil: aniline yellow
+ANLN + FRML => ISOC + WTRV ; cat=ACID|VITR T=80C.. rate=4% optional | The first steps on the road to polyurethane: aniline and formaldehyde join up
+ANLN + O2 => ANLN + none ; rate=0.3% tint1=#5A3210 | Bottled aniline slowly goes brown in air
+ANLN + LAVA(SUFR) => INDG + H2S ; T=180C.. rate=3% optional | Baking aniline with sulfur gives stinking gas and the deep blue sulfur dyes used on jeans
+ANLN + GLYC => CARM + WTRV ; cat=ACID|VITR T=140C.. rate=3% heat=+35 press=+0.3 optional | Skraup's quinoline synthesis, famous for running out of control
+ANLN => CRBN + AMNA ; T=650C.. rate=3% | Aniline cracks to carbon and ammonia
+
+# --- Dyes and indicators
+AZOD + PHNL => AZOD + AZOD ; cat=BASE T=..15C rate=10% | Azo coupling with phenol in cold base gives an instant orange-red bloom
+AZOD + VITC => ANLN + N2 ; T=60C.. rate=2% | Reduction snaps the N=N bond and the colour with it
+AZOD => AZOD ; light=blue|violet rate=25% tint1=#FFD21E | Azobenzene flips from straight to bent when lit and changes shade
+AZOD + OZON => FRML + N2 ; rate=8% optional | Ozone bleaches dye works waste water by splitting azo bonds
+AZOD + BCTR => ANLN + BCTR ; T=25C..45C rate=1% | Bacteria without air eat azo dyes back to aniline
+AZOD + CHLR => SALT ; rate=6% | Bleach kills azo dyes for good
+AZOD + TIN => ANLN + TIN ; cat=ACID|VITR T=50C.. rate=3% optional | Tin and acid cut the dye in two and the orange drains away
+INDG + VITC => INDG + none ; cat=BASE T=40C.. rate=10% tint1=#C9CF45 | The dyer's vat: indigo must lose its blue and turn yellow-green to dissolve
+INDG + O2 => INDG + none ; cat=BASE|PAPR|HAIR rate=10% tint1=#2B2F8F | Lift the cloth from the vat and air brings the blue back
+INDG + BCTR => INDG + BCTR ; cat=SLIM T=35C..55C rate=2% tint1=#B8C24A optional | Woad vats were fermented: bacteria reduce the dye instead of a chemical
+INDG + OZON => SNOW + O2 ; rate=15% optional | Ozone cuts indigo into colourless isatin, which is how ozone is measured
+INDG + CHLR => none + ACID%50 ; rate=8% | Chlorine bleaches denim by breaking the indigo molecule
+INDG + VITR => INDG + VITR ; T=60C.. rate=5% tint1=#1040C0 optional | Hot sulfuric acid makes indigo soluble: indigo carmine, food blue E132
+INDG => FOG ; T=390C.. rate=4% tint1=#7A1FA0 | Indigo skips melting and rises as a violet vapour
+MBLU + SWTR => MBLU + SWTR ; T=20C.. rate=1% tint1=#E8F0F8 | Blue bottle: while the bottle stands, sugar strips the dye of its blue
+MBLU + O2 => MBLU + none ; rate=15% tint1=#1F4FD8 | Blue bottle: shake oxygen in and the blue returns
+MBLU + VITC => MBLU + none ; rate=20% tint1=#EEF4FA | Vitamin C decolourises methylene blue at once
+MBLU + BCTR => MBLU + BCTR ; T=30C..45C rate=2% tint1=#DCE8F4 | The dairy test: the faster the blue fades, the more bacteria are in the milk
+MBLU + ZINC => MBLU + ZINC ; cat=@curdler rate=6% tint1=#E4ECF4 | Zinc and acid reduce the dye to its colourless form
+MBLU + VIRS => MBLU + DSTW ; light=red|yellow rate=25% | Red light and methylene blue destroy viruses in donated blood plasma
+MBLU + O2 => MBLU + OZON ; light=red rate=10% optional | A lit dye turns ordinary oxygen into an aggressive excited form, shown as ozone
+MBLU + CLST => DSTW + CLST ; rate=8% tint2=#2D5FD0 | Clay grabs the dye and lets clean water go, which measures its hidden surface
+MBLU + ALGN => DSTW + ALGN ; rate=4% tint2=#3568D8 | Seaweed gum pulls dye out of water
+ANTH + ACID => ANTH + ACID ; rate=20% tint1=#E0203A | Red cabbage indicator: strong acid turns it red
+ANTH + VNGR => ANTH + VNGR ; rate=20% tint1=#D8447C | Vinegar turns cabbage juice pink
+ANTH + CTRC => ANTH ; rate=10% tint1=#E0305A | Lemon juice on red cabbage: the flavylium ion glows pink-red
+ANTH + BASE => ANTH + BASE ; T=..60C rate=20% tint1=#3FA34D | Base turns cabbage juice green
+ANTH + BASE => ANTH ; T=60C.. rate=8% tint1=#E3D037 | Hot base breaks the ring open and leaves yellow chalcone, which never turns back
+ANTH + BAKS => ANTH ; rate=15% tint1=#2F7FB8 | Baking soda makes cabbage juice blue
+ANTH + AMNA => ANTH + none ; rate=15% tint1=#2E9E6B | Ammonia gas paints the liquid green from the surface down
+ANTH + CO2 => ANTH + none ; rate=5% tint1=#A04C9C | Carbonic acid nudges the purple towards pink
+ANTH + ALUM => ANTH + ALUM ; rate=3% tint1=#3A5BD0 | Aluminium locks the pigment blue, the secret of blue hydrangeas
+ANTH + CHLR => WATR ; rate=15% | Bleach destroys the pigment outright
+ANTH + SO2 => ANTH + none ; rate=10% tint1=#F1E6EA optional | Sulfur dioxide hides the colour without destroying it, as in wine
+ANTH + H2O2 => WATR + O2 ; T=60C.. rate=4% | Hot peroxide bleaches berry stains
+
+# --- Making plastics
+ETYL + ETYL => POLY + POLY ; T=150C.. P=25.. rate=8% heat=+60 | High-pressure polyethylene, found in 1933 when a leaky reactor let oxygen in: n C2H4 -> (C2H4)n
+ETYL + ETYL => POLY + none ; cat=TTAN|RUTL T=50C.. P=1.. rate=5% heat=+30 optional | Ziegler-Natta: on titanium the same gas becomes plastic at almost no pressure
+ETYL + FLRN => PTFE + CAUS ; rate=8% heat=+120 | Fluorine strips the hydrogen and leaves non-stick PTFE and hydrogen fluoride
+ETYL + O2 => VNGR ; cat=COPR T=100C.. rate=4% heat=+30 | Wacker chemistry with copper takes ethylene to acetic acid: C2H4 + O2 -> CH3COOH
+ETYL + WTRV => ETHN ; cat=PHOS T=250C.. P=8.. rate=5% heat=+20 | Industrial alcohol made without yeast: C2H4 + H2O -> C2H5OH
+ETYL + KMNO => GLYC + MNO2%30 ; T=..40C rate=15% optional | Baeyer's test: the purple turns to brown mud when it meets a double bond
+ETYL + BRMN => GLYC ; rate=20% optional | Bromine water loses its orange: Br2 adds across the double bond
+ETYL + H2 => GAS ; cat=@pgm rate=8% heat=+70 | Sabatier hydrogenation: C2H4 + H2 -> C2H6, hot enough to make the platinum glow
+STYR + STYR => PSTY + PSTY ; T=90C.. rate=8% heat=+18 | Hot styrene polymerises, and the heat it gives off drives the next one: a real runaway
+STYR + H2O2 => PSTY + WATR ; T=50C.. rate=8% heat=+8 | Peroxide radicals start chains in styrene
+STYR + SODM => PSTY + SODM ; T=..40C rate=6% tint1=#A01818 | Living polymer: blood red chains that stay alive until something kills them
+STYR + RUBR => PSTY + VULC ; T=90C.. rate=4% | Rubber grafted into polystyrene makes the tough plastic of fridge linings
+STYR + O2 => STYR + FRML ; hit=UVRD rate=5% tint1=#E8C840 | Ultraviolet and air yellow styrene and let out formaldehyde
+STYR + PHNL => STYR + PHNL%80 ; T=60C.. rate=10% heat=-6 | Phenols mop up radicals: a pinch stops styrene running away in the tank
+ACTN + MEOH => PMMA + WATR ; cat=ACID|VITR T=80C.. rate=4% heat=+10 optional | Acetone and methanol are the two halves of methyl methacrylate, the acrylic monomer
+PMMA => GAS + SMKE%20 ; T=300C.. rate=5% heat=-15 | Acrylic unzips link by link back to monomer vapour, so it can be truly recycled
+AMNO + ISOC => NYLN + CO2 ; rate=10% heat=+10 | Pull a polyamide rope from the line where the two meet
+AMNO + AMNO => NYLN + WTRV ; T=220C..340C rate=2% | Melted amino acids join end to end like nylon-6 and drive off steam
+GLYC + ISOC => PURF + PURF + PURF%60 + PURF%60 ; rate=12% heat=+25 press=+0.3 | Polyol meets isocyanate: polyurethane swells up and sets in seconds
+ISOC + @water => PURF + CO2 + PURF + PURF%50 ; rate=12% heat=+20 press=+0.5 | Water makes isocyanate give off CO2, which blows its own foam
+ISOC + AMNA => UREA ; rate=20% heat=+60 | A gas and a liquid turn straight into white powder: R-NCO + NH3 -> R-NH-CO-NH2
+ISOC + ETHN => PURF ; T=30C.. rate=5% heat=+12 | Alcohols cap isocyanates as urethanes
+ISOC + SAWD => WOOD + none ; T=60C.. rate=8% tint1=#B08A58 | Isocyanate glues wood chips into weatherproof board
+ISOC => BAKE + CO2 ; T=180C.. rate=3% tint1=#8A6A30 | Isocyanates close into rings that chars but will not burn, used in fireproof panels
+CTRC + GLYC => BAKE + WTRV ; T=130C.. rate=4% tint1=#F0D890 | Citric acid and glycerol boil down to a clear biodegradable thermoset
+SLCN + MEOH => SILX + H2 ; cat=COPR T=280C.. rate=5% heat=+40 | The direct process: hot silicon powder dissolves into silicone oil over copper
+SILX + BORX => GEL + none ; T=100C.. rate=6% tint1=#F0A8B0 optional | Boric acid and silicone oil make putty that flows and also bounces
+SILX + @flame => SAND + @flame + SMKE%50 ; T=300C.. rate=4% tint1=#FFFFFF | Silicone burns to white silica ash instead of soot
+SILX + H2O2 => VULC + WATR ; T=60C.. rate=8% tint1=#F2F2F2 | Peroxide cross-links silicone oil into white rubber
+SILX + FOAM => SILX + none ; rate=25% | A trace of silicone makes foam collapse, which is why it is in washing powder and fryer oil
+SILX + O2 => GLAS ; hit=UVRD rate=6% | Ultraviolet and oxygen turn silicone into a skin of glass
+SILX + BASE => SAND + WATR ; T=90C.. rate=3% | Hot lye chops silicone chains back to silicate
+PVAL + BORX => GEL + none ; rate=20% tint1=#7FE07F optional | Slime: borate ions tie the chains together, let go and tie again
+PVAL + IODN => PVAL + none ; rate=12% tint1=#1A237E optional | Iodine lines up inside the polymer: the dark blue film in every LCD screen
+PVAL + FRML => PAPR + WATR ; cat=ACID|VITR T=50C.. rate=5% tint1=#ECE8DC optional | Vinylon fibre, spun from coal and limestone
+PVAL + CUSO => GEL + WATR ; cat=BASE rate=8% tint1=#3FA0D8 optional | Copper in base cross-links PVA to a blue rubbery sheet
+PVAL + BASE => GEL + WATR ; T=..5C rate=5% tint1=#E8ECF8 | Cold lye crystallises PVA into a tough clear gel
+PVAL => POLY%30 + WTRV + VNGR%30 ; T=230C.. rate=4% tint1=#8A6030 | Overheated PVA loses water and goes brown
+CYAC + @water => PMMA + @water ; rate=25% heat=+8 | Superglue is set off by water: even damp air is enough
+CYAC + BAKS => PMMA + CO2%50 ; rate=25% heat=+60 tint1=#FFFFFF | Baking soda and superglue make an instant rock-hard filler
+CYAC + PAPR => PMMA + PAPR + SMKE%30 ; rate=15% heat=+120 | Superglue on cotton or paper gets hot enough to smoke
+CYAC + WTRV => SNOW ; T=40C.. rate=10% | Superglue fumes grow white on fingerprints
+CYAC + BLOD => PMMA + GELT ; rate=20% tint2=#B03030 | Field medics sprayed superglue on wounds: it stops bleeding at once
+CYAC + CTRC => CYAC + CTRC ; rate=10% tint1=#FFF3C0 | A trace of acid keeps superglue liquid in the tube
+PMMA + ACTN => GLUE + ACTN ; rate=6% | Acetone dissolves acrylic and hardened superglue
+
+# --- Rubber
+RUBR + LAVA(SUFR) => VULC + VULC ; T=140C.. rate=8% heat=+8 | Goodyear's vulcanisation: sulfur bridges tie the chains together
+RUBR + @curdler => VULC%50 + @curdler ; T=..60C rate=5% tint1=#F4EFD8 | Acid curdles latex like milk
+RUBR + AMNA => RUBR + none ; rate=10% heat=-1 tint1=#FDFBF0 | A little ammonia keeps latex runny on its way from the plantation
+RUBR + CHLR => BAKE + ACID ; T=50C.. rate=5% tint1=#E8D8B8 | Chlorinated rubber sets hard, used in ship paint
+VULC + @flame => VULC%60 + @flame + SO2%40 + SMKE*2 ; T=250C.. rate=3% heat=+20 flame=#D05010 optional | Tyre fires burn for months in thick smoke
+VULC => OIL + CRBN + GAS%50 ; T=450C.. rate=2% heat=-20 | Tyre pyrolysis turns rubber back into oil and carbon black
+VULC => BRKN(VULC) ; T=..-70C P=2.. rate=25% | Below its glass transition rubber shatters like a plate
+VULC + BCTR => RUBR + BCTR ; T=25C..45C rate=0.3% | Some bacteria eat the sulfur bridges and make old rubber sticky again
+VULC + CRBN => VULC ; T=120C.. rate=5% tint1=#0E0E0E | Carbon black makes tyres ten times tougher, and black
+VULC + BENZ => VULC ; rate=3% tint1=#4A4A42 heat=-1 | Rubber drinks solvent and swells instead of dissolving
+LIPD + LAVA(SUFR) => VULC + none ; T=130C.. rate=4% tint1=#A87840 | Factice: vegetable oil vulcanised into crumbly rubber, the stuff of erasers
+
+# --- What plastics do
+MWAX => OIL + GAS + ETYL%40 ; T=370C.. rate=3% heat=-25 | Molten polyethylene and wax have the same long chains, and both crack back into oil and gas
+POLY => VULC ; hit=NEUT T=..400C rate=5% tint1=#E6ECEC | Radiation ties polyethylene chains together and it never melts again, used for heat-shrink tubing
+PTFE + SODM => PTFE + SALT ; cat=AMNA rate=8% tint1=#4A3020 | Sodium in ammonia tears fluorine off PTFE: brown, and glue finally sticks
+PTFE => FLRN%40 + CAUS%60 + SMKE ; T=500C.. rate=2% | PTFE takes everything until 500C, then gives off fumes that kill birds
+PTFE + ALMP => CRBN + LAVA(ALUM) ; T=550C.. rate=15% heat=+900 press=+2 flame=#FFFFFF | Hot aluminium steals the fluorine from PTFE in a white flash and leaves soot
+PSTY + TERP => GLUE%25 + TERP%97 ; rate=15% tint1=#F5EBC8 | Orange peel oil shrinks polystyrene to a puddle, a gentle way to recycle it
+PSTY + ACTN => GEL%12 + ACTN%92 + CO2%40 ; rate=20% tint1=#F0F0F0 | Foam cups collapse hissing in acetone: they are nearly all trapped gas
+PSTY + BENZ => none + BENZ ; rate=15% | Benzene dissolves polystyrene completely
+PSTY + WTRV => PSTY + WATR + PSTY%50 ; T=95C..115C P=..2 rate=3% | Steam puffs polystyrene beads to forty times their size
+PSTY => STYR + SMKE%30 ; T=350C.. rate=4% heat=-15 | Hot polystyrene falls apart into styrene
+PSTY + BCTR => CO2 + BCTR ; cat=DYST T=20C..35C rate=0.5% | Mealworms can live on polystyrene thanks to bacteria in their gut
+PMMA => PMMA ; hit=ELEC rate=25% zap tint1=#9FC8FF | Electrons trapped in acrylic jump out and freeze a lightning tree in the block
+PMMA + O2 => CO2 + MEOH%30 ; hit=UVRD rate=8% | Deep ultraviolet etches acrylic away, which is how early chips were drawn
+NYLN + ACID => AMNO + ACID%60 + WATR ; rate=5% heat=+4 | Acid rain put holes in nylon stockings: the amide links hydrolyse
+NYLN + PHNL => GLUE + PHNL ; T=45C.. rate=5% | Phenol is one of the few things that dissolves nylon
+NYLN + BCTR => AMNO + BCTR ; T=25C..40C rate=0.5% | Nylon did not exist before 1935, yet bacteria behind a nylon factory learnt to eat it
+NYLN + ANTH => NYLN + WATR ; cat=@curdler T=50C.. rate=8% tint1=#B0204A | Acid dyes hold nylon by its amine ends
+NYLN + INDG => NYLN ; T=60C.. rate=6% tint1=#30348C | Nylon soaks indigo up for good
+PURF + @flame => FIRE + @flame + SMKE*2 + N2 ; rate=20% heat=+80 | Foam furniture goes from spark to flashover in minutes
+PURF + GLYC => ISOC + GLYC ; T=190C.. rate=4% | Hot glycol takes polyurethane apart for recycling
+PURF + MOLD => UREA%50 + MOLD ; T=18C..38C rate=1% | A fungus found on a rubbish tip in Islamabad eats polyurethane
+BAKE => CRBN + WTRV ; T=700C.. rate=1% heat=-30 | Bakelite never melts: it chars, soaking up heat like a re-entry shield
+BAKE + PLSM => GRPH + SMKE ; T=1200C.. rate=4% heat=-400 | Phenolic heat shields turn to graphite and carry the heat away
+SAPM + @purewater => SAPM%97 + GEL ; rate=20% tint2=#D8ECFA | Superabsorbent powder locks up hundreds of times its weight in water as jelly
+SAPM + BLOD => GEL + none ; rate=8% tint1=#A02020 | Absorbent powder stops a bleed by drinking the plasma
+SAPM + MILK => GEL + none ; rate=8% tint1=#F4F0E4 | Nappy powder turns a spill to jelly
+GEL + SALT => SAPM + SLTW ; T=..60C rate=8% | Salt pulls the water straight back out of absorbent jelly
+PANI + BASE => PANB + WATR ; rate=12% | Base undopes polyaniline: green to blue, conductor to insulator
+PANI + AMNA => PANB + none ; rate=15% | One whiff of ammonia breaks the circuit, so polyaniline makes gas sensors
+PANB + ACID => PANI + none ; rate=15% | Acid dopes polyaniline and it conducts again
+PANB + @mild => PANI + @mild%70 ; rate=5% | Even weak acids dope polyaniline
+PANI + VITC => PANB ; rate=5% tint1=#E8E4B8 | Vitamin C reduces polyaniline to its pale form
+PANB => CRBN + AMNA + CRBN ; T=500C.. rate=3% | Polyaniline bakes to nitrogen-doped carbon
+
+# --- Solvents and small molecules
+MEOH + @flame => FIRE + @flame + CO2%40 + WTRV%40 ; rate=20% heat=+150 tint1=#20304A | Methanol fires are nearly invisible: 2 CH3OH + 3 O2 -> 2 CO2 + 4 H2O
+MEOH + O2 => FRML + WTRV ; cat=COPR T=250C.. rate=8% heat=+80 | A copper coil keeps itself glowing in methanol vapour: 2 CH3OH + O2 -> 2 HCHO + 2 H2O
+MEOH + O2 => CO2 + WATR ; cat=@pgm T=..200C rate=5% heat=+3 zap | Direct methanol fuel cell: the platinum hands out current
+MEOH + BORX => FIRE + SAND ; T=60C.. rate=8% heat=+120 flame=#30FF50 optional | Trimethyl borate burns a brilliant green
+MEOH + @alkali => MEOH%50 + BASE + H2 ; rate=10% heat=+60 | Alkali metals fizz in methanol: 2 CH3OH + 2 Na -> 2 CH3ONa + H2
+MEOH + VNGR => TERP + WATR ; cat=ACID|VITR T=50C.. rate=4% tint1=#FFF4C0 optional | Fischer esterification: sour and sharp become a fruity solvent
+MEOH + CO => VNGR ; cat=IRDM T=150C.. P=3.. rate=6% heat=+25 optional | The Cativa process makes most of the world's vinegar acid on iridium: CH3OH + CO -> CH3COOH
+MEOH => CO2 + H2 + H2 ; cat=COPR|ZINC T=220C.. rate=3% heat=-20 | Methanol reformer: hydrogen from a liquid you can carry
+CO2 + H2 => MEOH + WTRV ; cat=ZINC|COPR T=200C..300C P=10.. rate=4% heat=+15 | Olah's methanol economy: CO2 + 3 H2 -> CH3OH + H2O
+ACTN => none ; T=15C.. P=..4 rate=0.1% heat=-25 | Acetone evaporates at room temperature and leaves things cold
+ACTN + DRIC => ACTN + CO2 ; rate=10% temp=-78C | Dry ice in acetone is the chemist's -78C cooling bath
+ACTN + IODN => SNOW + VNGR ; cat=BASE rate=8% tint1=#FFE94A optional | Iodoform test: yellow crystals with an old hospital smell
+ACTN + O2 => CO%60 + GAS%40 ; cat=COPR T=350C.. rate=5% heat=+60 optional | A hot copper wire keeps glowing over acetone with no flame at all
+ACTN + ACTN => TERP + WATR ; cat=BASE T=50C.. rate=2% tint1=#E8D090 | Aldol condensation: two acetones join and lose water
+ACTN + ACTY => ACTN ; P=2.. rate=10% tint1=#D4ECF0 | Acetone soaks up acetylene, which is what makes welding cylinders safe
+ACTN + PRTN => ACTN + SNOW ; T=..10C rate=8% | Ice cold acetone crashes protein out as white flakes
+ACTN + H2 => MEOH ; cat=@pgm|CRNM T=100C.. rate=3% | Hydrogen turns the ketone into an alcohol
+FRML + AMNA => SNOW + WATR ; rate=15% heat=+15 | Two gases meet and it snows: 6 HCHO + 4 NH3 -> (CH2)6N4 + 6 H2O
+FRML + UREA => BAKE + WTRV ; T=60C.. rate=6% tint1=#F6F2EA | Urea-formaldehyde: the white resin in light switches and plywood
+FRML + SUGR => SUGR + SUGR ; cat=SLIM|BASE T=50C.. rate=6% heat=+8 optional | Formose reaction: formaldehyde turns into sugar, and the sugar makes it go faster
+FRML + FLSH => GELT ; rate=4% tint1=#B8B0A0 | Formalin fixes flesh: grey, firm and it never rots
+FRML + PRTN => BAKE + WATR ; T=40C.. rate=4% tint1=#F4E8C8 | Galalith, the milk plastic of 1920s buttons
+FRML + @germs => none + DYST ; rate=15% | Formaldehyde sterilises by stapling proteins together
+FRML + TANN => BAKE + WATR ; T=80C.. rate=5% tint1=#6B3A1C | Tannin glue, a wood adhesive made from bark
+FRML + AGNO => none + SILV ; cat=AMNA|BASE rate=8% heat=+3 optional | Tollens mirror: formaldehyde lays down bright silver metal
+FRML + H2O2 => VNGR + H2 ; cat=BASE rate=6% heat=+20 | Formaldehyde and peroxide in base release hydrogen gas
+FRML => CO + H2 ; T=400C.. rate=4% optional | Hot formaldehyde splits: HCHO -> CO + H2
+GLYC + KMNO => FIRE + MNO2 + CO2 + WTRV ; T=5C.. rate=0.08% heat=+500 flame=#C060FF optional | Nothing for a few seconds, then violet fire: glycerol on permanganate
+GLYC + KMNO => FIRE + MNO2 + WTRV*2 ; T=60C.. rate=12% heat=+350 flame=#C060FF optional | Once one spot is hot, the rest of the permanganate and glycerol goes in a rush
+GLYC + ICEI => GLYC + WATR ; T=-38C.. rate=3% heat=-4 | Glycerol melts ice below zero and gets colder doing it, like antifreeze
+GLYC + STCH => POLY + WTRV ; T=90C.. rate=4% tint1=#F2ECD0 | Glycerol softens starch into a bendy bioplastic
+GLYC + YEST => ETHN + YEST ; T=28C..38C rate=1% | Yeast can ferment glycerol too, slowly
+GLYC => SMKE + WTRV ; T=290C.. rate=5% | Overheated glycerol loses water and turns to eye-stinging acrolein
+GLYC + VNGR => LIPD + WATR ; cat=ACID|VITR T=100C.. rate=3% optional | Glycerol and an acid make a small fat
+UREA + @water => none + @water ; rate=12% heat=-25 | Instant cold pack: urea soaks up heat as it dissolves
+UREA => SNOW + AMNA ; T=150C.. rate=5% | Molten urea gives off ammonia and sets again as cyanuric acid
+UREA + OIL => WAX + OIL ; T=..40C rate=2% | Urea crystals grow round straight chains only, and so take the wax out of diesel
+UREA + PLNT => PLNT + PLNT ; cat=@water|SOIL T=10C.. rate=1% | Nitrogen fertiliser
+UREA + SMKE => N2 + WTRV ; T=200C.. rate=12% | The AdBlue in lorries: urea cleans the exhaust
+UREA + NO2 => N2 + CO2 + WTRV ; T=180C.. rate=12% optional | Urea turns brown nitrogen dioxide into plain nitrogen
+CO2 + AMNA => UREA + WTRV ; T=150C.. P=15.. rate=5% heat=+30 | Bosch-Meiser: two gases make fertiliser: CO2 + 2 NH3 -> CO(NH2)2 + H2O
+TERP + IODN => SMKE + FIRE ; rate=8% heat=+180 flame=#A040E0 optional | Turpentine and iodine go up in violet clouds
+TERP + CHLR => CRBN + ACID + FIRE ; rate=12% heat=+300 flame=#FF3020 | Paper soaked in turpentine bursts into red flame in chlorine
+TERP + O2 => GLUE + none ; hit=UVRD rate=6% tint1=#E0A030 | Citrus oil goes sticky in light and air
+TERP + ANT => none + ANT ; rate=10% heat=+2 tint2=#FFD890 | Orange oil wipes out scent trails and dissolves an ant's waxy coat
+TERP + RUBR => GLUE + none ; T=30C.. rate=5% tint1=#F0E0B0 | Rubber cement
+TERP + ACID => OIL + ACID%50 ; rate=4% heat=+30 | Acid shuffles limonene into dozens of other terpenes
+TERP + WAX => TERP + MWAX ; rate=5% | Orange oil strips wax
+C60 + BENZ => none + BENZ ; T=..70C rate=6% tint2=#8E2A8E | The first pure form of carbon that dissolves: a magenta solution
+C60 + @alkali => C60 + none ; T=15C.. rate=5% zap tint1=#5A4A2A | Alkali atoms slip between the balls and make a metal, a superconductor when cold
+C60 + O2 => C60 + OZON ; light=green|blue rate=10% optional | Lit buckyballs excite oxygen into its reactive form
+C60 + FLRN => C60 + CAUS%20 ; T=70C.. rate=4% tint1=#FAFAFA | C60 takes up to 48 fluorines and goes from black to white
+C60 + C60 => RDMD + RDMD ; T=300C.. P=80.. rate=6% heat=+100 | Squeezed hard, buckyballs collapse to diamond far more easily than graphite
+C60 + ANLN => CARM + none ; T=..60C rate=3% tint1=#4A5A30 | Amines add to the cage and the purple goes green, then brown
+C60 + H2 => C60 ; cat=@pgm T=100C.. rate=2% tint1=#F4E8B0 | Hydrogenated buckyballs turn pale yellow
+C60 => CRBN ; T=900C.. rate=3% | The cages break up into soot
+GRPH + NBLE => C60%25 + NBLE + SMKE%50 ; T=2800C.. rate=3% | Kratschmer and Huffman's arc: evaporate graphite in noble gas, sieve the soot
+
+# --- Citric, oxalic, ascorbic, tannic
+CTRC + BAKS => SALT%30 + CO2 + CO2 ; cat=@water rate=15% heat=-12 | Sherbet: nothing until it gets wet, then a cold fizz
+CTRC + CLCM => SNOW + H2 ; T=60C.. rate=5% | Calcium citrate drops out when hot and dissolves when cold, backwards from most salts
+CTRC + BRMT => CTRC%50 + none ; rate=4% tint1=#E0A840 | Citric acid lifts rust off by wrapping up the iron
+CTRC + FECL => INDG + none ; hit=UVRD rate=10% tint1=#0F3B7A optional | Blueprints: sunlit iron citrate turns Prussian blue
+CTRC + BLOD => none + BLOD ; rate=6% tint2=#C01818 | Citrate ties up calcium, so donated blood cannot clot
+CTRC => VNGR + CO2 + WTRV ; T=175C.. rate=4% | Citric acid melts, then froths as it loses CO2
+CTRC + MILK => none + GELT + WATR%60 ; T=70C.. rate=12% | Paneer: lemon juice in hot milk makes a cheese that never melts
+OXAL + CLCM => STNE%40 + H2 ; rate=10% tint1=#EAE4D0 | Calcium oxalate: the needles in kidney stones
+OXAL + HRDW => DSTW + SNOW%50 ; rate=10% optional | Oxalate drags every last calcium ion out of hard water
+OXAL + BRMT => OXAL%50 + none ; rate=6% tint1=#58C060 | Oxalic acid turns rust into emerald ferrioxalate
+OXAL => CO2 + CARM%30 ; cat=IRON|BRMT light=blue|violet|uv rate=25% | Ferrioxalate counts photons: the more light, the more gas
+OXAL + KMNO => CO2 + CO2 ; cat=ACID|VITR T=60C.. rate=6% heat=+8 optional | This titration starts slowly, then its own manganese speeds it up
+OXAL => CO2 + CO + WTRV ; T=190C.. rate=5% optional | Oxalic acid splits cleanly into three gases: H2C2O4 -> CO2 + CO + H2O
+OXAL + H2O2 => CO2 + WATR + PHOT(green) ; cat=MBLU|CHPL|ANTH rate=6% | Glow stick: oxalate and peroxide make an energy-rich ring that lights up a dye
+OXAL + VITR => CO + CO2 + WTRV ; T=90C..189C rate=4% optional | Sulfuric acid pulls the water out of oxalic acid: H2C2O4 -> CO + CO2 + H2O
+VITC + IODN => CTRC ; rate=20% optional | Vitamin C makes brown iodine vanish: C6H8O6 + I2 -> C6H6O6 + 2 HI
+VITC + O2 => CTRC%50 + H2O2%30 ; cat=COPR T=20C.. rate=2% tint1=#E8C860 | Copper pans destroy vitamin C
+VITC + CUSO => COPR + CTRC ; T=50C.. rate=6% optional | Vitamin C pulls red copper metal out of blue solution
+VITC + AGNO => CTRC + SILV ; rate=8% optional | Vitamin C turns silver nitrate into grey silver powder
+VITC => CARM + CO2 ; T=190C.. rate=5% | Vitamin C melts brown and gives off CO2
+VITC + H2O2 => CTRC + WATR ; rate=10% heat=+10 | Vitamin C gives its electrons to peroxide
+VITC + BRMT => VITC%30 + IRON ; T=30C.. rate=2% | Vitamin C reduces rust, which is why orange juice helps you absorb iron
+VITC + KMNO => CTRC ; rate=20% optional | Purple permanganate goes colourless on meeting vitamin C
+TANN + BRMT => INDG + none ; cat=@water rate=8% tint1=#14142A | Iron gall ink, used for a thousand years
+TANN + PAPR => TANN%50 + none ; cat=RUST|BRMT rate=0.3% optional | Iron gall ink slowly eats through the page it is written on
+TANN + IRON => none + IRON ; rate=3% tint2=#1E1E28 | Tannin turns the skin of iron into black protective tannate
+TANN + GELT => none + PAPR ; T=..50C rate=4% tint2=#8A5A30 | Tanning: hide becomes leather as tannin locks the collagen
+TANN + PRTN => none + SNOW ; rate=6% tint2=#D8C8A8 | Tannins pull protein out of beer and out of your spit, which is why tea feels dry
+TANN + BASE => CARM + WATR ; cat=O2 rate=5% tint1=#2A1810 | Tannin goes nearly black in base and air
+TANN + ENZM => none + SNOW ; rate=5% tint2=#B8A888 | Oak defends its leaves by gumming up enzymes with tannin
+TANN + AMNA => TANN + none ; rate=5% tint1=#2E1C12 | Ammonia fumes turn tannin-rich oak dark brown
+
+# --- Sugar, caramel, starch and paper
+SUGR => CARM + WTRV ; T=165C.. rate=5% heat=-2 | Caramelisation: sugar loses water and turns into hundreds of brown compounds
+CARM => CRBN + WTRV + SMKE%40 ; T=260C.. rate=4% | Burnt caramel ends as carbon
+CARM + BAKS => SPNG + CO2 + CARM%50 ; T=85C.. rate=25% heat=-10 tint1=#E8A030 | Cinder toffee: soda froths hot caramel into a honeycomb that sets
+CARM + @coldwater => SWTR + WTRV ; T=90C.. rate=15% press=+0.4 tint1=#C87830 | Water spits violently on hot caramel
+CARM => GLAS ; T=..15C P=1.. rate=1% tint1=#B86A20 | Cold caramel sets into sugar glass
+SUGR + AMNO => CARM + WTRV ; T=130C..165C rate=8% | Maillard: with amino acids sugar browns well before it would alone
+SUGR + FIRE => FIRE + FIRE + CO2 ; cat=CRBN|SMKE|BCOL rate=15% heat=+150 | A sugar cube will not light until you rub ash on it
+SUGR + KMNO => FIRE + MNO2%40 ; T=150C.. rate=12% heat=+350 flame=#B070FF optional | Sugar and permanganate catch fire when heated
+SUGR + CUSO => BRMT%50 + CTRC ; cat=BASE T=60C.. rate=8% tint1=#B03A20 optional | Benedict's test: blue turns brick red when sugar reduces copper
+SWTR + ENZM => HONY + ENZM ; T=30C..60C rate=3% | Invertase splits sugar and makes the runny centre of filled chocolates
+SWTR + CTRC => HONY + none ; T=95C.. rate=4% | Golden syrup: acid splits sugar so it cannot crystallise
+SWTR + AGNO => VNGR%30 + SILV ; cat=AMNA T=30C.. rate=5% optional | Sugar silvered the mirrors of the nineteenth century
+SWTR + BCTR => GEL + BCTR ; T=20C..35C rate=1% tint1=#E8E8D0 | Leuconostoc turns syrup into ropey dextran slime
+SWTR + SUGR => SUGR + SUGR ; T=..30C rate=1% heat=+1 | Rock candy grows on a seed crystal
+HONY + @coldwater => HONY + H2O2%30 ; T=15C..45C rate=1% | Watered honey makes its own peroxide
+HONY + BCTR => HONY + DYST ; rate=4% | Honey draws the water out of germs
+HONY + YEST => ETHN + YEST + CO2 ; cat=@water T=18C..36C rate=2% | Mead: honey only ferments once it is thinned
+STCH + @coldwater => GEL + none ; T=65C.. rate=8% tint1=#F6F4EC | Starch grains burst in hot water and thicken it
+STCH + @coldwater => PSTE + none ; T=..40C P=0.5.. rate=5% tint1=#F4F0E4 | Oobleck: hit it and it hardens
+STCH + IODN => STCH + none ; T=..60C rate=20% tint1=#101050 optional | Iodine slides inside the starch spiral and goes blue-black
+STCH + ENZM => SWTR + ENZM ; T=30C..65C rate=5% | Amylase in spit turns bread sweet
+STCH + ACID => SWTR + ACID ; T=90C.. rate=4% | Acid cooks starch to glucose syrup, first done while sugar was blockaded
+STCH => CARM + SMKE%20 ; T=200C.. rate=4% tint1=#D8B070 | Toasted starch becomes dextrin, the gum on envelopes
+STCH + YEST => PSTE + YEST + CO2 ; cat=@water T=25C..45C rate=2% tint1=#F2E2BC | Dough: yeast eats starch sugars and blows bubbles of CO2
+STCH + BASE => GLUE + none ; T=40C.. rate=6% tint1=#F0E8D0 | Lye makes starch into the glue of corrugated cardboard
+STCH + FIRE => PLSM + FIRE ; T=150C.. rate=25% heat=+250 press=+1.5 | A cloud of flour burns so fast that it explodes
+PSTE + YEST => SPNG + DYST + WTRV ; T=70C.. rate=6% tint1=#D8A860 | Baking bread: the crumb sets round the bubbles and the yeast dies
+PAPR + BASE => PAPR + BASE ; T=..20C rate=4% tint1=#FFFFFF | Mercerising: cold lye swells cotton fibres round and shiny
+PAPR + ENZM => SWTR + ENZM ; T=35C..60C rate=1% | Cellulase digests paper to sugar
+PAPR + VNGR => PMMA + WATR ; cat=ACID|VITR T=50C.. rate=4% tint1=#F6F0DC optional | Cellulose acetate, the film stock that did not burn
+PAPR => CRBN + WTRV%60 ; cat=N2|NBLE|NEON T=215C.. rate=4% | Charred without air, paper keeps its shape: the first light bulb filaments
+PAPR + PHOS => PAPR + none ; cat=UREA rate=5% tint1=#ECE8E0 heat=-2 | Phosphate and urea fireproof cotton
+PAPR + MOLD => PAPR + MOLD ; T=15C..30C rate=0.5% tint1=#A87848 | Foxing: brown spots in old books
+PAPR + O2 => PAPR + none ; hit=UVRD rate=5% tint1=#E8D8A0 | Newspaper goes yellow because light attacks the lignin left in it
+SAWD + BASE => PULP + CARM%40 ; T=120C.. P=2.. rate=5% | Soda pulping frees the fibres and leaves black liquor
+SAWD + H2S => PULP + CARM%40 ; cat=BASE T=150C.. P=2.. rate=8% optional | Kraft pulping, the reason paper towns smell
+SAWD + ACID => SUGR + CARM ; rate=4% | Bergius turned sawdust into sugar with strong acid
+WOOD => CRBN + MEOH%30 + GAS%30 ; cat=N2|NBLE|NEON T=280C.. rate=2% | Wood alcohol: distil wood without air and methanol drips out
+WOOD + AMNA => WOOD + none ; rate=3% tint1=#4A2C14 | Fumed oak: ammonia darkens the tannin in the wood
+WOOD + MOLD => SAWD + MOLD ; T=15C..32C rate=0.3% | White rot takes the lignin and leaves crumbs
+WOOD + CHLR => PULP + ACID ; T=40C.. rate=3% tint1=#E08A40 | Chlorine colours lignin orange before it bleaches it away
+WOOD => GRPH + H2 ; hit=LASR rate=25% | A laser can write graphene circuits on a plank
+
+# --- Fat and soap
+LIPD + BASE => SOAP + GLYC ; T=50C.. rate=6% heat=+10 | Saponification: fat + 3 lye -> glycerol + 3 soap
+LIPD + SLIM => WAX + GLYC%50 ; T=50C.. rate=5% tint1=#D8D4C4 optional | Lime soap, used to make the first cheap candles
+LIPD + CLCM => WAX + H2 ; cat=@water rate=5% tint1=#C8C4B8 | Calcium and fat make bath tub scum
+LIPD + H2 => WAX ; cat=@pgm|NIKL T=140C.. P=2.. rate=6% heat=+25 tint1=#FFF0B8 optional | Margarine: hydrogen straightens the kinks in oil until it is solid
+LIPD + MEOH => DESL + GLYC%40 ; cat=BASE T=50C.. rate=6% | Biodiesel: old frying oil becomes fuel and glycerol
+LIPD + O2 => LIPD + none ; T=15C..100C rate=0.4% tint1=#D8A828 | Fat goes rancid
+LIPD + O2 => VULC + none ; cat=RUST|BRMT|LEAD T=10C..80C rate=1% heat=+3 tint1=#C89838 optional | Linseed oil does not dry, it reacts: oil paint skins over, faster with a metal drier
+LIPD + SAWD => FIRE + SAWD + SMKE ; T=60C.. rate=0.3% heat=+80 | Oily rags heat themselves and catch fire hours later
+LIPD => SMKE + GAS ; T=250C.. rate=3% heat=+10 | Past its smoke point fat breaks down into stinging fumes
+LIPD + @water => FIRE + WTRV + FIRE*3 ; T=110C.. rate=25% heat=+200 press=+3 | Never put water on a fat fire: it flashes to steam and throws burning oil
+LIPD + ENZM => GLYC + VNGR ; T=25C..45C rate=4% | Lipase digests fat
+LIPD + IODN => LIPD + none ; rate=10% tint1=#FFEFC0 optional | Fats swallow iodine at their double bonds, and how much tells you how unsaturated they are
+LIPD + COPR => LIPD + COPR ; rate=1% tint1=#3FA080 | Grease on copper grows green copper soap
+LIPD + SOAP => none + SOAP ; T=20C.. rate=5% heat=+1 | Soap wraps grease in tiny balls that rinse away
+SOAP + CTRC => LIPD + SALT%50 ; rate=8% | Acid undoes soap: the fat floats back out
+SOAP + SALT => SOAP + none ; T=60C.. rate=4% tint1=#F8F4E8 heat=-1 | Salting out: soap makers use brine to make the curd float
+GLYC + SOAP => none + SOAP ; rate=6% tint2=#FCEFFF | Glycerol slows a bubble's draining, so it lasts longer
+MWAX + @water => FIRE + WTRV + FIRE*3 ; T=160C.. rate=25% heat=+250 press=+3 | Molten wax does the same, only sooner
+MWAX + O2 => LIPD + none ; cat=KMNO|MNO2 T=110C..200C rate=3% heat=+10 optional | Wartime Germany made edible fat from paraffin wax
+
+# --- Protein, meat, milk, blood
+PRTN => GELT ; T=62C.. rate=12% tint1=#FFFFFF | An egg white sets because heat unfolds the protein and it tangles
+PRTN + @curdler => GELT + @curdler ; rate=8% tint1=#FBF6EA | Ceviche: acid cooks protein without heat
+PRTN + ETHN => GELT + ETHN ; rate=6% tint1=#F4F4F0 | Alcohol turns egg white stringy
+PRTN + BASE => GELT + BASE%50 ; T=..60C rate=3% tint1=#4A3418 | Century eggs: lye sets the white to amber-brown jelly
+PRTN + CUSO => PRTN + none ; cat=BASE rate=12% tint1=#8A3FD0 optional | Biuret test: copper goes violet when it finds peptide bonds
+PRTN + HNO3 => GELT + WATR ; rate=8% tint1=#F5D020 optional | Nitric acid stains protein, and skin, bright yellow
+PRTN + SALT => SNOW + SLTW ; rate=3% | Salting out drops protein as flakes
+PRTN + ENZM => AMNO + ENZM + WATR%50 ; T=20C..55C rate=4% | Pepsin chops protein into amino acids
+PRTN + AGNO => GELT + none ; rate=8% tint1=#8A7A6A optional | Silver nitrate knots up protein: egg white was the old antidote
+GELT + UREA => PRTN + none ; T=..60C rate=3% | Unboiling an egg: urea untangles set protein, an Ig Nobel winner in 2015
+GELT + WTRV => GLUE + none ; T=80C.. rate=5% tint1=#C89848 | Hide glue, boiled from skin and bone
+GELT + ENZM => AMNO + WATR ; T=5C..60C rate=4% | Fresh pineapple stops jelly setting
+GELT + H2O2 => FOAM + WATR ; rate=8% heat=+6 | Peroxide froths gelatin up
+GELT => CRBN + AMNA%50 + SMKE ; T=280C.. rate=4% | Burnt protein smells of singed hair
+GELT + BCTR => AMNO + BCTR ; T=20C..45C rate=0.2% | Bacteria that liquefy gelatin give themselves away in the lab
+FLSH + ENZM => GELT + AMNO ; T=25C..65C rate=2% | Papaya tenderises steak, to mush if you wait
+FLSH + WTRV => GELT + LIPD%50 ; T=80C.. rate=1% tint1=#8A5038 | Slow cooking melts tough collagen into jelly
+FLSH + SUGR => FLSH + CARM ; T=140C.. rate=6% tint1=#5A2E14 | Searing meat: the brown crust is Maillard chemistry
+FLSH + SALT => FLSH + SLTW ; T=..25C rate=2% tint1=#A84848 | Dry curing: salt draws the water out
+FLSH + NO2 => FLSH + none ; rate=6% tint1=#F07888 optional | Nitrite cured meat stays pink because NO holds on to myoglobin
+FLSH + BASE => SOAP%50 + AMNO ; cat=WATR|WTRV T=80C.. rate=4% | Alkaline hydrolysis, or water cremation
+FLSH + MOLD => AMNO + MOLD ; T=..12C rate=0.5% | Dry-aged beef grows a crust of mould that softens it
+FLSH + CO => FLSH + none ; rate=8% tint1=#E02040 optional | Carbon monoxide keeps old meat looking cherry red
+HAIR + BASE => AMNO + H2S%40 ; T=30C.. rate=5% optional | Drain cleaner dissolves hair by breaking its sulfur bridges
+HAIR + H2O2 => HAIR + WATR ; rate=5% tint1=#F2DC98 | Peroxide turns hair blond by destroying melanin
+HAIR + CUSO => HAIR + none ; cat=@water rate=5% tint1=#8FD89A optional | Copper from the pool, not chlorine, turns blond hair green
+HAIR + VULC => HAIR + VULC ; rate=0.5% zap | Rub hair on rubber and it charges up
+BLOD + H2O2 => FOAM + O2 ; rate=20% heat=+4 tint1=#F4C8C8 | Catalase in blood tears peroxide apart, forty million molecules a second
+BLOD + LUMI => BLOD + none + PHOT(blue) ; cat=H2O2|BASE rate=6% tint1=#3060FF | Luminol: the iron in even scrubbed blood makes it glow
+BLOD + CO => BLOD + none ; rate=12% tint1=#FF2050 optional | Carbon monoxide grips haemoglobin 200 times harder than oxygen: cherry red
+BLOD + NO2 => BLOD + none ; rate=10% tint1=#5A3018 optional | Nitrite turns blood chocolate brown
+BLOD + MBLU => BLOD + WATR ; rate=6% tint1=#D01020 | Methylene blue turns brown blood red again, and is the antidote used
+BLOD + @purewater => BLOD + @purewater ; rate=4% tint1=#E04050 | Blood cells burst in pure water and the liquid goes clear
+BLOD + CLCM => GELT + H2 ; T=20C.. rate=10% tint1=#8A1010 | Calcium is what starts a clot
+BLOD + H2S => BLOD + none ; rate=8% tint1=#4A6A30 optional | Sulfhaemoglobin really is green
+BLOD + VNGR => CRBN%30 + WATR ; cat=SALT T=60C.. rate=4% tint1=#4A2010 | Teichmann's crystals proved a stain was blood in 1853
+BLOD => GELT ; T=70C.. rate=8% tint1=#3A1410 | Black pudding: blood sets when cooked
+MILK + ENZM => GELT + WATR ; T=28C..45C rate=5% tint1=#FBF4DC | Rennet snips one protein and the milk sets to curd
+MILK + VNGR => GELT + WATR ; T=35C.. rate=8% tint1=#FFFDF2 | Vinegar splits warm milk into curds and whey
+MILK + SOAP => MILK + SOAP%95 ; rate=3% press=+0.4 tint1=#FF90C0 | Magic milk: soap breaks the surface tension and the milk races away from it
+MILK => CARM + WTRV ; T=120C.. rate=2% tint1=#C8925A | Dulce de leche: milk sugar and milk protein brown together
+AMNO + AMNO => PRTN + WTRV%50 ; cat=CLST T=80C..150C rate=1% | Clay may have strung the first proteins together
+AMNO + HNO3 => N2 + VNGR%40 ; T=..30C rate=8% optional | Van Slyke counted amino acids by the nitrogen they fizz off
+AMNO + BCTR => AMNA + BCTR ; T=20C..45C rate=1% | Bacteria strip the ammonia off amino acids, the smell of old cheese
+AMNO + CO2 => AMNO + none ; T=..60C rate=3% heat=+3 tint1=#E8F0E0 | Amines soak up CO2, which is how smokestacks are scrubbed
+AMNO + O2 => INDG%50 + CO2 ; cat=ACTN T=80C.. rate=6% tint1=#6A2A9A | Ninhydrin in acetone shows fingerprints in purple
+AMNO + COPR => AMNO + COPR ; cat=@water rate=3% tint1=#3A6AE0 | Amino acids clasp copper into deep blue crystals
+AMNA + CO2 => AMNO%60 + CARM%30 + H2 ; cat=WATR|WTRV spark T=..149C rate=15% | Miller and Urey's spark made the stuff of life from gas and water, and later work showed CO2 air does it too
+THOL + AMNA => AMNO + none ; cat=@water T=0C..60C rate=3% optional | Titan's orange tar releases amino acids when wetted with ammonia water
+
+# --- Enzymes
+ENZM => PRTN ; T=65C.. rate=12% tint1=#F0F0D8 | Heat unfolds an enzyme and it never works again
+ENZM + MERC => PRTN + MERC ; rate=12% tint1=#C8C8C0 | Mercury binds the sulfur in enzymes and kills them
+ENZM + LEAD => PRTN + LEAD ; rate=2% tint1=#C8C8B0 | Lead poisoning blocks the enzyme that builds haem
+ENZM + CO => PRTN%50 + none ; rate=2% optional | Carbon monoxide sits in the enzyme that uses oxygen
+ENZM + H2O2 => ENZM + WATR + O2%60 ; T=..60C rate=12% heat=+6 | Catalase is one of the fastest enzymes there is: 2 H2O2 -> 2 H2O + O2
+ENZM + O2 => ENZM + none + PHOT(green) ; cat=SUGR|SWTR T=5C..40C rate=4% | Firefly light: luciferase burns its fuel with oxygen and wastes almost nothing as heat
+ENZM + N2 => ENZM + AMNA%50 ; cat=IRON|MOLY T=10C..40C rate=1% optional | Nitrogenase does at room temperature what Haber needs 200 atmospheres for
+UREA + ENZM => AMNA + ENZM + CO2 ; T=15C..65C rate=6% | Urease was the first enzyme crystallised, and speeds this up a hundred trillion times
+UREA + BCTR => STNE%40 + BCTR + AMNA%50 ; cat=SAND T=20C..45C rate=1% | Bacteria can cement loose sand into rock
+ENZM + CO2 => ENZM + none ; cat=@water|BLOD T=5C..45C rate=8% heat=+0.5 tint1=#B8E890 | Carbonic anhydrase packs CO2 into water a million times a second
+
+# --- DNA
+DNA => DNA ; T=95C..180C rate=10% tint1=#E8F4FF | DNA melting: the two strands let go
+DNA => AMNO + CARM%40 ; T=190C.. rate=4% | DNA chars above 190C
+DNA + AMNO => DNA + DNA ; cat=ENZM T=50C..64C rate=4% tint1=#9FD3FF | Copying DNA: primers settle and polymerase fills in the second strand
+DNA => DNA ; hit=UVRD rate=25% tint1=#3A4A8A | Ultraviolet welds neighbouring letters together: this is sunburn
+DNA => DNA ; cat=ENZM light=blue|violet rate=25% tint1=#9FD3FF | Photolyase uses blue light to mend ultraviolet damage
+DNA => SUGR%50 + AMNO%50 ; hit=NEUT rate=15% | Radiation snaps both strands
+DNA + ETHN => DNA + ETHN ; cat=SALT|SLTW T=..15C rate=8% tint1=#FFFFFF | Cold alcohol and salt pull white threads of DNA out of a strawberry
+DNA + ACID => SUGR + AMNO ; rate=5% | Acid knocks the letters off DNA
+DNA + H2O2 => CARM%40 + WATR ; cat=IRON|BRMT rate=6% | Iron and peroxide make radicals that cut DNA, one cause of ageing
+DNA + MBLU => DNA + WATR ; rate=10% tint1=#2A50C8 | Methylene blue slips between the rungs of the ladder
+DNA + BCTR => BCTR + BCTR ; cat=CLCM T=40C..46C rate=2% tint1=#40FF80 | Heat shock with calcium and bacteria take up new genes, here for glowing green
+DNA + PRTN => VIRS + none ; T=30C..38C rate=0.3% | A virus builds itself when its parts are mixed
+DNA + CHLR => CARM%30 + ACID%50 ; rate=8% | Bleach shreds DNA, so labs wipe down with it
+DNA + BASE => DNA + BASE ; rate=8% tint1=#D0E4F4 | Base pulls the strands apart but, unlike RNA, does not cut them
+
+# --- Light
+LUMI + H2O2 => none + WATR + N2%50 + PHOT(blue) ; cat=COPR|BRMT|CUOX rate=6% optional | Luminol lights up blue along copper: C8H7N3O2 + 2 H2O2 -> glow + N2
+LUMI + CHLR => none + SLTW%40 + PHOT(blue)*2 ; cat=BASE rate=15% | Bleach gives luminol one bright flash
+LUMI + VITC => LUMI + none ; rate=5% tint1=#C8C8B0 | Vitamin C puts luminol's light out
+LUMI + OZON => none + N2 + PHOT(blue) ; rate=8% optional | Ozone meters watch luminol glow
+CHPL => CHPL + PHOT(red) ; hit=UVRD rate=25% | Green leaf juice glows blood red under ultraviolet
+CHPL + @curdler => CARM + @curdler ; T=30C.. rate=5% tint1=#7A7A30 | Overcooked beans go olive: acid knocks magnesium out of chlorophyll
+CHPL + CUSO => CHPL + none ; T=40C.. rate=6% tint1=#00A060 optional | Copper takes magnesium's place and the green never fades, food colour E141
+CHPL + CO2 => CHPL + SUGR%30 + O2 ; cat=@water light=red|blue rate=25% | Photosynthesis: 6 CO2 + 6 H2O -> C6H12O6 + 6 O2
+CHPL + BASE => CHPL + SOAP%40 ; T=50C.. rate=3% tint1=#1E8A50 | Lye cuts the oily tail off chlorophyll and it dissolves in water
+CHPL + ACTN => CHPL + ACTN ; cat=PAPR|SAND rate=4% tint1=#F0A020 | Chromatography: leaf green splits and the orange carotene shows
+CHPL + O2 => CARM%40 + none ; hit=UVRD rate=8% tint1=#C8B040 | Autumn: light bleaches the green once the leaf stops replacing it
+
+# --- Plants, algae, mould, microbes
+@greens + ETHN => PAPR + CHPL ; T=50C.. rate=5% tint1=#F0ECD8 | Hot alcohol bleaches a leaf and turns green itself
+PLNT + ETYL => SUGR + SEED%40 ; T=10C..38C rate=2% tint1=#E03A20 | One ripe banana ripens the rest: ethylene is a hormone
+POTO + H2O2 => POTO + WATR + O2 ; T=..60C rate=8% heat=+3 | Raw potato fizzes in peroxide, cooked potato does not
+POTO + O2 => POTO + none ; T=2C..60C rate=1% tint1=#6A4A2A | Cut potato browns as an enzyme oxidises its phenols
+POTO + VITC => POTO + none ; rate=8% tint1=#F0E0A0 | Lemon juice stops cut fruit going brown
+POTO + LIPD => POTO + LIPD + WTRV ; T=140C..240C rate=5% tint1=#E8A020 | Chips
+POTO + MOLD => ACTN + MOLD ; T=25C..37C rate=1% | Weizmann's fermentation made acetone from mash, and helped him to a presidency
+POTO + ZINC => POTO + ZINC ; cat=COPR rate=1% zap | Potato battery: zinc, copper and the acid in between
+ALGE + BASE => ALGN + WATR%50 ; T=50C.. rate=4% | Seaweed melts into alginate gum
+ALGE + UREA => ALGE + ALGE ; T=10C.. rate=3% | Fertiliser run-off chokes ponds with algae
+ALGE + SUFR => ALGE + H2S%20 ; cat=WATR T=15C..35C rate=0.5% optional | Rotting bloom water smells of eggs
+ALGE => ALGE + H2 ; cat=IRON light=red|blue rate=8% | Starved of sulfur, algae make hydrogen from light
+ALGE + OIL => ALGE + CO2%50 ; cat=SLTW T=10C..35C rate=0.5% tint1=#4A5A20 | Oil slicks feed the algae and microbes that clear them up
+ALGE => OIL + WTRV ; T=280C.. P=8.. rate=4% | Algae pressure-cooked for half an hour do what took nature millions of years
+ALGN + CLCM => GEL + none ; rate=20% tint1=#C8D890 | Spherification: calcium zips alginate into caviar beads
+ALGN + CUSO => GEL + none ; rate=20% tint1=#30A0C0 optional | Copper makes even tougher, blue beads
+ALGN + ACID => GELT + WATR ; rate=8% tint1=#D8E8C0 | Heartburn medicine sets into a raft that floats on stomach acid
+ALGN + @flame => CRBN + CO2 ; rate=4% heat=-60 | Seaweed fibre puts itself out
+ALGN + ENZM => SWTR + ENZM ; T=20C..50C rate=2% | Sea snails digest kelp gum with alginate lyase
+MOLD + STCH => MOLD + ENZM%60 ; T=25C..38C rate=2% | Koji: rice mould pours out the enzymes behind soy sauce and sake
+MOLD + BCTR => MOLD + none ; rate=1.5% | Penicillin: a clear ring where Fleming's mould met bacteria
+MOLD + SUGR => MOLD + CTRC ; T=20C..36C rate=2% | Nearly all citric acid is made by black mould, not lemons
+MOLD + MILK => MOLD + GELT ; T=5C..20C rate=1% tint1=#C8D8D0 | Blue cheese
+MOLD + LIPD => MOLD + ACTN%40 ; T=5C..25C rate=1% | The sharp smell of blue cheese is ketones from fat
+MOLD => DYST ; hit=UVRD rate=25% | Germicidal ultraviolet
+MOLD + VNGR => DYST + VNGR ; rate=4% | Vinegar stops mould
+MOLD + CUSO => DYST + none ; rate=8% optional | Bordeaux mixture saved the vineyards from mildew
+MOLD + WOOD => MOLD + WOOD + PHOT(green) ; cat=O2 T=10C..28C rate=1% | Foxfire: rotting wood that glows green at night
+MOLD + POTO => MOLD + MOLD ; T=10C..32C rate=0.4% | Mould spreads over food
+MOLD => DYST ; T=70C.. rate=6% | Pasteurising kills mould
+OIL + BCTR => CO2 + BCTR ; cat=SLTW|WATR T=10C..35C rate=0.5% | Alcanivorax bacteria eat oil spills
+GAS + BCTR => MEOH + BCTR ; cat=O2 T=20C..50C rate=1% | Methane-eating bacteria turn gas to liquid methanol
+PULP + BCTR => GAS + BCTR ; T=35C..42C rate=1% | What happens in a cow: microbes turn fibre into methane
+ETHN + BCTR => VNGR + BCTR ; cat=O2 T=20C..35C rate=2% | Wine left open turns to vinegar
+ETHN + O2 => VNGR + none ; cat=COPR T=50C.. rate=5% heat=+20 | Hot black copper turns pink again in alcohol vapour as it oxidises it
+ETHN + CLST => ETYL + CLST + WTRV ; T=140C.. rate=5% heat=-15 | Hot clay takes the water out of alcohol: C2H5OH -> C2H4 + H2O
+ETHN + CLCM => GEL + H2%50 ; cat=VNGR rate=8% tint1=#D8E8FF | California snowball: calcium acetate traps alcohol in a burnable gel
+ETHN + SALT => ETHN + SLTW ; cat=@coldwater rate=3% tint1=#E4F0FF | Salt pulls the water out of drink: one liquid becomes two layers
+ETHN + LIPD => DESL + GLYC%40 ; cat=BASE T=60C.. rate=4% | Biodiesel made with alcohol from plants
+ETHN + YEST => ETHN + DYST ; T=20C.. rate=0.1% | Yeast dies in its own alcohol, which is why wine stops near 15 percent
+WEB + UREA => PRTN ; T=40C.. rate=3% | Strong urea dissolves spider silk
+WEB + ETHN => WEB + ETHN ; rate=4% tint1=#F8F4E0 | Alcohol tightens silk into its strong folded form
+WEB => CRBN + AMNA%40 ; T=300C.. rate=4% | Silk chars and does not melt
+
+# --- Hydrocarbons
+OIL + WTRV => GAS + ETYL ; cat=CLST|ZEOL T=90C.. rate=5% heat=-20 optional | Catalytic cracking turns heavy oil into petrol and ethylene
+DESL + WTRV => ETYL + GAS + CRBN%20 ; T=90C.. rate=5% heat=-10 | Steam cracking makes most of the world's ethylene
+ACTY + ACTY => BENZ ; cat=GRPH|CRBN T=600C..1000C rate=6% heat=+40 | Berthelot's synthesis: three acetylenes close into benzene
+ACTY + @water => VNGR + none ; cat=MERC T=60C.. rate=5% heat=+10 | Kucherov's reaction, whose mercury waste poisoned Minamata
+ACTY + H2 => ETYL ; cat=LEAD|PALD T=20C..200C rate=6% heat=+20 optional | Lindlar's half-poisoned catalyst stops at ethylene
+OIL + LAVA(SUFR) => CARM + H2S ; T=70C.. rate=3% tint1=#181410 optional | Sulfur stiffens bitumen for roads and stinks doing it
+HAIR + OIL => HAIR + none ; rate=8% tint1=#1E1810 | Hair soaks up oil: salons send clippings to clean spills
