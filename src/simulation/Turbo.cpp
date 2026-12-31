@@ -690,7 +690,7 @@ bool Simulation::TurboFrame()
 				break;
 			tile.pool.push_back(i);
 		}
-		tile.rng.seed(seedBase ^ (unsigned int)(n * 2654435761u));
+		tile.rng.SeedWell(seedBase, (unsigned int)n);
 	}
 	for (auto &ts : st.threads)
 	{

@@ -1415,6 +1415,7 @@
 		if (wasmFile === 'powder-mt.wasm') {
 			turbo.threads = Math.max(2, Math.min(8, navigator.hardwareConcurrency || 4));
 		}
+		$('btn-turbo').disabled = false;
 		setTurbo(turbo.on);
 	}
 

@@ -180,6 +180,19 @@ const std::vector<Scene> scenes = {
 		heat(20, 200, 30, 339, 360.0f);
 		heat(300, 350, 340, 370, 900.0f);
 	} },
+	{ "icedam", [](Simulation &sim) { // the challenge "Ice dam": plasma melts through ice that holds water back
+		auto box = [&](int x0, int y0, int x1, int y1, int t, float temp) {
+			for (int y = y0; y <= y1; y++)
+				for (int x = x0; x <= x1; x++)
+					if (int i = sim.create_part(-1, x, y, t); i >= 0 && temp)
+						sim.parts[i].temp = temp;
+		};
+		box(4, 372, 607, 375, PT_DMND, 0);
+		box(100, 290, 249, 371, PT_WATR, 275.15f);
+		box(250, 250, 269, 371, PT_ICEI, 243.15f);
+		box(98, 250, 99, 371, PT_GLAS, 0);
+		box(250, 240, 269, 249, PT_PLSM, 0);
+	} },
 	{ "inferno", [](Simulation &sim) { // everything burning, melting and moving
 		sim.SetEdgeMode(1);
 		Put(sim, 10, 200, 600, 260, PT_WOOD);
@@ -385,6 +398,36 @@ int main(int argc, char *argv[])
 			ren->ResetModes();
 			printf("%-16s pixels drawn %lld, different %lld\n", scene.name, drawnPixels, wrong);
 			fflush(stdout);
+		}
+		else if (mode == "count")
+		{
+			int frames = atoi(arg(3, "300"));
+			for (int threads : { 0, 1, 4 })
+			{
+				sim->turboThreads = threads;
+				Build(*sim, scene);
+				printf("%-10s threads %d", scene.name, threads);
+				for (int part = 0; part < 4; part++)
+				{
+					Step(*sim, frames / 4);
+					std::vector<int> n(PT_NUM, 0);
+					double heat = 0;
+					int all = 0;
+					for (int i = 0; i <= sim->parts_lastActiveIndex; i++)
+						if (auto &q = sim->parts[i]; q.type)
+						{
+							n[q.type]++;
+							if (q.type == PT_ICEI || q.type == PT_WATR || q.type == PT_DSTW || q.type == PT_WTRV)
+							{
+								heat += q.temp - 273.15;
+								all++;
+							}
+						}
+					printf(" | ICEI %d WATR %d WTRV %d PLSM %d mean %.2f", n[PT_ICEI], n[PT_WATR] + n[PT_DSTW], n[PT_WTRV], n[PT_PLSM], heat / all);
+				}
+				printf("\n");
+				fflush(stdout);
+			}
 		}
 		else if (mode == "drawhash")
 		{

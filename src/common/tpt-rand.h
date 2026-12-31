@@ -19,6 +19,9 @@ public:
 
 	RNG();
 	void seed(unsigned int sd);
+	// For a generator that is seeded often and used for a few numbers only: after seed(), the second number is
+	// always close to 0. a and b together choose the sequence.
+	void SeedWell(unsigned int a, unsigned int b);
 };
 
 extern RNG random_gen;

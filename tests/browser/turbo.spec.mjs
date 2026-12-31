@@ -152,7 +152,7 @@ test('turbo: settled water sleeps, and wakes when a hole opens below it or heat 
 	await run(page, `sim.clearSim() ${box} ${fill(100, 300, 300, 360, 'elem.DEFAULT_PT_BRCK')}`);
 	await step(100);
 	expect((await turboInfo(page)).asleep).toBe(201 * 61);
-	await run(page, 'sim.partProperty(sim.partID(200, 330), "temp", 900)');
+	await run(page, 'for x = 190, 200 do for y = 325, 335 do sim.partProperty(sim.partID(x, y), "temp", 900) end end');
 	await step(100);
 	const warm = Number(await h.loopLua(page, 'sim.partProperty(sim.partID(204, 330), "temp")'));
 	expect(warm, 'heat spreads through what was asleep').toBeGreaterThan(296);

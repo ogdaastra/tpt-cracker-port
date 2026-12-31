@@ -546,6 +546,7 @@ bool Simulation::SleepFrameStart(bool do_life_dec)
 		if (!canSleep)
 			std::fill(st.awake.begin(), st.awake.end(), ~uint64_t(0)); // particles made later on too
 		st.tried = 0;
+		st.heatBackwards = false;
 		std::fill(st.changed.begin(), st.changed.end(), 0);
 		std::copy(bmap.Data(), bmap.Data() + cw * ch, st.oldBmap.begin());
 		st.edgeMode = edgeMode;
@@ -947,7 +948,7 @@ void Simulation::SleepHeat()
 				if (band >= bands)
 					break;
 				RNG rng;
-				rng.seed(seed ^ (unsigned int)(band * 2654435761u));
+				rng.SeedWell(seed, (unsigned int)band);
 				int y0 = band * BAND, y1 = std::min(YRES, y0 + BAND);
 				for (int y = y0; y < y1; y++)
 					SleepHeatRow(st.heatBackwards ? y1 - 1 - (y - y0) : y, rng);
@@ -971,7 +972,8 @@ void Simulation::SleepHeatRow(int y, RNG &rng)
 			return;
 		if (p.temp > s.maxHeat || p.temp < s.minHeat)
 		{
-			NoteChanged(i, x, y); // something may happen to it: it wakes in the next frame
+			// something may happen to it: it wakes in the next frame (NoteChanged isn't for several threads)
+			st.changed[y * st.rowWords + (x >> 6)] |= uint64_t(1) << (x & 63);
 			return;
 		}
 		st.printTemp[i] = p.temp;
