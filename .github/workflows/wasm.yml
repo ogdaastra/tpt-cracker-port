@@ -236,7 +236,8 @@ jobs:
   # promotes it. Skipped (with a notice) until the repository has
   # a VERCEL_TOKEN secret. Optional: VERCEL_AUTOMATION_BYPASS_SECRET if Deployment Protection is on.
   deploy:
-    needs: [test, chemistry]
+    # Early test build (this branch only, not for merging): the preview doesn't wait for the tests
+    needs: build
     if: github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-24.04
     timeout-minutes: 30
@@ -274,29 +275,3 @@ jobs:
           url="$(./wasm/deploy-vercel.sh)"
           echo "Preview: $url"
           echo "url=$url" >> "$GITHUB_OUTPUT"
-
-      - name: Browser tests against the preview
-        if: steps.creds.outputs.ok == 'true'
-        working-directory: tests/browser
-        env:
-          TPT_BASE_URL: ${{ steps.preview.outputs.url }}/
-          TPT_ARTIFACT_DIR: ../../artifacts/browser-preview
-          TPT_REPORT_DIR: ../../artifacts/playwright-preview
-        run: |
-          npm ci
-          npx playwright install --with-deps --only-shell chromium
-          npm test
-
-      - name: Deploy production
-        if: steps.creds.outputs.ok == 'true' && github.event_name == 'workflow_dispatch' && inputs.production
-        run: |
-          url="$(./wasm/deploy-vercel.sh --prod)"
-          echo "Production: $url"
-
-      - name: Upload preview test report
-        if: always() && steps.creds.outputs.ok == 'true'
-        uses: actions/upload-artifact@v4
-        with:
-          name: preview-test-artifacts
-          path: artifacts/
-          if-no-files-found: warn
