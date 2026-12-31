@@ -185,12 +185,13 @@ jobs:
           path: artifacts/
           if-no-files-found: warn
 
-  # Deploys the tested dist/ as a Vercel preview, reruns the browser tests against it and, only when
-  # started manually with production=true, promotes it. Skipped (with a notice) until the repository has
+  # Only when started by hand (Actions > wasm > Run workflow), so a push or a merge never puts anything online:
+  # deploys the tested dist/ as a Vercel preview, reruns the browser tests against it and, with production=true,
+  # promotes it. Skipped (with a notice) until the repository has
   # a VERCEL_TOKEN secret. Optional: VERCEL_AUTOMATION_BYPASS_SECRET if Deployment Protection is on.
   deploy:
     needs: test
-    if: github.event_name != 'pull_request'
+    if: github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     env:

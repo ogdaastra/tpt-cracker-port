@@ -89,8 +89,8 @@ VERCEL_TOKEN=... ./wasm/deploy-vercel.sh --prod   # production
 
 CI (`.github/workflows/wasm.yml`) builds both variants (reusing the SDK, the dependencies and compiled files whose
 sources have not changed), validates them, runs the browser tests over HTTP and from the offline ZIP on several
-machines, and, when the repository has a `VERCEL_TOKEN` secret, deploys a preview and reruns the tests against
-it. Production only on a manual run with `production: true`.
+machines. Only a run started by hand deploys: a preview, which the tests are then rerun against, and production with
+`production: true` (needs the `VERCEL_TOKEN` secret).
 
 ## Offline
 
