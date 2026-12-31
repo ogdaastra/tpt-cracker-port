@@ -68,6 +68,13 @@ const std::vector<CalmRule> calmRules = {
 	{ "DEFAULT_PT_COPR", FOREVER, 4.2f, { "DEFAULT_PT_O2" }, [](const Simulation &, const Particle &p) { return p.temp > 175.0f && p.tmp2 == 0; }, true },
 };
 
+// Elements that wake when heat flows through them, because their calm() or SleepCell looks at the temperature
+const std::vector<ByteString> tempMatters = {
+	"DEFAULT_PT_QRTZ", "DEFAULT_PT_PQRT", "DEFAULT_PT_COAL", "DEFAULT_PT_BCOL", "DEFAULT_PT_ICEI", "DEFAULT_PT_COPR",
+	// these share heat with some elements and not with others
+	"DEFAULT_PT_FILT", "DEFAULT_PT_PFLT", "DEFAULT_PT_HSWC", "DEFAULT_PT_BRAY", "DEFAULT_PT_DEUT", "DEFAULT_PT_BIZR", "DEFAULT_PT_BIZRG",
+};
+
 // Elements without an update function of their own, through which a spark acts on things farther away
 const std::vector<ByteString> farAlways = {
 	"DEFAULT_PT_ETRD", "DEFAULT_PT_EMP", "DEFAULT_PT_INST", "DEFAULT_PT_TESC", "DEFAULT_PT_SICN", "DEFAULT_PT_PPIP",
@@ -154,7 +161,10 @@ inline void ForBits(uint64_t bits, F f)
 void Simulation::SleepReset()
 {
 	if (sleep)
+	{
 		sleep->valid = sleep->settledView = false;
+		sleep->pause = 0;
+	}
 }
 
 void Simulation::NoteOutsideChange()
@@ -232,6 +242,10 @@ void Simulation::SleepTypes()
 		s.ownColour = !scripted && calm[t] && calm[t]->ownColour && e.Graphics == builtin[t].Graphics;
 		s.maxTemp = calm[t] ? calm[t]->maxTemp : FOREVER;
 		s.calm = calm[t] ? calm[t]->calm : nullptr;
+		s.heats = std::find(tempMatters.begin(), tempMatters.end(), e.Identifier) == tempMatters.end();
+		s.maxHeat = std::min(s.maxTemp, e.HighTemperatureTransition > -1 ? e.HighTemperature - 0.5f : FOREVER);
+		s.minHeat = e.LowTemperatureTransition > -1 ? e.LowTemperature + 0.5f : -FOREVER;
+		s.tempShows = s.ownColour || (e.Properties & PROP_HOT_GLOW);
 		s.airMul = e.AirLoss + e.AirDrag * settle * e.Advection;
 		s.airAddX = e.AirDrag * settle * gx;
 		s.airAddY = e.AirDrag * settle * gy;
@@ -304,7 +318,7 @@ bool Simulation::SleepAllowed(int i)
 			auto &q = parts[ID(r)];
 			if (reacts[TYP(r)])
 				return false;
-			if (std::max(std::abs(rx), std::abs(ry)) < 2 && conducts && !IsHeatInsulator(q) && std::abs(q.temp - p.temp) > SLEEP_TEMP)
+			if (std::max(std::abs(rx), std::abs(ry)) < 2 && conducts && !IsHeatInsulator(q) && !s.heats && std::abs(q.temp - p.temp) > SLEEP_TEMP)
 				return false;
 		}
 	if (!s.still && gravityMode == 0)
@@ -324,7 +338,7 @@ bool Simulation::SleepAllowed(int i)
 						break;
 				}
 	}
-	if (s.liquid && conducts)
+	if (s.liquid && conducts && !s.heats)
 	{
 		// warm liquid rises
 		int r = pmap[y - 2][x];
@@ -342,7 +356,8 @@ void Simulation::SleepCell(int cx, int cy)
 	float pvLo = -FOREVER, pvHi = FOREVER, vxLo = -FOREVER, vxHi = FOREVER, vyLo = -FOREVER, vyHi = FOREVER;
 	float mul = 1, addX = 0, addY = 0, hot = 0;
 	bool blocks = false;
-	int sleepers = 0;
+	int sleepers = 0, conductors = 0;
+	float temps = 0, boil = -FOREVER;
 	float airX = vx[cy][cx], airY = vy[cy][cx];
 	for (int y = cy * CELL; y < cy * CELL + CELL; y++)
 		for (int x = cx * CELL; x < cx * CELL + CELL; x++)
@@ -355,13 +370,21 @@ void Simulation::SleepCell(int cx, int cy)
 			auto &e = elements[t];
 			sleepers++;
 			hot += e.HotAir;
+			if (!IsHeatInsulator(p) && !(e.Properties & PROP_NOAMBHEAT))
+			{
+				conductors++;
+				temps += p.temp;
+			}
 			mul *= s.airMul;
 			addX = addX * s.airMul + s.airAddX;
 			addY = addY * s.airMul + s.airAddY;
 			pvLo = std::max(pvLo, s.minPressure);
 			pvHi = std::min(pvHi, s.maxPressure);
 			if (e.HighTemperatureTransition > -1 && (e.Properties & TYPE_LIQUID)) // boils sooner at low pressure
-				pvLo = std::max(pvLo, (p.temp - e.HighTemperature) / 2.0f + 0.1f);
+			{
+				boil = std::max(boil, p.temp + 1.0f);
+				pvLo = std::max(pvLo, (p.temp + 1.0f - e.HighTemperature) / 2.0f + 0.1f);
+			}
 			if (t == PT_GLAS)
 			{
 				// shatters when the pressure jumps by a quarter; it has to be awake to notice
@@ -420,6 +443,8 @@ void Simulation::SleepCell(int cx, int cy)
 	st.cellAddY[c] = addY;
 	st.cellSleepers[c] = sleepers;
 	st.cellHot[c] = hot;
+	st.cellTemp[c] = conductors ? temps / conductors : -1.0f;
+	st.cellBoil[c] = boil;
 	st.anyHot = st.anyHot || hot != 0;
 	st.cellBlocksAir[c] = blocks;
 }
@@ -430,6 +455,8 @@ void Simulation::SleepWakeAll()
 	auto &st = *sleep;
 	std::fill(st.asleep.begin(), st.asleep.end(), 0);
 	std::fill(st.asleepLiquid.begin(), st.asleepLiquid.end(), 0);
+	std::fill(st.asleepCold.begin(), st.asleepCold.end(), 0);
+	std::fill(st.heated.begin(), st.heated.end(), 0);
 	std::fill(st.awake.begin(), st.awake.end(), 0);
 	std::fill(st.quiet.begin(), st.quiet.end(), 0);
 	std::fill(st.cellSleepers.begin(), st.cellSleepers.end(), 0);
@@ -461,7 +488,8 @@ bool Simulation::SleepFrameStart(bool do_life_dec)
 		{
 			delete sleep;
 			sleep = nullptr;
-			sleepAwake = sleepChanged = nullptr;
+			sleepAwake = sleepChanged = sleepHeated = nullptr;
+			sleepNoting = false;
 		}
 		return false;
 	}
@@ -471,7 +499,7 @@ bool Simulation::SleepFrameStart(bool do_life_dec)
 		sleep = new SleepState();
 		auto &st = *sleep;
 		st.rowWords = words;
-		for (auto *bits : { &st.asleep, &st.asleepLiquid, &st.changed, &st.wake, &st.stir, &st.scratch, &st.scratch2, &st.fresh })
+		for (auto *bits : { &st.asleep, &st.asleepLiquid, &st.asleepCold, &st.tempShows, &st.heated, &st.warm, &st.changed, &st.wake, &st.stir, &st.scratch, &st.scratch2, &st.fresh })
 			bits->assign(size_t(words) * YRES, 0);
 		st.used.assign(size_t(words) * YRES, 1);
 		st.visitors.resize(8);
@@ -480,17 +508,30 @@ bool Simulation::SleepFrameStart(bool do_life_dec)
 		st.sleeper.assign(NPART, 0);
 		st.print.assign(NPART, 0);
 		st.printTemp.assign(NPART, 0);
-		for (auto *cells : { &st.pvLo, &st.pvHi, &st.vxLo, &st.vxHi, &st.vyLo, &st.vyHi, &st.cellMul, &st.cellAddX, &st.cellAddY, &st.cellHot })
+		for (auto *cells : { &st.pvLo, &st.pvHi, &st.vxLo, &st.vxHi, &st.vyLo, &st.vyHi, &st.cellMul, &st.cellAddX, &st.cellAddY, &st.cellHot, &st.cellTemp, &st.cellBoil })
 			cells->assign(cw * ch, 0);
 		for (auto *cells : { &st.cellDirty, &st.cellSleepers, &st.cellBlocksAir })
 			cells->assign(cw * ch, 0);
 		st.oldBmap.assign(cw * ch, 0);
 		sleepAwake = st.awake.data();
 		sleepChanged = st.changed.data();
+		sleepHeated = st.heated.data();
 		sleepRowWords = words;
 	}
 	auto &st = *sleep;
-	bool canSleep = SleepUsable();
+	if (st.valid && ++st.tried >= SLEEP_TRY && st.asleepCount < st.awakeCount / 16)
+		st.pause = SLEEP_PAUSE;
+	bool canSleep = !st.pause && SleepUsable();
+	if (st.pause)
+		st.pause--;
+	if (!canSleep && !st.valid && !sleepNoting && st.allAwake)
+	{
+		// as in the last frame: nobody sleeps, nothing is noted
+		SleepFullRecalc(do_life_dec);
+		st.outside = false;
+		st.awakeCount = NUM_PARTS;
+		return true;
+	}
 	bool sameWorld = st.valid && canSleep && st.edgeMode == edgeMode && st.gravityMode == gravityMode &&
 		st.customGravityX == customGravityX && st.customGravityY == customGravityY;
 	if (!sameWorld)
@@ -500,6 +541,11 @@ bool Simulation::SleepFrameStart(bool do_life_dec)
 			SleepTypes();
 		SleepFullRecalc(do_life_dec);
 		SleepWakeAll();
+		sleepNoting = canSleep;
+		st.allAwake = !canSleep;
+		if (!canSleep)
+			std::fill(st.awake.begin(), st.awake.end(), ~uint64_t(0)); // particles made later on too
+		st.tried = 0;
 		std::fill(st.changed.begin(), st.changed.end(), 0);
 		std::copy(bmap.Data(), bmap.Data() + cw * ch, st.oldBmap.begin());
 		st.edgeMode = edgeMode;
@@ -543,8 +589,13 @@ bool Simulation::SleepFrameStart(bool do_life_dec)
 	std::fill(wide.begin(), wide.end(), 0);
 	Spread(st.changed, wide, st.scratch, words, 32, 2);
 	for (size_t w = 0; w < st.wake.size(); w++)
-		st.wake[w] |= wide[w] & st.asleepLiquid[w];
+		st.wake[w] |= (wide[w] & st.asleepLiquid[w]) | (st.heated[w] & (aheat_enable ? st.asleep[w] : st.asleepCold[w]));
 	// cells whose air left the range their sleepers can bear
+	if (st.asleepCount && aheat_enable)
+		for (int c = 0; c < cw * ch; c++)
+			if (st.cellTemp[c] >= 0 && st.cellSleepers[c] && std::abs(hv[0][c] - st.cellTemp[c]) > 0.05f)
+				for (int y = c / cw * CELL; y < c / cw * CELL + CELL; y++)
+					st.wake[y * words + (c % cw * CELL >> 6)] |= uint64_t(15) << (c % cw * CELL & 63);
 	if (st.asleepCount)
 	{
 		const float *p = pv[0], *u = vx[0], *v = vy[0];
@@ -572,6 +623,7 @@ bool Simulation::SleepFrameStart(bool do_life_dec)
 	auto wakeBits = [&](int y, int w, uint64_t bits) {
 		st.asleep[y * words + w] &= ~bits;
 		st.asleepLiquid[y * words + w] &= ~bits;
+		st.asleepCold[y * words + w] &= ~bits;
 		ForBits(bits, [&](int b) {
 			int x = w * 64 + b;
 			markCell(x, y);
@@ -664,6 +716,14 @@ bool Simulation::SleepFrameStart(bool do_life_dec)
 		st.sleeper[y * XRES + x] = i;
 		if (st.types[p.type].liquid)
 			st.asleepLiquid[w] |= bit;
+		if (st.types[p.type].heats)
+			st.heated[w] |= bit; // there may be heat flowing already
+		else
+			st.asleepCold[w] |= bit;
+		if (st.types[p.type].tempShows)
+			st.tempShows[w] |= bit;
+		else
+			st.tempShows[w] &= ~bit;
 		st.awake[i >> 6] &= ~(uint64_t(1) << (i & 63));
 		st.print[i] = Fingerprint(p);
 		st.printTemp[i] = p.temp;
@@ -693,14 +753,15 @@ bool Simulation::SleepFrameStart(bool do_life_dec)
 void Simulation::SleepFullRecalc(bool do_life_dec)
 {
 	bool valid = sleep->valid;
+	int pause = sleep->pause;
 	if (sleep->visiting && turboThreads == 1)
 	{
 		TurboRecalc(do_life_dec); // RecalcFreeParticles doesn't visit
-		sleep->valid = valid;
 	}
 	else if (!(turboThreads > 1 && TurboRecalc(do_life_dec)))
 		RecalcFreeParticles(do_life_dec);
 	sleep->valid = valid;
+	sleep->pause = pause;
 	std::fill(sleep->used.begin(), sleep->used.end(), 1);
 	sleep->hadLight = true;
 }
@@ -797,7 +858,8 @@ void Simulation::SleepWatch()
 				ForBits(st.asleep[y * st.rowWords + w], [&](int b) {
 					int x = w * 64 + b;
 					int i = st.sleeper[y * XRES + x];
-					if (Fingerprint(parts[i]) != st.print[i] || std::abs(parts[i].temp - st.printTemp[i]) > 0.01f)
+					bool heated = st.heated[y * st.rowWords + w] >> b & 1;
+					if (Fingerprint(parts[i]) != st.print[i] || (!heated && std::abs(parts[i].temp - st.printTemp[i]) > 0.01f))
 						st.changed[y * st.rowWords + w] |= uint64_t(1) << b;
 				});
 	};
@@ -817,6 +879,11 @@ bool Simulation::SleepUsable() const
 			return false;
 	return sleepEnabled && !legacy_enable && !water_equal_test && !anyTimeDilation && !emfield->isEnabled && !stressField->enabled &&
 		!grav->IsEnabled();
+}
+
+int Simulation::SleepingCount() const
+{
+	return sleep && sleep->valid ? sleep->asleepCount : 0;
 }
 
 // Particles asleep slow the air down as they do awake
@@ -849,6 +916,122 @@ void Simulation::SleepAir()
 						pv[y + 1][x + 1] += hot;
 				}
 	}
+}
+
+// The heat flowing through the particles asleep, as the particle loop does it. Bands of rows at a time, even ones
+// first, so that two that run at the same time never touch the same rows.
+void Simulation::SleepHeat()
+{
+	if (!sleep || !sleep->valid || !sleep->asleepCount || aheat_enable)
+		return;
+	auto &st = *sleep;
+	bool any = false;
+	for (size_t w = 0; w < st.warm.size(); w++)
+	{
+		st.warm[w] = st.heated[w] & st.asleep[w] & ~st.asleepCold[w];
+		any = any || st.warm[w];
+	}
+	std::fill(st.heated.begin(), st.heated.end(), 0);
+	if (!any)
+		return;
+	const unsigned int seed = RNG::Ref().gen();
+	constexpr int BAND = 12;
+	const int bands = (YRES + BAND - 1) / BAND;
+	st.heatBackwards = !st.heatBackwards; // in-place sharing carries heat a little further the way it goes
+	for (int odd = 0; odd < 2; odd++)
+	{
+		auto body = [&](int from, int to) {
+			for (int half = from; half < to; half++)
+			{
+				int band = half * 2 + odd;
+				if (band >= bands)
+					break;
+				RNG rng;
+				rng.seed(seed ^ (unsigned int)(band * 2654435761u));
+				int y0 = band * BAND, y1 = std::min(YRES, y0 + BAND);
+				for (int y = y0; y < y1; y++)
+					SleepHeatRow(st.heatBackwards ? y1 - 1 - (y - y0) : y, rng);
+			}
+		};
+		if (turboThreads > 1)
+			TurboRows((bands + 1) / 2, body);
+		else
+			body(0, (bands + 1) / 2);
+	}
+}
+
+void Simulation::SleepHeatRow(int y, RNG &rng)
+{
+	auto &st = *sleep;
+	auto one = [&](int x) {
+		int i = st.sleeper[y * XRES + x];
+		auto &p = parts[i];
+		auto &s = st.types[p.type];
+		if (IsHeatInsulator(p))
+			return;
+		if (p.temp > s.maxHeat || p.temp < s.minHeat)
+		{
+			NoteChanged(i, x, y); // something may happen to it: it wakes in the next frame
+			return;
+		}
+		st.printTemp[i] = p.temp;
+		if (s.liquid)
+		{
+			const int c = (y / CELL) * (XRES / CELL) + x / CELL;
+			if (p.temp > st.cellBoil[c])
+				st.cellDirty[c] = 1;
+			int r = pmap[y - 2][x];
+			if (TYP(r) == p.type && parts[ID(r)].temp < p.temp)
+			{
+				if (p.temp > parts[ID(r)].temp + SLEEP_TEMP)
+				{
+					NoteHeat(x, y, 1);
+					NoteHeat(x, y - 2, 1);
+				}
+				std::swap(p.temp, parts[ID(r)].temp);
+			}
+		}
+		if (!rng.chance(int(elements[p.type].HeatConduct), 250))
+		{
+			NoteHeat(x, y, 0); // another time
+			return;
+		}
+		Particle *with[8];
+		int n = 0;
+		float capacity = HeatCapacityOf(p), heat = p.temp * capacity, low = p.temp, high = p.temp;
+		for (int ry = -1; ry <= 1; ry++)
+			for (int rx = -1; rx <= 1; rx++)
+				if (int r = (rx || ry) ? pmap[y + ry][x + rx] : 0)
+				{
+					auto &q = parts[ID(r)];
+					if (IsHeatInsulator(q))
+						continue;
+					float hc = HeatCapacityOf(q);
+					capacity += hc;
+					heat += q.temp * hc;
+					low = std::min(low, q.temp);
+					high = std::max(high, q.temp);
+					with[n++] = &q;
+				}
+		float shared = std::clamp(heat / capacity, float(MIN_TEMP), float(MAX_TEMP));
+		p.temp = shared;
+		for (int k = 0; k < n; k++)
+			with[k]->temp = shared;
+		if (std::max(high - shared, shared - low) > SLEEP_TEMP)
+			NoteHeat(x, y, 2);
+	};
+	const uint64_t *row = &st.warm[y * st.rowWords];
+	if (!st.heatBackwards)
+		for (int w = 0; w < st.rowWords; w++)
+			ForBits(row[w], [&](int b) { one(w * 64 + b); });
+	else
+		for (int w = st.rowWords - 1; w >= 0; w--)
+			for (uint64_t bits = row[w]; bits; )
+			{
+				int b = 63 - __builtin_clzll(bits);
+				bits &= ~(uint64_t(1) << b);
+				one(w * 64 + b);
+			}
 }
 
 // Titanium asleep still stops the air
@@ -896,7 +1079,7 @@ int Simulation::SleepAudit(std::vector<int> &wrongByType)
 	std::vector<int> oldPmap(pmap.Data(), pmap.Data() + pixels), oldPhotons(photons.Data(), photons.Data() + pixels);
 	std::vector<float> oldPv(pv[0], pv[0] + cells), oldVx(vx[0], vx[0] + cells), oldVy(vy[0], vy[0] + cells), oldHv(hv[0], hv[0] + cells);
 	std::vector<int> oldCount(elementCount, elementCount + PT_NUM);
-	auto oldChanged = st.changed, oldAwake = st.awake;
+	auto oldChanged = st.changed, oldAwake = st.awake, oldHeated = st.heated;
 	int oldFree = pfree, oldLast = parts_lastActiveIndex;
 	// each on its own, with the air as the sleepers found it
 	for (int i : list)
@@ -906,8 +1089,12 @@ int Simulation::SleepAudit(std::vector<int> &wrongByType)
 		vx[0][c] = oldVx[c];
 		vy[0][c] = oldVy[c];
 		auto &a = oldParts[i], &b = parts[i];
+		auto &s = st.types[a.type];
+		// (one that left the temperatures it may sleep at wakes in the next frame)
+		if (s.heats && (std::max(a.temp, b.temp) > s.maxHeat || std::min(a.temp, b.temp) < s.minHeat))
+			continue;
 		if (a.type != b.type || (int)(a.x + 0.5f) != (int)(b.x + 0.5f) || (int)(a.y + 0.5f) != (int)(b.y + 0.5f) ||
-			std::abs(a.temp - b.temp) > 0.01f || a.life != b.life || a.ctype != b.ctype || a.tmp != b.tmp || a.tmp2 != b.tmp2)
+			(std::abs(a.temp - b.temp) > 0.01f && !s.heats) || a.life != b.life || a.ctype != b.ctype || a.tmp != b.tmp || a.tmp2 != b.tmp2)
 		{
 			wrongByType[a.type]++;
 			if (getenv("SLEEP_DEBUG"))
@@ -925,6 +1112,7 @@ int Simulation::SleepAudit(std::vector<int> &wrongByType)
 	std::copy(oldHv.begin(), oldHv.end(), hv[0]);
 	std::copy(oldCount.begin(), oldCount.end(), elementCount);
 	std::copy(oldChanged.begin(), oldChanged.end(), st.changed.begin());
+	std::copy(oldHeated.begin(), oldHeated.end(), st.heated.begin());
 	std::copy(oldAwake.begin(), oldAwake.end(), st.awake.begin());
 	pfree = oldFree;
 	parts_lastActiveIndex = oldLast;

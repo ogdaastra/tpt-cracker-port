@@ -55,6 +55,10 @@ times simulation and render frames inside the game (`tpt_benchmark`), and render
 mode, writing `artifacts/browser/perf.json`.
 `PERF_THROTTLES=1,4` adds the whole-game tick rate with Chromium CPU throttling (much noisier).
 
+`-Dbuild_bench=true` (a native Meson build) makes `simbench`, which times the same kind of scenes without a
+browser and checks turbo mode: `audit` (would any particle asleep have changed?), `same` and `compare` (turbo
+against classic), `hash` and `drawhash` (two builds against each other). Usage: top of `src/SimBench.cpp`.
+
 The page talks to the game through a few exported functions (`src/PowderToySDL.cpp`): `tpt_open_file`
 (imports), `tpt_element_list` / `tpt_active_tools` / `tpt_select_tool` (the Elements panel; selection is
 queued as an SDL event and handled in the game loop), `tpt_set_frame_callback` (recording), `tpt_lua_command` (runs a Lua line in the game loop; the Challenges
@@ -101,6 +105,7 @@ README, launchers that need no administrator rights (`serve.py`, `serve.mjs`, `S
 | Lua | PUC Lua 5.1 instead of LuaJIT: same language, slower scripts, no `ffi` |
 | Saves, stamps, settings, scripts | kept in the browser (IndexedDB) per site address; **My saves…** shows them with thumbnails (open, rename, download, delete); **Import save…** loads `.cps`/`.stm` files |
 | Threads | the threaded build (cross-origin isolated pages) runs Newtonian gravity on its own thread; background tasks and the single-threaded fallback run on the main thread |
+| Speed | the page turns turbo mode on (its Turbo button turns it off): settled particles rest until something near them changes, the others are updated on all cores, and air is worked out faster. Things move a little differently from the desktop game; off, they move exactly as there |
 | Window | the page scales the canvas; the page's Fullscreen button replaces the in-game one |
 | Menus | 17 px wider window: a second column of menu buttons holds five menus split off the longest ones (see `ADDED_ELEMENTS.md`); the page adds a searchable Elements panel |
 | `platform.restart()` | reloads the page; `platform.openLink()` opens a new tab |

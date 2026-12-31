@@ -50,6 +50,7 @@ struct TurboThreadState
 	std::vector<int> soundAppeared, soundVanished;
 	int lastActive = -1;
 	std::vector<uint64_t> changed; // pixels where something changed (Sleep.h), and particles made or woken
+	std::vector<uint64_t> heated; // pixels where heat flowed
 	std::vector<int> woken;
 	int specialTouched = 0; // a particle with global side effects was changed in parallel (must stay 0)
 };

@@ -701,6 +701,7 @@ bool Simulation::TurboFrame()
 		ts.specialTouched = 0;
 		ts.woken.clear();
 		ts.changed.resize(sleep->changed.size());
+		ts.heated.resize(sleep->changed.size());
 	}
 
 	double t1 = TurboNow();
@@ -735,8 +736,12 @@ bool Simulation::TurboFrame()
 		parts_lastActiveIndex = std::max(parts_lastActiveIndex, ts.lastActive);
 		specialTouched += ts.specialTouched;
 		for (size_t w = 0; w < ts.changed.size(); w++)
+		{
 			sleep->changed[w] |= ts.changed[w];
+			sleep->heated[w] |= ts.heated[w];
+		}
 		std::fill(ts.changed.begin(), ts.changed.end(), 0);
+		std::fill(ts.heated.begin(), ts.heated.end(), 0);
 		for (int i : ts.woken)
 			sleepAwake[i >> 6] |= uint64_t(1) << (i & 63);
 	}

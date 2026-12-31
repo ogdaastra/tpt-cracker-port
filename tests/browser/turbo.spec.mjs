@@ -12,7 +12,7 @@ const call = (page, name, ret, types, args) =>
 	page.evaluate(([n, r, t, a]) => window.tptPage.module.ccall(n, r, t, a), [name, ret, types, args]);
 const turboInfo = async (page) => {
 	const v = (await call(page, 'tpt_turbo_info', 'string', [], [])).split(' ').map(Number);
-	return { frames: v[0], tiles: v[1], parallelTiles: v[2], parallel: v[3], serial: v[4], deferred: v[5], specialTouched: v[6] };
+	return { frames: v[0], tiles: v[1], parallelTiles: v[2], parallel: v[3], serial: v[4], deferred: v[5], specialTouched: v[6], asleep: v[10] };
 };
 
 // Runs Lua in the game loop and waits until it has run
@@ -130,6 +130,32 @@ test('turbo: nothing lost or doubled, a big world runs faster, off gives back th
 	expect(off.after).toBe(off.count);
 	if (cores >= 4)
 		expect(on.ms, `turbo on ${cores} cores is faster`).toBeLessThan(off.ms * 0.9);
+});
+
+test('turbo: settled water sleeps, and wakes when a hole opens below it or heat reaches it', async ({ page }) => {
+	await h.openGame(page, { query: 'threads=0' });
+	const step = (frames) => call(page, 'tpt_benchmark', 'number', ['number', 'number'], [frames, 0]);
+	const below = () => h.loopLua(page, '(function() local n = 0 for i in sim.parts() do if select(2, sim.partPosition(i)) > 310 then n = n + 1 end end return n end)()').then(Number);
+	// a tank with a brick floor, full to the brim
+	await run(page, `tpt.set_pause(1) sim.clearSim() ${box} ${fill(100, 300, 300, 304, 'elem.DEFAULT_PT_BRCK')} ${fill(100, 200, 104, 299, 'elem.DEFAULT_PT_BRCK')}
+		${fill(296, 200, 300, 299, 'elem.DEFAULT_PT_BRCK')} ${fill(105, 200, 295, 299, 'elem.DEFAULT_PT_WATR')}`);
+	await call(page, 'tpt_turbo', 'number', ['number'], [1]);
+	await step(200);
+	const water = 191 * 100;
+	expect((await turboInfo(page)).asleep, 'most of the water sleeps').toBeGreaterThan(water * 0.9);
+	expect(await below()).toBe(0);
+	// a hole in the floor
+	await run(page, 'for x = 190, 210 do for y = 300, 304 do sim.partKill(sim.partID(x, y)) end end');
+	await step(600);
+	expect(await below(), 'it runs out').toBeGreaterThan(water * 0.8);
+	// something hot touching settled matter
+	await run(page, `sim.clearSim() ${box} ${fill(100, 300, 300, 360, 'elem.DEFAULT_PT_BRCK')}`);
+	await step(100);
+	expect((await turboInfo(page)).asleep).toBe(201 * 61);
+	await run(page, 'sim.partProperty(sim.partID(200, 330), "temp", 900)');
+	await step(100);
+	const warm = Number(await h.loopLua(page, 'sim.partProperty(sim.partID(204, 330), "temp")'));
+	expect(warm, 'heat spreads through what was asleep').toBeGreaterThan(296);
 });
 
 test('turbo: the Turbo button turns it on and off, says how many cores, and is kept after reload', async ({ page }) => {

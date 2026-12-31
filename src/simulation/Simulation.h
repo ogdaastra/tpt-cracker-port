@@ -114,7 +114,8 @@ public:
 	// Settled particles are left out of the frame in turbo mode (Sleep.h, Sleep.cpp)
 	bool sleepEnabled = true;
 	SleepState *sleep = nullptr;
-	uint64_t *sleepAwake = nullptr, *sleepChanged = nullptr; // its bitmaps, null when turbo mode is off
+	uint64_t *sleepAwake = nullptr, *sleepChanged = nullptr, *sleepHeated = nullptr; // its bitmaps, null when turbo mode is off
+	bool sleepNoting = false; // particles may be asleep or falling asleep, so changes have to be noted
 	int sleepRowWords = 0;
 	bool sleepPicture = true; // draw the particles asleep from a kept picture (off in tests)
 	unsigned int sleepRules = 0; // counts the times the elements' properties may have changed (init_can_move)
@@ -122,12 +123,14 @@ public:
 	void SleepReset(); // the particles were replaced, or the rules they settled under changed
 	void NoteOutsideChange(); // tools or scripts may have changed any particle
 	void SleepAir();
+	void SleepHeat();
 	int SleepAudit(std::vector<int> &wrongByType); // checks that updating the sleepers now would change nothing
 	void SleepBlockAir();
+	int SleepingCount() const;
 	// Something about particle i, at (x, y), changed: it and its neighbours need updating next frame
 	void NoteChanged(int i, int x, int y)
 	{
-		if (!sleepAwake)
+		if (!sleepNoting)
 			return;
 		uint64_t pixelBit = uint64_t(1) << (x & 63), partBit = uint64_t(1) << (i & 63);
 		if (turboThread)
@@ -140,6 +143,21 @@ public:
 		{
 			sleepChanged[y * sleepRowWords + (x >> 6)] |= pixelBit;
 			sleepAwake[i >> 6] |= partBit;
+		}
+	}
+	// The temperature changed at (x, y) and around it, up to reach pixels away: heat flows there (SleepHeat)
+	void NoteHeat(int x, int y, int reach)
+	{
+		if (!sleepNoting || x < reach || y < reach || x >= XRES - reach || y >= YRES - reach)
+			return;
+		const uint64_t mask = (uint64_t(2) << (2 * reach)) - 1;
+		int shift = (x - reach) & 63, w = (y - reach) * sleepRowWords + ((x - reach) >> 6);
+		uint64_t *bits = turboThread ? turboThread->heated.data() : sleepHeated;
+		for (int row = -reach; row <= reach; row++, w += sleepRowWords)
+		{
+			bits[w] |= mask << shift;
+			if (shift > 63 - 2 * reach)
+				bits[w + 1] |= mask >> (64 - shift);
 		}
 	}
 	// The next particle awake from k on, or one past the last particle (turbo mode)
@@ -162,6 +180,7 @@ private:
 	void SleepTypes();
 	bool SleepAllowed(int i);
 	void SleepCell(int cx, int cy);
+	void SleepHeatRow(int y, RNG &rng);
 	void SleepWakeAll();
 	void SleepFullRecalc(bool do_life_dec);
 	void SleepPlace(bool do_life_dec);

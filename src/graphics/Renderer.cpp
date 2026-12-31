@@ -666,8 +666,8 @@ void Renderer::render_fire()
 	if(!(render_mode & FIREMODE))
 		return;
 	int i,j,x,y,r,g,b;
-	// the glow of each fire cell is a 3x3-cell patch; clip it once per cell and blend straight into vid
-	// (the same arithmetic as addpixel, which checked the bounds of every one of its 144 pixels)
+	// the glow of each fire cell is a 3x3-cell patch, clipped once per cell and blended straight into vid
+	// (the same arithmetic as addpixel)
 	int alpha[CELL*3][CELL*3];
 	for (y=0; y<CELL*3; y++)
 		for (x=0; x<CELL*3; x++)
@@ -681,25 +681,25 @@ void Renderer::render_fire()
 		for (i=0; i<XRES/CELL && !rowFire[j]; i++)
 			rowFire[j] = fire_r[j][i] || fire_g[j][i] || fire_b[j][i];
 	}
-	for (j=0; j<YRES/CELL; j++)
-	{
-		if (!rowFire[j] && (j == 0 || !rowFire[j-1]) && (j+1 >= YRES/CELL || !rowFire[j+1]))
-			continue;
-		bool anyFire = false;
-		for (i=0; i<XRES/CELL; i++)
+	// The glow is drawn first, each band of rows of pixels on its own (and at the same time in turbo mode), cells in
+	// the same order for every pixel; then it spreads
+	auto drawRows = [&](int from, int to) {
+		for (int j = std::max(0, from/CELL - 1); j < YRES/CELL && j*CELL - CELL < to; j++)
 		{
-			r = fire_r[j][i];
-			g = fire_g[j][i];
-			b = fire_b[j][i];
-			if (r || g || b)
+			if (!rowFire[j])
+				continue;
+			int y0 = std::max({ -CELL, -j*CELL, from - j*CELL }), y1 = std::min({ 2*CELL, VIDYRES - j*CELL, to - j*CELL });
+			for (int i = 0; i < XRES/CELL; i++)
 			{
-				int x0 = std::max(-CELL, -i*CELL), x1 = std::min(2*CELL, VIDXRES - i*CELL);
-				int y0 = std::max(-CELL, -j*CELL), y1 = std::min(2*CELL, VIDYRES - j*CELL);
-				for (y=y0; y<y1; y++)
+				const int r = fire_r[j][i], g = fire_g[j][i], b = fire_b[j][i];
+				if (!(r || g || b))
+					continue;
+				const int x0 = std::max(-CELL, -i*CELL), n = std::min(2*CELL, VIDXRES - i*CELL) - x0;
+				for (int y = y0; y < y1; y++)
 				{
-					pixel *row = vid + (j*CELL+y)*VIDXRES + i*CELL;
-					const int *arow = alpha[y+CELL] + CELL;
-					for (x=x0; x<x1; x++)
+					pixel *__restrict row = vid + (j*CELL+y)*VIDXRES + i*CELL + x0;
+					const int *__restrict arow = alpha[y+CELL] + CELL + x0;
+					for (int x = 0; x < n; x++)
 					{
 						int a = arow[x];
 						pixel t = row[x];
@@ -710,6 +710,23 @@ void Renderer::render_fire()
 					}
 				}
 			}
+		}
+	};
+	const int glowRows = std::min(VIDYRES, YRES + CELL);
+	if (sim && sim->turboThreads > 1)
+		sim->TurboRows(glowRows, drawRows);
+	else
+		drawRows(0, glowRows);
+	for (j=0; j<YRES/CELL; j++)
+	{
+		if (!rowFire[j] && (j == 0 || !rowFire[j-1]) && (j+1 >= YRES/CELL || !rowFire[j+1]))
+			continue;
+		bool anyFire = false;
+		for (i=0; i<XRES/CELL; i++)
+		{
+			r = fire_r[j][i];
+			g = fire_g[j][i];
+			b = fire_b[j][i];
 			r *= 8;
 			g *= 8;
 			b *= 8;
@@ -909,6 +926,7 @@ bool Renderer::DrawSleepers()
 		std::copy(with, with + 6, paintedWith);
 		std::copy(cache, cache + cacheSize, paintedCache.begin());
 	}
+	const bool tempColours = colour_mode & (COLOUR_HEAT | COLOUR_GRAD);
 	bool anyLight = false;
 	for (int t : st->energyTypes)
 		anyLight = anyLight || sim->elementCount[t] != 0;
@@ -933,7 +951,7 @@ bool Renderer::DrawSleepers()
 			uint64_t asleep = st->asleep[at];
 			if (!asleep)
 				continue;
-			painted[at] &= ~(st->fresh[at] | st->changed[at]);
+			painted[at] &= ~(st->fresh[at] | st->changed[at] | (st->heated[at] & (tempColours ? ~uint64_t(0) : st->tempShows[at])));
 			st->fresh[at] = 0;
 			uint64_t known = asleep & painted[at];
 			int x0 = w * 64;

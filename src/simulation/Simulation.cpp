@@ -3968,6 +3968,7 @@ void Simulation::UpdateParticles(int start, int end)
 	if (sleep && wholeFrame)
 	{
 		SleepAir();
+		SleepHeat();
 		if (!TurboFrame())
 			UpdateParticleLoop<4>(start, end);
 	}
@@ -4215,10 +4216,10 @@ void Simulation::UpdateParticleLoop(int start, int end, const int *list, const T
 						r = pmap[offsetY][offsetX];
 						if (!(!r || parts[i].type != TYP(r))) {
 							if (parts[i].temp>parts[ID(r)].temp) {
-								if (sleepAwake && parts[i].temp > parts[ID(r)].temp + SLEEP_TEMP)
+								if (sleepNoting && parts[i].temp > parts[ID(r)].temp + SLEEP_TEMP)
 								{
-									NoteChanged(i, x, y);
-									NoteChanged(ID(r), offsetX, offsetY);
+									NoteHeat(x, y, 1);
+									NoteHeat(offsetX, offsetY, 1);
 								}
 								swappage = parts[i].temp;
 								parts[i].temp = parts[ID(r)].temp;
@@ -4315,21 +4316,14 @@ void Simulation::UpdateParticleLoop(int start, int end, const int *list, const T
 					c_heat += parts[i].temp * hcSelf;
 					hc_total += hcSelf;
 					pt = c_heat / hc_total;
-					if (sleepAwake)
+					if (sleepNoting)
 					{
-						// heat is flowing here: this particle and those around it stay awake
+						// (two pixels around, because the neighbours of the neighbours have to notice too)
 						float most = fabsf(parts[i].temp - pt);
 						for (j=0; j<8; j++)
 							most = std::max(most, fabsf(parts[surround_hconduct[j]].temp - pt));
 						if (most > SLEEP_TEMP)
-						{
-							// (the corners, because the neighbours of the neighbours have to notice too)
-							NoteChanged(i, x, y);
-							NoteChanged(i, x - 1, y - 1);
-							NoteChanged(i, x + 1, y - 1);
-							NoteChanged(i, x - 1, y + 1);
-							NoteChanged(i, x + 1, y + 1);
-						}
+							NoteHeat(x, y, 2);
 					}
 					pt = parts[i].temp = restrict_flt(pt, MIN_TEMP, MAX_TEMP);
 					for (j=0; j<8; j++)

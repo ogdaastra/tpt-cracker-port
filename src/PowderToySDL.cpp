@@ -1368,7 +1368,8 @@ extern "C"
 
 	// What turbo mode did: frames run in turbo mode, then for the last one tiles, tiles updated in parallel,
 	// particles updated in parallel, particles updated on one thread afterwards, moves put off, and how many
-	// times a special particle was changed in parallel (must be 0). Space separated; valid until the next call.
+	// times a special particle was changed in parallel (must be 0), the time it took in three parts, and how many
+	// particles are asleep now (Sleep.h). Space separated; valid until the next call.
 	EMSCRIPTEN_KEEPALIVE const char *tpt_turbo_info()
 	{
 		static std::string out;
@@ -1378,7 +1379,8 @@ extern "C"
 		out = std::to_string(t.frames) + " " + std::to_string(t.tiles) + " " + std::to_string(t.parallelTiles) + " " +
 			std::to_string(t.parallelParticles) + " " + std::to_string(t.serialParticles) + " " +
 			std::to_string(t.deferredMoves) + " " + std::to_string(t.specialTouched) + " " +
-			std::to_string(t.msPrepare) + " " + std::to_string(t.msParallel) + " " + std::to_string(t.msAfter);
+			std::to_string(t.msPrepare) + " " + std::to_string(t.msParallel) + " " + std::to_string(t.msAfter) + " " +
+			std::to_string(webGameController->GetModel()->GetSimulation()->SleepingCount());
 		return out.c_str();
 	}
 

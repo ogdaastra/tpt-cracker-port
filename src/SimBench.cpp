@@ -5,7 +5,11 @@
 //   simbench audit [scene|all] [frames] [threads]                sleeping particles checked against a full copy
 //   simbench air [scene|all] [frames]                            the two versions of the air step: difference, time
 //   simbench picture [scene|all] [frames]                        pixels drawn differently when sleepers come from the picture
-//   simbench compare [scene|all] [frames]                     elements left, classic and turbo
+//   simbench compare [scene|all] [frames]                        elements left, classic and turbo, three runs each
+//   simbench drawhash [scene|all] [frames] [threads]            a digest of the pictures drawn in classic mode
+//   simbench heat  [scene|all] [frames]                          where the heat went, classic and turbo
+//   simbench save  [scene|all] [directory]                       the scene as a stamp file
+//   simbench same  [scene|all] [frames] [luck]                   pixels where classic and turbo hold different elements
 //   simbench render [scene|all] [warmup] [frames] [threads,...]  drawing instead of simulating
 // WORLD=WxH in the environment picks the world's size.
 #include "Config.h"
@@ -20,6 +24,7 @@
 #include "simulation/ElementGraphics.h"
 #include "simulation/Gravity.h"
 #include "simulation/Simulation.h"
+#include "client/GameSave.h"
 
 #include <chrono>
 #include <cstdio>
@@ -114,6 +119,67 @@ const std::vector<Scene> scenes = {
 			Put(sim, 20, y + 2, 590, y + 2, PT_COPR);
 		}
 	} },
+	{ "circuits", [](Simulation &sim) { // rows of conductors fed by batteries, as in docs/handoff/tools/samecheck.mjs
+		static const char *const names[] = { "METL", "PSCN", "NSCN", "INST", "SWCH", "NTCT", "PTCT", "WATR", "SLTW", "INWR", "ETRD", "IRON", "TUNG",
+			"QRTZ", "RSST", "COPR", "BMTL", "GOLD", "NICH", "LCRY", "PUMP", "LEAD", "IRDM", "TESC", "NBLE", "EMP", "PPIP", "BRMT" };
+		int row = 0;
+		for (auto *name : names)
+		{
+			int t = sim.GetParticleType(name), y = 6 + ++row * 13;
+			if (t <= 0)
+				continue;
+			sim.create_part(-1, 10, y, PT_BTRY);
+			Put(sim, 11, y, 200, y, t);
+			Put(sim, 201, y, 260, y, PT_METL);
+			for (int x = 261; x <= 300; x++)
+				sim.create_part(-1, x, y, x % 3 ? PT_NSCN : PT_PSCN);
+			Put(sim, 301, y, 400, y, t);
+			for (int x = 401; x <= 590; x++)
+				sim.create_part(-1, x, y, x / 10 % 2 ? PT_METL : t);
+		}
+		Put(sim, 420, 300, 600, 378, PT_BRCK);
+		Put(sim, 10, 376, 400, 378, PT_BRCK);
+	} },
+	{ "wires", [](Simulation &sim) { // the same with only what stays put and does not burn
+		static const char *const names[] = { "METL", "PSCN", "NSCN", "INST", "SWCH", "NTCT", "PTCT", "INWR", "IRON", "TUNG",
+			"QRTZ", "COPR", "BMTL", "GOLD", "NICH", "LCRY", "PUMP", "LEAD", "IRDM", "TTAN", "WIFI", "HSWC", "DLAY", "ARAY", "PCLN" };
+		int row = 0;
+		for (auto *name : names)
+		{
+			int t = sim.GetParticleType(name), y = 6 + ++row * 14;
+			if (t <= 0)
+				continue;
+			sim.create_part(-1, 10, y, PT_BTRY);
+			Put(sim, 11, y, 200, y, t);
+			Put(sim, 201, y, 260, y, PT_METL);
+			for (int x = 261; x <= 300; x++)
+				sim.create_part(-1, x, y, x % 3 ? PT_NSCN : PT_PSCN);
+			Put(sim, 301, y, 400, y, t);
+			for (int x = 401; x <= 590; x++)
+				sim.create_part(-1, x, y, x / 10 % 2 ? PT_METL : t);
+		}
+	} },
+	{ "tank", [](Simulation &sim) { // water in a brick tank, a little warmer than the water
+		Put(sim, 100, 300, 300, 304, PT_BRCK);
+		Put(sim, 100, 200, 104, 299, PT_BRCK);
+		Put(sim, 296, 200, 300, 299, PT_BRCK);
+		Put(sim, 105, 200, 295, 299, PT_WATR);
+	} },
+	{ "warm", [](Simulation &sim) { // hot stone at one end of a tank of water in the ground, hot metal in the sand below
+		auto heat = [&](int x0, int y0, int x1, int y1, float temp) {
+			for (int y = y0; y <= y1; y++)
+				for (int x = x0; x <= x1; x++)
+					if (int r = sim.pmap[y][x])
+						sim.parts[ID(r)].temp = temp;
+		};
+		Put(sim, 20, 340, 590, 375, PT_SAND);
+		Put(sim, 20, 335, 590, 339, PT_BRCK);
+		Put(sim, 20, 200, 30, 334, PT_BRCK);
+		Put(sim, 580, 200, 590, 334, PT_BRCK);
+		Put(sim, 31, 200, 579, 334, PT_WATR);
+		heat(20, 200, 30, 339, 360.0f);
+		heat(300, 350, 340, 370, 900.0f);
+	} },
 	{ "inferno", [](Simulation &sim) { // everything burning, melting and moving
 		sim.SetEdgeMode(1);
 		Put(sim, 10, 200, 600, 260, PT_WOOD);
@@ -204,12 +270,14 @@ uint64_t Hash(const Simulation &sim)
 	return h;
 }
 
+unsigned int seed = 12345;
+
 void Build(Simulation &sim, const Scene &scene)
 {
 	sim.clear_sim();
 	sim.SetEdgeMode(0);
-	RNG::Ref().seed(12345);
-	random_gen.seed(12345);
+	RNG::Ref().seed(seed);
+	random_gen.seed(seed);
 	sim.sandcolour = sim.sandcolour_frame = 0;
 	sim.timer = 0;
 	sim.currentTick = 0;
@@ -249,6 +317,7 @@ int main(int argc, char *argv[])
 			for (int threads : Numbers(arg(5, "0,4")))
 			{
 				sim->turboThreads = threads;
+				sim->sleepEnabled = !getenv("AWAKE");
 				Build(*sim, scene);
 				Step(*sim, warmup);
 				std::vector<double> times;
@@ -272,6 +341,8 @@ int main(int argc, char *argv[])
 				std::sort(times.begin(), times.end());
 				printf("%-16s threads %d  particles %6d  median %8.3f  mean %8.3f ms\n", scene.name, threads, Count(*sim),
 					times[times.size() / 2], total / frames);
+				if (threads)
+					printf("                 asleep: %d\n", sim->SleepingCount());
 				if (threads && mode == "speed" && sim->turboStats.frames)
 				{
 					auto &ts = sim->turboStats;
@@ -313,6 +384,28 @@ int main(int argc, char *argv[])
 			}
 			ren->ResetModes();
 			printf("%-16s pixels drawn %lld, different %lld\n", scene.name, drawnPixels, wrong);
+			fflush(stdout);
+		}
+		else if (mode == "drawhash")
+		{
+			// a digest of the pictures drawn, to compare two builds
+			int frames = atoi(arg(3, "60"));
+			sim->turboThreads = 0;
+			Build(*sim, scene);
+			ren->ClearAccumulation();
+			unsigned long long digest = 14695981039346656037ull;
+			for (int f = 0; f < frames; f++)
+			{
+				Step(*sim, 1);
+				sim->turboThreads = atoi(arg(4, "0")); // for the drawing only
+				ren->clearScreen(1.0f);
+				ren->RenderBegin();
+				ren->RenderEnd();
+				sim->turboThreads = 0;
+				for (int k = 0; k < WINDOWW * YRES; k++)
+					digest = (digest ^ ren->vid[k]) * 1099511628211ull;
+			}
+			printf("%-16s pictures %016llx\n", scene.name, digest);
 			fflush(stdout);
 		}
 		else if (mode == "air")
@@ -380,15 +473,108 @@ int main(int argc, char *argv[])
 			printf("\n");
 			fflush(stdout);
 		}
+		else if (mode == "heat")
+		{
+			// the mean temperature in 8 bands of columns and of rows, classic (two seeds) and turbo
+			int frames = atoi(arg(3, "600"));
+			for (int run = 0; run < 3; run++)
+			{
+				sim->turboThreads = run == 2 ? 4 : 0;
+				seed = run == 1 ? 54321 : 12345;
+				Build(*sim, scene);
+				double t0 = Now();
+				Step(*sim, frames);
+				double ms = (Now() - t0) / frames, sums[16] = {}, total = 0;
+				int counts[16] = {}, n = 0;
+				float x0 = XRES, x1 = 0, y0 = YRES, y1 = 0;
+				for (int i = 0; i <= sim->parts_lastActiveIndex; i++)
+					if (auto &p = sim->parts[i]; p.type)
+					{
+						x0 = std::min(x0, p.x); x1 = std::max(x1, p.x + 1);
+						y0 = std::min(y0, p.y); y1 = std::max(y1, p.y + 1);
+					}
+				for (int i = 0; i <= sim->parts_lastActiveIndex; i++)
+					if (auto &p = sim->parts[i]; p.type)
+					{
+						int a = int((p.x - x0) / (x1 - x0) * 8), b = 8 + int((p.y - y0) / (y1 - y0) * 8);
+						sums[a] += p.temp; counts[a]++;
+						sums[b] += p.temp; counts[b]++;
+						total += p.temp; n++;
+					}
+				printf("%-12s %-9s %.3f ms, asleep %6d, mean %.3f C, across", scene.name, run == 2 ? "turbo" : run ? "classic 2" : "classic", ms, sim->SleepingCount(), total / n - 273.15);
+				for (int k = 0; k < 16; k++)
+					printf("%s%.2f", k == 8 ? " | down " : " ", counts[k] ? sums[k] / counts[k] - 273.15 : 0.0);
+				printf("\n");
+				fflush(stdout);
+			}
+			seed = 12345;
+		}
+		else if (mode == "save")
+		{
+			// as a stamp file, to run the same scene in the browser
+			Build(*sim, scene);
+			std::unique_ptr<GameSave> save(sim->Save(true));
+			auto data = save->Serialise().second;
+			auto path = std::string(arg(3, ".")) + "/" + scene.name + ".stm";
+			FILE *file = fopen(path.c_str(), "wb");
+			if (!file || fwrite(data.data(), 1, data.size(), file) != data.size())
+				printf("cannot write %s\n", path.c_str());
+			if (file)
+				fclose(file);
+		}
+		else if (mode == "same")
+		{
+			// the element (and what a spark is on) at each pixel, classic and turbo, frame by frame
+			int frames = atoi(arg(3, "300"));
+			auto *other = new Simulation();
+			sim->turboThreads = 0;
+			// "luck": classic against classic with other random numbers, what two runs differ by anyway
+			bool luck = !strcmp(arg(4, ""), "luck");
+			other->turboThreads = luck ? 0 : 4;
+			Build(*sim, scene);
+			seed = luck ? 54321 : 12345;
+			Build(*other, scene);
+			seed = 12345;
+			long long pixels = 0, differ = 0;
+			std::vector<int> byType(PT_NUM, 0);
+			for (int f = 0; f < frames; f++)
+			{
+				Step(*sim, 1);
+				Step(*other, 1);
+				for (int y = 0; y < YRES; y++)
+					for (int x = 0; x < XRES; x++)
+					{
+						auto at = [&](Simulation &s) {
+							int r = s.pmap[y][x];
+							return TYP(r) == PT_SPRK ? PMAP(TYP(s.parts[ID(r)].ctype), PT_SPRK) : TYP(r);
+						};
+						int a = at(*sim), b = at(*other);
+						pixels += a || b;
+						if (a != b)
+						{
+							differ++;
+							byType[TYP(a) == PT_SPRK ? ID(a) : TYP(a)]++;
+						}
+					}
+			}
+			printf("%-16s pixels compared %lld, different %lld:", scene.name, pixels, differ);
+			for (int t = 0; t < PT_NUM; t++)
+				if (byType[t])
+					printf(" %s %d", t ? sim->elements[t].Name.ToUtf8().c_str() : "nothing", byType[t]);
+			printf("\n");
+			fflush(stdout);
+		}
 		else if (mode == "compare")
 		{
 			// how many particles of each element are left: classic, turbo without sleeping, turbo
 			int frames = atoi(arg(3, "300"));
 			std::vector<std::vector<int>> counts;
-			for (int run = 0; run < 3; run++)
+			for (int run = 0; run < 9; run++)
 			{
-				sim->turboThreads = run ? 4 : 0;
-				sim->sleepEnabled = run == 2;
+				// three of each, with other random numbers: how much luck alone changes
+				sim->turboThreads = run / 3 ? 4 : 0;
+				sim->sleepEnabled = run / 3 == 2;
+				seed = 12345 + run % 3;
 				Build(*sim, scene);
 				Step(*sim, frames);
 				std::vector<int> n(PT_NUM, 0);
@@ -397,12 +583,26 @@ int main(int argc, char *argv[])
 				counts.push_back(n);
 			}
 			sim->sleepEnabled = true;
-			printf("%s: element, classic, turbo awake, turbo\n", scene.name);
+			seed = 12345;
+			printf("%s: element, classic, turbo without sleeping, turbo (three runs each)\n", scene.name);
 			for (int t = 1; t < PT_NUM; t++)
 			{
-				int a = counts[0][t], b = counts[1][t], c = counts[2][t];
-				if (std::abs(a - c) > 40 + a / 10 || std::abs(b - c) > 40 + b / 10)
-					printf("  %-6s %6d %6d %6d\n", sim->elements[t].Name.ToUtf8().c_str(), a, b, c);
+				// shown when turbo's runs all lie outside the range of the classic ones, by more than a little
+				int low = std::min({ counts[0][t], counts[1][t], counts[2][t] }), high = std::max({ counts[0][t], counts[1][t], counts[2][t] });
+				int margin = 40 + high / 10 + (high - low);
+				auto off = [&](int from) {
+					int n = 0;
+					for (int run = from; run < from + 3; run++)
+						n += counts[run][t] > high + margin ? 1 : counts[run][t] < low - margin ? -1 : 0;
+					return std::abs(n) == 3;
+				};
+				if (off(3) || off(6))
+				{
+					printf("  %-6s", sim->elements[t].Name.ToUtf8().c_str());
+					for (int run = 0; run < 9; run++)
+						printf("%s%6d", run % 3 ? "" : " | ", counts[run][t]);
+					printf("\n");
+				}
 			}
 			fflush(stdout);
 		}
