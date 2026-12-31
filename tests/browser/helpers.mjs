@@ -247,18 +247,21 @@ export async function expectNoUnexplainedErrors(log) {
 // (same as docs/handoff/tools/samecheck.mjs).
 export function particleStateLua(path) {
 	return `
-	local props = { "type", "ctype", "life", "tmp", "tmp2", "x", "y", "vx", "vy", "temp", "flags", "dcolour" }
-	for _, extra in ipairs({ "tmp3", "tmp4", "pavg0", "pavg1" }) do
-		if pcall(sim.partProperty, 0, extra) then props[#props + 1] = extra end
+	local get, floor, format, concat = sim.partProperty, math.floor, string.format, table.concat
+	local fields = {}
+	for _, p in ipairs({ "type", "ctype", "life", "tmp", "tmp2", "x", "y", "vx", "vy", "temp", "flags", "dcolour" }) do
+		fields[#fields + 1] = sim["FIELD_" .. p:upper()] or p
 	end
-	local out = {}
+	for _, extra in ipairs({ "tmp3", "tmp4", "pavg0", "pavg1" }) do
+		if pcall(get, 0, extra) then fields[#fields + 1] = sim["FIELD_" .. extra:upper()] or extra end
+	end
+	local out, row, n = {}, {}, #fields
 	for i in sim.parts() do
-		local row = { i }
-		for _, p in ipairs(props) do
-			local ok, v = pcall(sim.partProperty, i, p)
-			row[#row + 1] = ok and (math.floor(v) == v and string.format("%d", v) or string.format("%.9g", v)) or "-"
+		for k = 1, n do
+			local v = get(i, fields[k])
+			row[k] = floor(v) == v and v < 1e14 and v > -1e14 and v or format("%.9g", v)
 		end
-		out[#out + 1] = table.concat(row, " ")
+		out[#out + 1] = i .. " " .. concat(row, " ", 1, n)
 	end
 	for y = 0, 95 do
 		local row = { "air", y }
