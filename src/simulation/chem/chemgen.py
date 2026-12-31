@@ -539,7 +539,7 @@ def write_tables(elements, reader, ids, problems):
             made = any(s and s != old for s, old in zip(p, r + [None] * MAX_EXTRA))
             tints = [row.tints[n] or (row.tint if p[n] and (p[n] != r[n] or not made) else 0) for n in order]
             tints = ', '.join(f'0x{t:X}' for t in tints + [0] * (MAX_REACTANTS - len(tints)))
-            tint_only = row.any_tint and r == p and not (row.heat or row.press or row.flame or row.set_temp or row.zap)
+            tint_only = row.any_tint and r == p and min(row.yields) == 100 and not (row.heat or row.press or row.flame or row.set_temp or row.zap)
             extra = [(number(s), y, c) for s, y, c in zip(p[len(r):], row.yields[len(r):], row.counts[len(r):]) if s]
             extra += [('{0, 0}', 0, 0)] * (MAX_EXTRA - len(extra))
 

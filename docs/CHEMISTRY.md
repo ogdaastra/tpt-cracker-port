@@ -138,6 +138,6 @@ In Lua, `sim.reactions()` gives every reaction as a table.
 `chemgen.py` writes `ReactionTables.h` during the build. `src/simulation/chem/Reactions.cpp` indexes it once at
 startup and has the one hook in the particle loop (`Reactions::Step`, before the element's own update). Of each
 pair only one element looks for the other, and a particle looks every 4th frame with 4 times the chance; elements
-without reactions cost one byte read per frame. A reaction reads and changes nothing farther than 2 pixels away and
+without reactions, or with none of their partners anywhere in the world, cost one byte read per frame. A reaction reads and changes nothing farther than 2 pixels away and
 uses no shared state, so turbo mode runs it on every core; an element whose reactions make something with side
 effects elsewhere is updated on one thread (`Reactions::ProductsOk`).
