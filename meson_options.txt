@@ -225,3 +225,9 @@ option(
 	value: false,
 	description: 'WebAssembly only: build with pthreads (the gravity thread); the page must be cross-origin isolated'
 )
+option(
+	'build_bench',
+	type: 'boolean',
+	value: false,
+	description: 'Build simbench, the command line benchmark of the simulation core (src/SimBench.cpp)'
+)

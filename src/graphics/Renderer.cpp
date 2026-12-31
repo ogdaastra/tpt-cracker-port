@@ -11,6 +11,7 @@
 #include <vector>
 #include <cstdio>
 #include <cstdlib>
+#include <cstring>
 #include "Config.h"
 #include "Misc.h"
 
@@ -26,6 +27,7 @@
 #include "simulation/magnetics/magnetics.h"
 #include "simulation/stress/stress.h"
 #include "simulation/ElementClasses.h"
+#include "simulation/Sleep.h"
 
 #ifdef LUACONSOLE
 #include "lua/LuaScriptInterface.h"
@@ -664,8 +666,8 @@ void Renderer::render_fire()
 	if(!(render_mode & FIREMODE))
 		return;
 	int i,j,x,y,r,g,b;
-	// the glow of each fire cell is a 3x3-cell patch; clip it once per cell and blend straight into vid
-	// (the same arithmetic as addpixel, which checked the bounds of every one of its 144 pixels)
+	// the glow of each fire cell is a 3x3-cell patch, clipped once per cell and blended straight into vid
+	// (the same arithmetic as addpixel)
 	int alpha[CELL*3][CELL*3];
 	for (y=0; y<CELL*3; y++)
 		for (x=0; x<CELL*3; x++)
@@ -679,25 +681,25 @@ void Renderer::render_fire()
 		for (i=0; i<XRES/CELL && !rowFire[j]; i++)
 			rowFire[j] = fire_r[j][i] || fire_g[j][i] || fire_b[j][i];
 	}
-	for (j=0; j<YRES/CELL; j++)
-	{
-		if (!rowFire[j] && (j == 0 || !rowFire[j-1]) && (j+1 >= YRES/CELL || !rowFire[j+1]))
-			continue;
-		bool anyFire = false;
-		for (i=0; i<XRES/CELL; i++)
+	// The glow is drawn first, each band of rows of pixels on its own (and at the same time in turbo mode), cells in
+	// the same order for every pixel; then it spreads
+	auto drawRows = [&](int from, int to) {
+		for (int j = std::max(0, from/CELL - 1); j < YRES/CELL && j*CELL - CELL < to; j++)
 		{
-			r = fire_r[j][i];
-			g = fire_g[j][i];
-			b = fire_b[j][i];
-			if (r || g || b)
+			if (!rowFire[j])
+				continue;
+			int y0 = std::max({ -CELL, -j*CELL, from - j*CELL }), y1 = std::min({ 2*CELL, VIDYRES - j*CELL, to - j*CELL });
+			for (int i = 0; i < XRES/CELL; i++)
 			{
-				int x0 = std::max(-CELL, -i*CELL), x1 = std::min(2*CELL, VIDXRES - i*CELL);
-				int y0 = std::max(-CELL, -j*CELL), y1 = std::min(2*CELL, VIDYRES - j*CELL);
-				for (y=y0; y<y1; y++)
+				const int r = fire_r[j][i], g = fire_g[j][i], b = fire_b[j][i];
+				if (!(r || g || b))
+					continue;
+				const int x0 = std::max(-CELL, -i*CELL), n = std::min(2*CELL, VIDXRES - i*CELL) - x0;
+				for (int y = y0; y < y1; y++)
 				{
-					pixel *row = vid + (j*CELL+y)*VIDXRES + i*CELL;
-					const int *arow = alpha[y+CELL] + CELL;
-					for (x=x0; x<x1; x++)
+					pixel *__restrict row = vid + (j*CELL+y)*VIDXRES + i*CELL + x0;
+					const int *__restrict arow = alpha[y+CELL] + CELL + x0;
+					for (int x = 0; x < n; x++)
 					{
 						int a = arow[x];
 						pixel t = row[x];
@@ -708,6 +710,23 @@ void Renderer::render_fire()
 					}
 				}
 			}
+		}
+	};
+	const int glowRows = std::min(VIDYRES, YRES + CELL);
+	if (sim && sim->turboThreads > 1)
+		sim->TurboRows(glowRows, drawRows);
+	else
+		drawRows(0, glowRows);
+	for (j=0; j<YRES/CELL; j++)
+	{
+		if (!rowFire[j] && (j == 0 || !rowFire[j-1]) && (j+1 >= YRES/CELL || !rowFire[j+1]))
+			continue;
+		bool anyFire = false;
+		for (i=0; i<XRES/CELL; i++)
+		{
+			r = fire_r[j][i];
+			g = fire_g[j][i];
+			b = fire_b[j][i];
 			r *= 8;
 			g *= 8;
 			b *= 8;
@@ -882,6 +901,87 @@ namespace
 	}
 }
 
+// Draws the particles asleep whose colour is known from their picture, and lists the ones left to draw one by one
+// in `drawn`. Returns false when every particle has to be drawn (nothing sleeps, or not in this display mode).
+bool Renderer::DrawSleepers()
+{
+	auto *st = sim->sleep;
+	if (!st || !sim->sleepPicture || !st->valid || !st->settledView || (colour_mode & COLOUR_BASC) || findingElement)
+		return false;
+	const int words = st->rowWords;
+	const size_t size = size_t(words) * YRES;
+	const unsigned int with[6] = { render_mode, colour_mode, display_mode, unsigned(decorations_enable), unsigned(blackDecorations), sim->sleepRules };
+	auto *cache = reinterpret_cast<const unsigned char *>(graphicscache);
+	const size_t cacheSize = sizeof(gcache_item) * PT_NUM;
+	if (painted.size() != size || paintedCache.size() != cacheSize)
+	{
+		painted.assign(size, 0);
+		sleepPicture.assign(size_t(XRES) * YRES, 0);
+		paintedCache.assign(cache, cache + cacheSize);
+		drawn.assign(NPART / 64 + 1, 0);
+	}
+	if (memcmp(with, paintedWith, sizeof(with)) || memcmp(cache, paintedCache.data(), cacheSize))
+	{
+		std::fill(painted.begin(), painted.end(), 0);
+		std::copy(with, with + 6, paintedWith);
+		std::copy(cache, cache + cacheSize, paintedCache.begin());
+	}
+	const bool tempColours = colour_mode & (COLOUR_HEAT | COLOUR_GRAD);
+	bool anyLight = false;
+	for (int t : st->energyTypes)
+		anyLight = anyLight || sim->elementCount[t] != 0;
+	const int lastWord = sim->parts_lastActiveIndex >> 6;
+	std::copy(st->awake.begin(), st->awake.begin() + lastWord + 1, drawn.begin());
+	auto add = [&](uint64_t bits, int x, const int *sleepers) {
+		for (; bits; bits &= bits - 1)
+		{
+			int i = sleepers[x + __builtin_ctzll(bits)];
+			drawn[i >> 6] |= uint64_t(1) << (i & 63);
+		}
+	};
+	for (int y = 0; y < YRES; y++)
+	{
+		const int *sleepers = &st->sleeper[y * XRES];
+		const int *light = sim->photons[y];
+		const pixel *from = &sleepPicture[y * XRES];
+		pixel *to = vid + y * VIDXRES;
+		for (int w = 0; w < words; w++)
+		{
+			const size_t at = size_t(y) * words + w;
+			uint64_t asleep = st->asleep[at];
+			if (!asleep)
+				continue;
+			painted[at] &= ~(st->fresh[at] | st->changed[at] | (st->heated[at] & (tempColours ? ~uint64_t(0) : st->tempShows[at])));
+			st->fresh[at] = 0;
+			uint64_t known = asleep & painted[at];
+			int x0 = w * 64;
+			if (asleep != known)
+				add(asleep & ~known, x0, sleepers);
+			if (!known)
+				continue;
+			if (anyLight)
+			{
+				// a pixel with light on it shows the light, not the particle
+				for (uint64_t bits = known; bits; bits &= bits - 1)
+				{
+					int b = __builtin_ctzll(bits);
+					if (light[x0 + b])
+						known &= ~(uint64_t(1) << b);
+				}
+			}
+			if (known == ~uint64_t(0))
+				std::copy(from + x0, from + x0 + 64, to + x0);
+			else
+				for (uint64_t bits = known; bits; bits &= bits - 1)
+				{
+					int b = __builtin_ctzll(bits);
+					to[x0 + b] = from[x0 + b];
+				}
+		}
+	}
+	return true;
+}
+
 void Renderer::render_parts()
 {
 	int deca, decr, decg, decb, cola, colr, colg, colb, firea, firer, fireg, fireb, pixel_mode, q, i, t, nx, ny, x;
@@ -905,7 +1005,21 @@ void Renderer::render_parts()
 			}
 	}
 	foundElements = 0;
+	const bool sleepers = DrawSleepers();
 	for(i = 0; i<=sim->parts_lastActiveIndex; i++) {
+		if (sleepers)
+		{
+			// on to the next one that isn't in the picture yet
+			uint64_t bits = drawn[i >> 6] >> (i & 63);
+			if (!bits)
+			{
+				i |= 63;
+				continue;
+			}
+			i += __builtin_ctzll(bits);
+			if (i > sim->parts_lastActiveIndex)
+				break;
+		}
 		if (sim->parts[i].type && sim->parts[i].type >= 0 && sim->parts[i].type < PT_NUM) {
 			t = sim->parts[i].type;
 
@@ -1099,6 +1213,19 @@ void Renderer::render_parts()
 						firer /= 5;
 						fireg /= 5;
 						fireb /= 5;
+					}
+				}
+
+				// a particle asleep that is a plain pixel goes into the picture (the ones whose colour depends on
+				// more than themselves aren't ready in graphicscache)
+				if (sleepers && pixel_mode == PMODE_FLAT && (graphicscache[t].isready || sim->sleep->types[t].ownColour))
+				{
+					size_t at = size_t(ny) * sim->sleep->rowWords + (nx >> 6);
+					uint64_t bit = uint64_t(1) << (nx & 63);
+					if ((sim->sleep->asleep[at] & ~sim->sleep->changed[at] & bit) && sim->sleep->sleeper[ny * XRES + nx] == i)
+					{
+						sleepPicture[ny * XRES + nx] = PIXRGB(colr, colg, colb);
+						painted[at] |= bit;
 					}
 				}
 

@@ -472,12 +472,24 @@ if get_option('build_render')
 	endif
 	executable(
 		'render',
-		sources: render_files,
+		sources: render_files + render_main,
 		include_directories: [ project_inc, render_inc ],
 		c_args: project_c_args,
 		cpp_args: project_cpp_args,
 		link_args: render_link_args,
 		dependencies: render_deps,
+	)
+endif
+
+if get_option('build_bench')
+	executable(
+		'simbench',
+		sources: render_files + bench_main,
+		include_directories: [ project_inc, bench_inc ],
+		c_args: project_c_args,
+		cpp_args: project_cpp_args,
+		link_args: project_link_args,
+		dependencies: [ threads_dep, zlib_dep, bzip2_dep, json_dep, png_dep, fftw_dep, sdl2_dep ],
 	)
 endif
 

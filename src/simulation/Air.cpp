@@ -220,6 +220,11 @@ void Air::update_air(void)
 				body(0, count);
 		};
 
+		// turbo mode's version of the passes below (AirFast.cpp); it does the ordinary cells itself
+		const bool runFast = fast && !sim.anyTimeDilation && airMode == 0 && !(vorticityCoeff > 0.0f) && XRES/CELL > 16 && YRES/CELL > 16;
+
+		if (!runFast)
+		{
 		rows(YRES/CELL, [&](int y0, int y1) {
 		for (int y=std::max(y0, 1); y<y1; y++) //pressure adjustments from velocity
 			for (int x=1; x<XRES/CELL; x++)
@@ -250,6 +255,7 @@ void Air::update_air(void)
 					vy[y][x] = 0;
 			}
 		});
+		}
 
 		// one cell of the main pass (same code as before, moved out of the loop so the common case, no time
 		// dilation anywhere, is a plain loop the compiler can optimise; time dilation repeats it as before)
@@ -391,6 +397,9 @@ void Air::update_air(void)
 			opv[y][x] = dp;
 		};
 		// (each cell reads the old grids and writes only its own place in the new ones)
+		if (runFast)
+			UpdateFast(updateCell);
+		else
 		rows(YRES/CELL, [&](int y0, int y1) {
 		if (!sim.anyTimeDilation)
 		{
