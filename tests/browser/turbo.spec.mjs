@@ -61,6 +61,24 @@ const SCENES = {
 	floating: `sim.gravityMode(1) ${box} ${fill(10, 150, 600, 250, '(y % 2 == 0) and elem.DEFAULT_PT_DUST or elem.DEFAULT_PT_GAS')}`,
 	// looping edges: particles leaving one side come back on the other
 	loop: `sim.edgeMode(2) ${fill(4, 4, 607, 80, '(x % 2 == 0) and elem.DEFAULT_PT_WATR or elem.DEFAULT_PT_SAND')} ${fill(4, 330, 607, 379, 'elem.DEFAULT_PT_GAS')}`,
+	// reactants of the chemistry packs, each reaction in a cell of its own; without what spreads through the whole
+	// scene and keeps every tile it is near on one thread (turboSpecial in Turbo.cpp)
+	chemistry: `${box} local all = {}
+		local slow = { [elem.DEFAULT_PT_SOAP] = true, [elem.DEFAULT_PT_ALUM] = true, [elem.DEFAULT_PT_LQUD] = true }
+		for _, r in ipairs(sim.reactions()) do
+			local ok = true
+			for _, list in ipairs({ r.reactants, r.products, r.extra }) do for _, s in ipairs(list) do ok = ok and not slow[s.type] end end
+			if ok then all[#all + 1] = r end
+		end
+		for n = 0, 1376 do
+			local r = all[n * 7 % #all + 1]
+			local temp = math.max(r.minTemp > 0 and r.minTemp + 5 or 0, math.min(295, r.maxTemp - 5))
+			for k = 0, 80 do
+				local s = r.reactants[k % #r.reactants + 1]
+				local p = sim.partCreate(-1, 8 + n % 51 * 11 + k % 9, 8 + math.floor(n / 51) * 13 + math.floor(k / 9), s.type)
+				if p >= 0 then sim.partProperty(p, "temp", temp) if s.ctype ~= 0 then sim.partProperty(p, "ctype", s.ctype) end end
+			end
+		end`,
 };
 const FRAMES = 200;
 

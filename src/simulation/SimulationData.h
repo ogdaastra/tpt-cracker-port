@@ -30,7 +30,8 @@
 #define SC_CHARACTERS 20
 #define SC_CIRCUITS 21
 #define SC_METALS 22
-#define SC_TOTAL 23
+#define SC_CHEMISTRY 23
+#define SC_TOTAL 24
 
 #define O_WL_WALLELEC	122
 #define O_WL_EWALL		123

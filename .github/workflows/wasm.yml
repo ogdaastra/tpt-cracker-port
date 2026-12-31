@@ -131,6 +131,58 @@ jobs:
             build-wasm*/meson-logs/
           if-no-files-found: warn
 
+  # The chemistry packs: checked as text, then every reaction tried in a desktop build of the game (no window)
+  chemistry:
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name != github.repository
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      CCACHE_DIR: ${{ github.workspace }}/.cache/ccache
+      CCACHE_MAXSIZE: 300M
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check the packs
+        run: |
+          # strict (nothing left waiting for another pack's element) once every pack has its reactions
+          strict=--strict
+          for pack in inorganic organic nuclear minerals; do
+            grep -q ' => ' "src/simulation/chem/packs/$pack.rxn" || strict=
+          done
+          python3 src/simulation/chem/chemgen.py check $strict
+
+      - name: Install build tools
+        run: |
+          python3 -m venv "$RUNNER_TEMP/venv"
+          "$RUNNER_TEMP/venv/bin/pip" install -q 'meson==1.6.1'
+          echo "$RUNNER_TEMP/venv/bin" >> "$GITHUB_PATH"
+          sudo apt-get update
+          sudo apt-get install -y ninja-build pkg-config ccache libsdl2-dev libluajit-5.1-dev libfftw3-dev \
+            libjsoncpp-dev libbz2-dev libpng-dev zlib1g-dev
+
+      # not "ccache-...": the WebAssembly build above restores by that prefix
+      - name: Restore compiled files
+        uses: actions/cache/restore@v4
+        with:
+          path: .cache/ccache
+          key: native-ccache-${{ github.run_id }}
+          restore-keys: native-ccache-
+
+      - name: Build the game
+        run: |
+          CC='ccache gcc' CXX='ccache g++' meson setup build-native -Dbuildtype=release -Dhttp=false -Dignore_updates=true
+          ninja -C build-native
+          ccache --show-stats
+
+      - name: Keep compiled files
+        uses: actions/cache/save@v4
+        with:
+          path: .cache/ccache
+          key: native-ccache-${{ github.run_id }}-${{ github.run_attempt }}
+
+      - name: Try every reaction
+        run: LIMIT=240 tests/chemistry/run.sh build-native
+
   # The browser tests, dealt out over several machines: the site over HTTP, and the offline ZIP opened straight
   # from disk (file://)
   test:
@@ -190,7 +242,7 @@ jobs:
   # promotes it. Skipped (with a notice) until the repository has
   # a VERCEL_TOKEN secret. Optional: VERCEL_AUTOMATION_BYPASS_SECRET if Deployment Protection is on.
   deploy:
-    needs: test
+    needs: [test, chemistry]
     if: github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-24.04
     timeout-minutes: 30

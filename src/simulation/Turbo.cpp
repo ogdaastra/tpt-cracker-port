@@ -1,6 +1,7 @@
 // Turbo mode: the particle update on several threads. How it works and why it is safe: Turbo.h.
 #include "Simulation.h"
 #include "Turbo.h"
+#include "chem/Reactions.h"
 #include "ElementClasses.h"
 #include "Gravity.h"
 #include "magnetics/magnetics.h"
@@ -535,6 +536,10 @@ bool Simulation::TurboFrame()
 			for (int t = 1; t < PT_NUM; t++)
 				if (builtin[t].Identifier == id)
 					allowed[t] = 1;
+		// the packs' elements have no update function, and table reactions keep within TURBO_ELEMENT_REACH
+		for (int t = 1; t < PT_NUM; t++)
+			if (Reactions::FromPack(t))
+				allowed[t] = 1;
 	}
 	for (int t = 0; t < PT_NUM; t++)
 	{
@@ -561,7 +566,7 @@ bool Simulation::TurboFrame()
 		bool ok = t != PT_NONE && allowed[t] && e.Enabled && !turboSpecial[t] && !(e.Properties & TYPE_ENERGY) &&
 			outputOk(e.HighTemperatureTransition) && outputOk(e.LowTemperatureTransition) &&
 			outputOk(e.HighPressureTransition) && outputOk(e.LowPressureTransition) &&
-			(liquids || !(e.Properties & TYPE_LIQUID));
+			(liquids || !(e.Properties & TYPE_LIQUID)) && Reactions::ProductsOk(t, turboSpecial);
 		turboElementOk[t] = ok;
 		anyOk = anyOk || ok;
 	}

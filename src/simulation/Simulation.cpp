@@ -1,4 +1,5 @@
 #include "Simulation.h"
+#include "chem/Reactions.h"
 #include "Turbo.h"
 
 #include <iostream>
@@ -248,6 +249,12 @@ int Simulation::Load(const GameSave * originalSave, bool includePressure, int fu
 			if (ctype >= 0 && ctype < PT_NUM)
 				ctype = partMap[ctype];
 			tempPart.ctype = PMAP(extra, ctype);
+		}
+		else if ((tempPart.type == PT_PCON || tempPart.type == PT_CSNS || tempPart.type == PT_PROJ || tempPart.type == PT_LDTC) &&
+			save->pmapbits != PMAPBITS && int(tempPart.ctype & pmapmask) == PT_LIFE)
+		{
+			// these also pack a Game of Life rule above LIFE (Element::ctypeDrawVInCtype)
+			tempPart.ctype = PMAP(tempPart.ctype >> save->pmapbits, PT_LIFE);
 		}
 		else if (GameSave::TypeInCtype(tempPart.type, tempPart.ctype))
 		{
@@ -2672,6 +2679,9 @@ void Simulation::init_can_move()
 			can_move[PT_APRT][destinationType] = 2;
 			can_move[PT_GRVT][destinationType] = 2;
 			can_move[PT_BALI][destinationType] = 2;
+			for (movingType = 1; movingType < PT_NUM; movingType++)
+				if (Reactions::Penetrates(movingType))
+					can_move[movingType][destinationType] = 2;
 		}
 	}
 
@@ -3986,6 +3996,7 @@ void Simulation::UpdateParticles(int start, int end)
 	// Recalc Circuits
 	CIRCUITS::update_all_circuits();
 
+	Reactions::BeginFrame(this);
 	if (!(turboThreads && start == 0 && end >= NPART - 1 && TurboFrame()))
 		UpdateParticleLoop<0>(start, end);
 
@@ -4718,6 +4729,13 @@ void Simulation::UpdateParticleLoop(int start, int end, const int *list, const T
 				if (t == PT_FIRE)
 					parts[i].life = RNG::Ref().between(120, 169);
 				transitionOccurred = true;
+			}
+
+			// reactions of the chemistry packs, before the element's own behaviour (chem/Reactions.h)
+			if (Reactions::Step(this, i, x, y, t, currentTick))
+			{
+				transitionOccurred = true;
+				goto killed;
 			}
 
 			//call the particle update function, if there is one
