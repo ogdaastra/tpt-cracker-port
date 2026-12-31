@@ -128,6 +128,12 @@ bool Matches(const Particle &p, Species wanted)
 	return p.type == wanted.type && (!wanted.ctype || p.ctype == wanted.ctype);
 }
 
+// EMGT passes its power on inside itself and not as SPRK: a magnet that is switched on counts as sparked all over
+bool Sparked(const Particle &p)
+{
+	return p.type == PT_SPRK || (p.type == PT_MGNT && (p.tmp > 0 || p.tmp2 > 0));
+}
+
 // Everything one reaction needs to know about its surroundings. Nothing farther than 2 pixels from the first
 // reactant is read or changed: the neighbours of its neighbours (turbo mode relies on it).
 struct Site
@@ -224,8 +230,8 @@ bool Try(const Reaction &reaction, Site site)
 			return false;
 	}
 	if (reaction.spark &&
-		!std::any_of(site.ids, site.ids + site.count, [&](int id) { return parts[id].type == PT_SPRK; }) &&
-		!site.Neighbour([&](int id, int, int) { return parts[id].type == PT_SPRK; }))
+		!std::any_of(site.ids, site.ids + site.count, [&](int id) { return Sparked(parts[id]); }) &&
+		!site.Neighbour([&](int id, int, int) { return Sparked(parts[id]); }))
 		return false;
 	for (int n = 0; n < site.count; n++)
 		if (sim->bmap[site.ys[n] / CELL][site.xs[n] / CELL] == WL_INDESTRUCTIBLE)
