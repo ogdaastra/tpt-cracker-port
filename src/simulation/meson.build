@@ -14,7 +14,7 @@ simulation_files = files(
 	'Turbo.cpp',
 	'SnapshotDelta.cpp',
 	'Rewind.cpp',
-	'Spaceship.cpp',
+	'RemovedElements.cpp',
 	'Stasis.cpp',
 )
 

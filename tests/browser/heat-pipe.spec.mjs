@@ -4,7 +4,7 @@ import { test, expect } from '@playwright/test';
 import * as h from './helpers.mjs';
 
 const results = {};
-test.afterAll(() => h.writeArtifact('heat-pipe.json', results));
+test.afterEach(() => h.writeArtifact('heat-pipe.json', results));
 
 // Two 41-pixel pipes, the upper one with HEAC in place of one of its border bricks. Erasing the bricks at
 // the left ends starts the pattern generation (the in-game recipe: draw PIPE, wait for BRCK, open an end).

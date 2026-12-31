@@ -62,17 +62,21 @@ namespace Reactions
 	constexpr unsigned char LOOKS_ALONE = 1;
 	constexpr unsigned char LOOKS_FOR_PARTNERS = 2;
 	extern unsigned char looks[PT_NUM];
+	extern unsigned char looksNow[PT_NUM]; // looks, less looking for partners when there are none in the world
 	extern uint64_t possible[PT_NUM][(PT_NUM + 63) / 64];
 	extern uint64_t owned[PT_NUM][(PT_NUM + 63) / 64];
 
 	void LoadElements(std::vector<Element> &elements);
+
+	// Before the particles are updated: which elements have anything to look for this frame
+	void BeginFrame(const Simulation *sim);
 
 	bool React(Simulation *sim, int i, int x, int y);
 
 	// Lets particle i, of type t at x, y, react. True if it became something else or disappeared
 	inline bool Step(Simulation *sim, int i, int x, int y, int t, int tick)
 	{
-		return looks[t] && !((i + tick) & (STRIDE - 1)) && React(sim, i, x, y);
+		return looksNow[t] && !((i + tick) & (STRIDE - 1)) && React(sim, i, x, y);
 	}
 
 	// Is there any reaction between these two, whatever its conditions? (A sparked conductor counts as itself)

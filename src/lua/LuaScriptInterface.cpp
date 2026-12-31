@@ -47,6 +47,7 @@
 #include "simulation/ElementClasses.h"
 #include "simulation/ElementGraphics.h"
 #include "simulation/GOLString.h"
+#include "simulation/RemovedElements.h"
 #include "simulation/Simulation.h"
 #include "simulation/magnetics/magnetics.h"
 #include "simulation/stress/stress.h"
@@ -1173,6 +1174,13 @@ int LuaScriptInterface::simulation_reactions(lua_State *l)
 		number("row", reaction.info + 1);
 		species("reactants", reaction.reactants, Reactions::MAX_REACTANTS);
 		species("products", reaction.products, Reactions::MAX_REACTANTS); // type -1: stays as it is
+		lua_newtable(l); // percent
+		for (int n = 0; n < Reactions::MAX_REACTANTS; n++)
+		{
+			lua_pushinteger(l, reaction.yields[n]);
+			lua_rawseti(l, -2, n + 1);
+		}
+		lua_setfield(l, -2, "yields");
 		species("extra", reaction.extra, Reactions::MAX_EXTRA);
 		species("catalysts", Reactions::Catalysts(reaction, 0), reaction.catalysts[0].count);
 		species("catalysts2", Reactions::Catalysts(reaction, 1), reaction.catalysts[1].count);
@@ -3314,11 +3322,13 @@ int LuaScriptInterface::elements_allocate(lua_State * l)
 			return luaL_error(l, "Element identifier already in use");
 	}
 
+	// Ids of removed elements stay unused: old saves still contain them
+	auto idIsFree = [](int id) { return !luacon_sim->elements[id].Enabled && !FindRemovedElement(id); };
 	int newID = -1;
 	// Start out at 255 so that lua element IDs are still one byte (better save compatibility)
 	for (int i = PT_NUM >= 255 ? 255 : PT_NUM; i >= 0; i--)
 	{
-		if (!luacon_sim->elements[i].Enabled)
+		if (idIsFree(i))
 		{
 			newID = i;
 			break;
@@ -3329,7 +3339,7 @@ int LuaScriptInterface::elements_allocate(lua_State * l)
 	{
 		for (int i = PT_NUM-1; i >= 255; i--)
 		{
-			if (!luacon_sim->elements[i].Enabled)
+			if (idIsFree(i))
 			{
 				newID = i;
 				break;

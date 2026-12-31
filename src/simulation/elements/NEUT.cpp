@@ -182,7 +182,7 @@ static int update(UPDATE_FUNC_ARGS)
 					break;
 				case PT_SUFR:
 					if (RNG::Ref().chance(1, 20))
-						sim->part_change_type(ID(r), x+rx, y+ry, PT_PHSP);
+						sim->part_change_type(ID(r), x+rx, y+ry, PT_PHOS);
 					break;
 				case PT_RSSS:
 					if (!rx && !ry)

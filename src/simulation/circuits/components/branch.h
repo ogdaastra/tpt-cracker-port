@@ -64,7 +64,7 @@ public:
         diode(data.diode_type), resistance(data.total_resistance), voltage_gain(data.voltage_gain),
         current_gain(data.current_gain), base_resistance(data.total_resistance) {}
     
-    void set_special_type(bool is_capacitor, bool is_inductor, bool is_chip);
+    void set_special_type(bool is_capacitor, bool is_inductor);
     void set_to_steady_state();
 
     void compute_dynamic_resistances(Simulation * sim, Circuit * c);
@@ -78,7 +78,6 @@ public:
 
     bool is_inductor()  { return branch_type == INDUCTOR; }
     bool is_capacitor() { return branch_type == CAPACITOR; }
-    bool is_chip()      { return branch_type == CHIP; }
     bool is_diode()     { return branch_type == DIODE; }
 
     void print();
@@ -87,7 +86,7 @@ private:
     bool switches_on_ = false;
     bool switches_on(Simulation * sim);
 
-    enum TYPE { RESISTOR, CAPACITOR, INDUCTOR, CHIP, DIODE, VOLTAGE_SOURCE };
+    enum TYPE { RESISTOR, CAPACITOR, INDUCTOR, DIODE, VOLTAGE_SOURCE };
     TYPE branch_type = RESISTOR;    
 };
 

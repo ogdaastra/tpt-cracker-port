@@ -33,6 +33,8 @@ local function matches(p, s)
 		(s.ctype == 0 or s.type == elem.DEFAULT_PT_PHOT or sim.partProperty(p, "ctype") == s.ctype)
 end
 
+local ROUNDS = 3 -- what isn't seen gets this many turns: chance plays a part
+local total, round, again = #wanted, 1, {}
 local boxes, batch, frame, failed, passed = {}, 0, 0, {}, 0
 local report
 
@@ -104,6 +106,11 @@ local function start(b)
 		if n > 0 then b.expect[#b.expect + 1] = species[key] end
 		if n < 0 then b.lost = species[key] end
 	end
+	-- X%50 for a reactant that stays: some of it has to go
+	b.uses, b.had = nil, nil
+	for n, s in pairs(r.reactants) do
+		if r.products[n] and r.products[n].type < 0 and r.yields[n] < 100 then b.uses = s end
+	end
 	table.sort(b.expect, function(p, q) return p.type * 65536 + p.ctype < q.type * 65536 + q.ctype end)
 	-- nothing new to look for: something is used up, or only changes colour or temperature
 	b.count = #b.expect == 0
@@ -114,7 +121,7 @@ end
 
 local function look(b)
 	local r = b.reaction
-	local left, tinted, off, now = 0, false, false, {}
+	local left, tinted, off, now, have = 0, false, false, {}, 0
 	for y = b.y - 1, b.y + INNER do
 		for x = b.x - 1, b.x + INNER do
 			for _, p in ipairs({ sim.partID(x, y) or false, sim.photons(x, y) or false }) do
@@ -123,6 +130,7 @@ local function look(b)
 					for n, s in ipairs(b.expect) do
 						if matches(p, s) then now[n] = (now[n] or 0) + 1 end
 					end
+					if b.uses and matches(p, b.uses) then have = have + 1 end
 					if b.count then
 						if b.lost and matches(p, b.lost) then left = left + 1 end
 						if r.tint ~= 0 and sim.partProperty(p, "dcolour") % 2 ^ 32 == r.tint then tinted = true end
@@ -133,6 +141,8 @@ local function look(b)
 			end
 		end
 	end
+	b.had = b.had or have
+	b.used = b.used or not b.uses or have < b.had
 	if b.count then
 		b.first = b.first or left
 		if r.pressure ~= 0 then
@@ -142,7 +152,7 @@ local function look(b)
 				end
 			end
 		end
-		return tinted or off or left < b.first
+		return b.used and (tinted or off or left < b.first)
 	end
 	-- a product that was there from the start (as a catalyst, say) has to become more
 	b.before = b.before or now
@@ -152,7 +162,7 @@ local function look(b)
 	for n in ipairs(b.expect) do
 		if not b.seen[n] then return false end
 	end
-	return true
+	return b.used
 end
 
 local function keep(b) -- the conditions, held steady
@@ -213,7 +223,7 @@ end
 report = function()
 	local f = io.open(OUT, "w")
 	for _, line in ipairs(failed) do f:write(line, "\n") end
-	f:write(string.format("%d of %d rows seen to react, %d too rare to try\n", passed, #wanted, rare))
+	f:write(string.format("%d of %d rows seen to react, %d too rare to try\n", passed, total, rare))
 	f:close()
 end
 
@@ -227,12 +237,19 @@ local function tick()
 				for n, s in ipairs(b.expect) do
 					if not b.seen[n] then missing[#missing + 1] = name(s) end
 				end
+				if not b.used then missing[#missing + 1] = name(b.uses) .. " used up" end
 				local r = b.reaction
+				again[#again + 1] = r
 				failed[#failed + 1] = string.format("NOT SEEN %-10s %s   [at %.0f C, pressure %.1f, %.3g%% a frame; missing: %s]", r.pack, r.formula,
 					b.temp - 273.15, b.pressure, r.chance * 100, table.concat(missing, ", "))
 			end
 		end
-		if not nextBatch() then
+		local more = nextBatch()
+		if not more and #again > 0 and round < ROUNDS then
+			round, batch, wanted, again, failed = round + 1, 0, again, {}, {}
+			more = nextBatch()
+		end
+		if not more then
 			finished = true
 			report()
 			return
@@ -244,7 +261,7 @@ local function tick()
 			passed = passed + 1
 			clearBox(b)
 			boxes[n] = nil
-		elseif frame % 500 == 0 then
+		elseif frame % 250 == 0 then
 			clearBox(b) -- used up or settled: fresh reactants
 			start(b)
 			look(b)

@@ -6,7 +6,7 @@ import { createHash } from 'node:crypto';
 import * as h from './helpers.mjs';
 
 const results = { scenes: {} };
-test.afterAll(() => h.writeArtifact('turbo.json', results));
+test.afterEach(() => h.writeArtifact('turbo.json', results));
 
 const call = (page, name, ret, types, args) =>
 	page.evaluate(([n, r, t, a]) => window.tptPage.module.ccall(n, r, t, a), [name, ret, types, args]);
@@ -61,6 +61,17 @@ const SCENES = {
 	floating: `sim.gravityMode(1) ${box} ${fill(10, 150, 600, 250, '(y % 2 == 0) and elem.DEFAULT_PT_DUST or elem.DEFAULT_PT_GAS')}`,
 	// looping edges: particles leaving one side come back on the other
 	loop: `sim.edgeMode(2) ${fill(4, 4, 607, 80, '(x % 2 == 0) and elem.DEFAULT_PT_WATR or elem.DEFAULT_PT_SAND')} ${fill(4, 330, 607, 379, 'elem.DEFAULT_PT_GAS')}`,
+	// reactants of the chemistry packs, each reaction in a cell of its own
+	chemistry: `${box} local all = sim.reactions()
+		for n = 0, 1376 do
+			local r = all[n * 7 % #all + 1]
+			local temp = math.max(r.minTemp > 0 and r.minTemp + 5 or 0, math.min(295, r.maxTemp - 5))
+			for k = 0, 80 do
+				local s = r.reactants[k % #r.reactants + 1]
+				local p = sim.partCreate(-1, 8 + n % 51 * 11 + k % 9, 8 + math.floor(n / 51) * 13 + math.floor(k / 9), s.type)
+				if p >= 0 then sim.partProperty(p, "temp", temp) if s.ctype ~= 0 then sim.partProperty(p, "ctype", s.ctype) end end
+			end
+		end`,
 };
 const FRAMES = 200;
 
@@ -81,13 +92,14 @@ async function runScene(page, scene, threads) {
 	return { ...(await stateHash(page)), turboFrames: after.frames - before.frames, last: after, specialTouched: after.specialTouched - before.specialTouched };
 }
 
-test('turbo: the same result on one thread and on four, run after run; special particles never changed in parallel', async ({ page }) => {
+for (const scene of Object.keys(SCENES)) {
+test(`turbo, ${scene}: the same result on one thread and on four, run after run; special particles never changed in parallel`, async ({ page }) => {
 	test.skip(!!process.env.TPT_START_PATH, 'file:// pages are never cross-origin isolated: no threads');
 	test.setTimeout(600_000);
 	const log = h.collect(page);
 	await h.openGame(page);
 	expect(await page.evaluate(() => crossOriginIsolated), 'the threaded build').toBe(true);
-	for (const scene of Object.keys(SCENES)) {
+	{
 		const one = await runScene(page, scene, 1);
 		const four = await runScene(page, scene, 4);
 		const again = await runScene(page, scene, 4);
@@ -100,11 +112,12 @@ test('turbo: the same result on one thread and on four, run after run; special p
 			expect(r.specialTouched, `${scene}: no special particle changed in parallel`).toBe(0);
 	}
 	// the scene with SOAP, sparks, a detector wall, a time field, photons and a stick figure also kept some on one thread
-	expect(results.scenes.mixed.four.last.serial).toBeGreaterThan(0);
+	if (scene === 'mixed') expect(results.scenes.mixed.four.last.serial).toBeGreaterThan(0);
 	await h.expectNoUnexplainedErrors(log);
 });
+}
 
-test('turbo: nothing lost or doubled, a big world runs faster, off gives back the classic simulation', async ({ page }) => {
+test('@quiet turbo: nothing lost or doubled, a big world runs faster, off gives back the classic simulation', async ({ page }) => {
 	test.skip(!!process.env.TPT_START_PATH, 'file:// pages are never cross-origin isolated: no threads');
 	test.setTimeout(300_000);
 	await h.openGame(page, { query: 'world=916x576x1' });
