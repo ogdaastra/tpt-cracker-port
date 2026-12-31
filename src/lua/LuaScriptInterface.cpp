@@ -3092,6 +3092,9 @@ void LuaScriptInterface::initElementsAPI()
 	SETCONST(l, SC_CIRCUITS);
 	SETCONST(l, SC_METALS);
 	SETCONST(l, SC_CHEMISTRY);
+	SETCONST(l, SC_SOLUTIONS);
+	SETCONST(l, SC_CARBON);
+	SETCONST(l, SC_MINERALS);
 
 	//Element identifiers
 	for(int i = 0; i < PT_NUM; i++)

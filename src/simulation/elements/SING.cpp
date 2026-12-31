@@ -9,7 +9,7 @@ void Element::Element_SING()
 	Name = "SING";
 	Colour = PIXPACK(0x242424);
 	MenuVisible = 1;
-	MenuSection = SC_NUCLEAR;
+	MenuSection = SC_SPACE;
 	Enabled = 1;
 
 	Advection = 0.7f;
