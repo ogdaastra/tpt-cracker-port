@@ -265,7 +265,7 @@ RADM + WATR => RADM + H2 + O2%50 ; rate=0.4% heat=+8 | Self-heating radium steam
 # Plasma
 PLSM + WTRV => PLSM + H2 + O2 ; T=3300K.. rate=10% heat=-400 | Plasma splits steam: Above 3000 C, water falls apart with no electricity
 PLSM + CO2 => PLSM + CRBN + O2 ; T=4500K.. rate=8% heat=-300 | Plasma cracks carbon dioxide: Tested on Mars missions as a way to make air
-PLSM + GAS => PLSM + RDMD + H2 ; cat=H2 P=..1 rate=2% | Diamond from gas: Atomic hydrogen etches graphite faster than diamond, so only diamond grows
+PLSM + GAS => PLSM + RDMD ; P=..1 rate=2% | Diamond from gas: Atomic hydrogen etches graphite faster than diamond, so only diamond grows
 PLSM + GAS => PLSM + ACTY + H2*2 ; P=2.. rate=8% | Huels arc process: A one-metre arc turned natural gas into acetylene in Germany from 1940
 PLSM => NBLE + PHOT(red)*2 ; hit=ELEC T=..6000K rate=25% | Recombination: When ions catch electrons, the plasma dims to gas and gives off light
 PLSM + LAVA(LITH) => none + LAVA(LITH) ; T=454K.. rate=20% heat=+60 | Lithium wall: A lithium-coated wall soaks up stray ions and makes the core hotter
