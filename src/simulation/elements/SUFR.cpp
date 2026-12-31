@@ -84,8 +84,7 @@ static int update(UPDATE_FUNC_ARGS) {
 }
 
 static int molten_graphics(GRAPHICS_FUNC_ARGS) {
-	*pixel_mode |= PMODE_BLUR;
-	cpart->dcolour = 0x0;
+	*pixel_mode |= PMODE_BLUR | NO_DECO;
 
 	if (cpart->temp < 200.0f + 273.15f) {
 		*colr = 156;
