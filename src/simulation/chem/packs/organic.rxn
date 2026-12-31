@@ -375,7 +375,7 @@ AMNO + CO2 => AMNO + none ; T=..60C rate=3% heat=+3 tint1=#E8F0E0 | Amines soak 
 AMNO + O2 => INDG%50 + CO2 ; cat=ACTN T=80C.. rate=6% tint1=#6A2A9A | Ninhydrin in acetone shows fingerprints in purple
 AMNO + COPR => AMNO + COPR ; cat=@water rate=3% tint1=#3A6AE0 | Amino acids clasp copper into deep blue crystals
 AMNA + CO2 => AMNO%60 + CARM%30 + H2 ; cat=WATR|WTRV spark T=..149C rate=15% | Miller and Urey's spark made the stuff of life from gas and water, and later work showed CO2 air does it too
-THOL + AMNA => AMNO + none ; cat=@water T=0C..60C rate=1% optional | Titan's orange tar releases amino acids when wetted with ammonia water
+THOL + AMNA => AMNO + none ; cat=@water T=0C..60C rate=3% optional | Titan's orange tar releases amino acids when wetted with ammonia water
 
 # --- Enzymes
 ENZM => PRTN ; T=65C.. rate=12% tint1=#F0F0D8 | Heat unfolds an enzyme and it never works again
