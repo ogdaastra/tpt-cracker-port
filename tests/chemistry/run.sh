@@ -9,6 +9,7 @@ set -euo pipefail
 here="$(cd "$(dirname "$0")" && pwd)"
 game="$(cd "$1" && pwd)/powder"
 work="$(mktemp -d)"
+trap 'rm -rf "$work"' EXIT
 cp "$here/reactions.lua" "$work/autorun.lua"
 export OUT="$work/result.txt" SDL_VIDEODRIVER=dummy SDL_AUDIODRIVER=dummy
 (cd "$work" && exec "$game" ddir "$work" > "$work/log.txt" 2>&1) &
@@ -21,6 +22,7 @@ for ((s = 0; s < ${LIMIT:-900}; s++)); do
 done
 sleep 1
 kill -9 "$pid" 2> /dev/null || true
+wait "$pid" 2> /dev/null || true
 if [ ! -s "$OUT" ]; then
 	echo "no result; the game said:" && tail -20 "$work/log.txt"
 	exit 1
