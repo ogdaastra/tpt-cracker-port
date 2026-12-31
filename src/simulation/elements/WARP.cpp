@@ -10,7 +10,7 @@ void Element::Element_WARP()
 	Name = "WARP";
 	Colour = PIXPACK(0x101010);
 	MenuVisible = 1;
-	MenuSection = SC_NUCLEAR;
+	MenuSection = SC_SPECIAL;
 	Enabled = 1;
 
 	Advection = 0.8f;

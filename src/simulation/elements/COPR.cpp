@@ -9,7 +9,7 @@ void Element::Element_COPR()
 	Name = "COPR";
 	Colour = PIXPACK(0xB87333);
 	MenuVisible = 1;
-	MenuSection = SC_ELEC;
+	MenuSection = SC_METALS;
 	Enabled = 1;
 
 	Advection = 0.7f;
