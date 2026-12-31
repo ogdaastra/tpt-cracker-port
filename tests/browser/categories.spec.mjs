@@ -3,7 +3,7 @@ import { test, expect } from '@playwright/test';
 import * as h from './helpers.mjs';
 
 const results = {};
-test.afterAll(() => h.writeArtifact('categories.json', results));
+test.afterEach(() => h.writeArtifact('categories.json', results));
 
 const NEW_MENUS = { 18: 'Life and Nature', 19: 'Space and Gravity', 20: 'Characters and Vehicles', 21: 'Circuits (voltage simulation)', 22: 'Metals' };
 // menus that list tools rather than elements; their size is not about browsing elements

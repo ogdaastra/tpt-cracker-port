@@ -4,7 +4,7 @@ import { test, expect } from '@playwright/test';
 import * as h from './helpers.mjs';
 
 const results = {};
-test.afterAll(() => h.writeArtifact('fps.json', results));
+test.afterEach(() => h.writeArtifact('fps.json', results));
 
 // Game coordinates in the Simulation options dialog (bottom bar button, the two dropdowns, OK). A dropdown
 // opens as a list centred on the current choice, one choice every 16 pixels.

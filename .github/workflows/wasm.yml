@@ -146,7 +146,7 @@ jobs:
     env:
       # how the tests are dealt out (in file order), so that every machine is busy about as long; the slow ones,
       # the challenges, come early
-      PWTEST_SHARD_WEIGHTS: '21:21:28:30'
+      PWTEST_SHARD_WEIGHTS: '22:22:25:31'
     steps:
       - uses: actions/checkout@v4
 
@@ -163,7 +163,8 @@ jobs:
         working-directory: tests/browser
         run: |
           npm ci
-          npx playwright install --with-deps --only-shell chromium
+          # the runner has the system libraries Chromium needs already (it comes with Chrome)
+          npx playwright install --only-shell chromium
 
       - name: Open the offline ZIP from disk
         if: matrix.site == 'offline'

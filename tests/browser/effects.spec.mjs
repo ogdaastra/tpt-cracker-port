@@ -7,7 +7,7 @@ import { createHash } from 'node:crypto';
 import * as h from './helpers.mjs';
 
 const results = {};
-test.afterAll(() => h.writeArtifact('effects.json', results));
+test.afterEach(() => h.writeArtifact('effects.json', results));
 
 // For each rectangle of canvas pixels [x0, y0, x1, y1): what the game drew (its own pixel buffer, tpt_fx_frame)
 // and what is shown (the effects canvas when it is on, read right after it is drawn, in the same frame): mean

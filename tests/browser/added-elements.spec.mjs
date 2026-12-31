@@ -9,7 +9,7 @@ import * as h from './helpers.mjs';
 
 const MOD_ELEMENT_OFFSET = 192;
 const results = {};
-test.afterAll(() => h.writeArtifact('added-elements.json', results));
+test.afterEach(() => h.writeArtifact('added-elements.json', results));
 
 // The added elements are the entries after RUBR (MOD_ELEMENT_OFFSET + 50) in the element list.
 function addedElements() {

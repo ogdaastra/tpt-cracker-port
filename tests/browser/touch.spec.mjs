@@ -6,7 +6,7 @@ import * as h from './helpers.mjs';
 test.use({ ...devices['Pixel 7'] });
 
 const results = {};
-test.afterAll(() => h.writeArtifact('touch.json', results));
+test.afterEach(() => h.writeArtifact('touch.json', results));
 
 const count = (page) => h.loopLua(page, '(function() local n = 0 for i in sim.parts() do n = n + 1 end return n end)()').then(Number);
 

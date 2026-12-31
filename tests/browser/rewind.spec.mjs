@@ -6,7 +6,7 @@ import { test, expect } from '@playwright/test';
 import * as h from './helpers.mjs';
 
 const results = {};
-test.afterAll(() => h.writeArtifact('rewind.json', results));
+test.afterEach(() => h.writeArtifact('rewind.json', results));
 
 // water, sand, wood, dust, fire and plasma in a walled box, and powered wires: things move and change every frame
 const SCENE = `

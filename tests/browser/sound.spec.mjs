@@ -4,7 +4,7 @@ import { test, expect } from '@playwright/test';
 import * as h from './helpers.mjs';
 
 const results = {};
-test.afterAll(() => h.writeArtifact('sound.json', results));
+test.afterEach(() => h.writeArtifact('sound.json', results));
 
 // one of each: a battery on a metal wire, burning wood, a bomb dropped on a block, water on lava, acid on wood
 const SCENE = `

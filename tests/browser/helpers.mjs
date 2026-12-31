@@ -223,15 +223,32 @@ export async function saveScreenshot(page, name) {
 	return file;
 }
 
+// Called after each test (afterEach, not afterAll: Playwright keeps the tests of a file with an afterAll hook together
+// in a few workers). The tests of one spec file run in several workers, so results are added to what is there.
 export function writeArtifact(name, data) {
 	const file = path.join(ARTIFACTS, name);
-	// the tests of one spec file run in several workers, each with its own part of the results
-	if (typeof data !== 'string' && fs.existsSync(file) && fs.statSync(file).mtimeMs > Number(process.env.TPT_RUN_STARTED)) {
-		const merge = (a, b) => (a && b && typeof a === 'object' && typeof b === 'object' && !Array.isArray(b)
-			? Object.fromEntries([...new Set([...Object.keys(a), ...Object.keys(b)])].map((k) => [k, k in b ? merge(a[k], b[k]) : a[k]])) : b);
-		data = merge(JSON.parse(fs.readFileSync(file, 'utf8')), data);
+	const lock = `${file}.lock`;
+	const giveUp = Date.now() + 2000; // left behind by a killed run
+	for (;;) {
+		try {
+			fs.mkdirSync(lock);
+			break;
+		} catch (e) {
+			if (e.code !== 'EEXIST') throw e;
+			if (Date.now() > giveUp) break;
+			Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 5);
+		}
 	}
-	fs.writeFileSync(file, typeof data === 'string' ? data : JSON.stringify(data, null, 2));
+	try {
+		if (typeof data !== 'string' && fs.existsSync(file) && fs.statSync(file).mtimeMs > Number(process.env.TPT_RUN_STARTED)) {
+			const merge = (a, b) => (a && b && typeof a === 'object' && typeof b === 'object' && !Array.isArray(b)
+				? Object.fromEntries([...new Set([...Object.keys(a), ...Object.keys(b)])].map((k) => [k, k in b ? merge(a[k], b[k]) : a[k]])) : b);
+			data = merge(JSON.parse(fs.readFileSync(file, 'utf8')), data);
+		}
+		fs.writeFileSync(file, typeof data === 'string' ? data : JSON.stringify(data, null, 2));
+	} finally {
+		fs.rmSync(lock, { recursive: true, force: true });
+	}
 }
 
 export async function expectNoUnexplainedErrors(log) {

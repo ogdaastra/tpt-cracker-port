@@ -6,7 +6,7 @@ import { test, expect } from '@playwright/test';
 import * as h from './helpers.mjs';
 
 const results = {};
-test.afterAll(() => h.writeArtifact('render.json', results));
+test.afterEach(() => h.writeArtifact('render.json', results));
 
 // A still scene (paused, no gravity, no random effects): liquids against the top-left and bottom-right edges,
 // radioactive glow at the left edge, a block of water with lava in it (blur, glow, fire), an acid line.

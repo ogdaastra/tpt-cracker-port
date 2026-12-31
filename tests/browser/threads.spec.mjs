@@ -5,7 +5,7 @@ import { test, expect } from '@playwright/test';
 import * as h from './helpers.mjs';
 
 const results = {};
-test.afterAll(() => h.writeArtifact('threads.json', results));
+test.afterEach(() => h.writeArtifact('threads.json', results));
 
 // Frame cost with a gravity field that changes every frame (moving GRVT), median of 5 rounds of 60 frames.
 async function gravityFrameCost(page, gravity) {

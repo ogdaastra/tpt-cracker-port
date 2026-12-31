@@ -6,7 +6,7 @@ import { createHash } from 'node:crypto';
 import * as h from './helpers.mjs';
 
 const results = { scenes: {} };
-test.afterAll(() => h.writeArtifact('turbo.json', results));
+test.afterEach(() => h.writeArtifact('turbo.json', results));
 
 const call = (page, name, ret, types, args) =>
 	page.evaluate(([n, r, t, a]) => window.tptPage.module.ccall(n, r, t, a), [name, ret, types, args]);

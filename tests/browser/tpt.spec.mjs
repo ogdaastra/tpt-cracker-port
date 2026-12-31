@@ -6,7 +6,7 @@ import path from 'node:path';
 import * as h from './helpers.mjs';
 
 const results = {};
-test.afterAll(() => h.writeArtifact('measurements.json', results));
+test.afterEach(() => h.writeArtifact('measurements.json', results));
 
 test('page loads over HTTP, powder.js and powder.wasm initialise, no unexplained errors', async ({ page }) => {
 	test.skip(!!process.env.TPT_START_PATH, 'file:// pages make no HTTP requests');

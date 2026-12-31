@@ -5,7 +5,7 @@ import { test, expect } from '@playwright/test';
 import * as h from './helpers.mjs';
 
 const results = { solutions: {}, idle: {} };
-test.afterAll(() => h.writeArtifact('challenges.json', results));
+test.afterEach(() => h.writeArtifact('challenges.json', results));
 
 // Picks a tool in the page's Elements panel: searching opens the groups, so the chip can be clicked.
 async function pick(page, name) {

@@ -5,7 +5,7 @@ import { createHash } from 'node:crypto';
 import * as h from './helpers.mjs';
 
 const results = {};
-test.afterAll(() => h.writeArtifact('undo.json', results));
+test.afterEach(() => h.writeArtifact('undo.json', results));
 
 const info = async (page) => {
 	const [count, position, bytes, cap] = (await page.evaluate(() => window.tptPage.module.ccall('tpt_undo_info', 'string', [], []))).split(' ').map(Number);
@@ -86,9 +86,10 @@ test('undo: the history keeps to its memory cap by dropping the oldest steps, an
 	expect(last.count, 'the oldest steps were dropped').toBeLessThan(20);
 	expect(last.bytes, 'the history keeps to its cap').toBeLessThanOrEqual(last.cap);
 	await h.loopLua(page, '(function() tpt.set_pause(1) return 0 end)()');
-	const before = await count(page);
+	// compared particle by particle: as many can have fallen off the screen as the last click added
+	const before = await stateHash(page);
 	await keys(page, 'Control+z', 1);
 	expect((await info(page)).position, 'one step back').toBe(last.position - 1);
-	expect(await count(page), 'Ctrl+Z still goes back').not.toBe(before);
+	expect(await stateHash(page), 'Ctrl+Z still goes back').not.toBe(before);
 	await h.expectNoUnexplainedErrors(log);
 });
