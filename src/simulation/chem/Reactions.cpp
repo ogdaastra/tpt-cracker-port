@@ -8,6 +8,7 @@
 namespace Reactions
 {
 unsigned char looks[PT_NUM];
+unsigned char looksNow[PT_NUM];
 uint64_t possible[PT_NUM][(PT_NUM + 63) / 64];
 uint64_t owned[PT_NUM][(PT_NUM + 63) / 64];
 
@@ -343,6 +344,27 @@ bool ForSpecies(Species a, Species b, Attempt attempt)
 }
 }
 
+void BeginFrame(const Simulation *sim)
+{
+	uint64_t present[(PT_NUM + 63) / 64] = {};
+	for (int t = 1; t < PT_NUM; t++)
+		// a sparked conductor is counted as SPRK
+		if (sim->elementCount[t] > 0 || (sim->elementCount[PT_SPRK] > 0 && (sim->elements[t].Properties & PROP_CONDUCTS)))
+			present[t >> 6] |= uint64_t(1) << (t & 63);
+	for (int t = 1; t < PT_NUM; t++)
+	{
+		looksNow[t] = looks[t];
+		if (looks[t] & LOOKS_FOR_PARTNERS && t != PT_SPRK)
+		{
+			uint64_t any = 0;
+			for (int n = 0; n < (PT_NUM + 63) / 64; n++)
+				any |= partners[t][n] & present[n];
+			if (!any)
+				looksNow[t] &= ~LOOKS_FOR_PARTNERS;
+		}
+	}
+}
+
 bool React(Simulation *sim, int i, int x, int y)
 {
 	auto *parts = sim->parts;
@@ -351,11 +373,11 @@ bool React(Simulation *sim, int i, int x, int y)
 	Site alone{ sim };
 	alone.Add(i, x, y);
 
-	if (looks[self.type] & LOOKS_ALONE)
+	if (looksNow[self.type] & LOOKS_ALONE)
 		if (ForSpecies(self, { 0, 0 }, [&](const Reaction &reaction) { return Try(reaction, alone); }))
 			return parts[i].type != type;
 
-	if (looks[self.type] & LOOKS_FOR_PARTNERS)
+	if (looksNow[self.type] & LOOKS_FOR_PARTNERS)
 	{
 		auto *wanted = partners[self.type];
 		for (int ry = -1; ry <= 1; ry++)

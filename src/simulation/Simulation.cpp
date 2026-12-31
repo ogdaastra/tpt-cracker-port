@@ -3953,6 +3953,7 @@ void Simulation::UpdateParticles(int start, int end)
 	// Recalc Circuits
 	CIRCUITS::update_all_circuits();
 
+	Reactions::BeginFrame(this);
 	if (!(turboThreads && start == 0 && end >= NPART - 1 && TurboFrame()))
 		UpdateParticleLoop<0>(start, end);
 

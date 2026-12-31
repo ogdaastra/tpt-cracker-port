@@ -253,7 +253,7 @@ local function tick()
 			passed = passed + 1
 			clearBox(b)
 			boxes[n] = nil
-		elseif frame % 500 == 0 then
+		elseif frame % 250 == 0 then
 			clearBox(b) -- used up or settled: fresh reactants
 			start(b)
 			look(b)
