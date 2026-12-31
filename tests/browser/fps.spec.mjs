@@ -62,7 +62,7 @@ async function rates(page, seconds = 2) {
 	return { simPerSecond: Math.round((s1 - s0) / w), drawnPerSecond: Math.round((d1 - d0) / w) };
 }
 
-test('speed and drawing caps: set in the Simulation options, applied, measured, kept after reload', async ({ page }) => {
+test('@quiet speed and drawing caps: set in the Simulation options, applied, measured, kept after reload', async ({ page }) => {
 	test.setTimeout(180_000);
 	const log = h.collect(page);
 	await h.openGame(page);

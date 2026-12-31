@@ -92,6 +92,8 @@ test('every added element exists, is in a menu, and runs without breaking the si
 	await h.expectNoUnexplainedErrors(log);
 });
 
+const REMOVED_IDS = [208, 247, 255, 264, 265, 266, 267, 268, 296, 305, 322, 328, 329, 331, 332, 336, 337, 361, 364, 365, 373];
+
 // The fixture was saved by the build before the removal: a 5x5 block of each removed element (rows of 12, 40
 // pixels apart), then elements that hold one of them in ctype or tmp.
 test('a save with removed elements loads, and each one becomes its replacement', async ({ page }) => {
@@ -117,15 +119,17 @@ test('a save with removed elements loads, and each one becomes its replacement',
 			out[#out + 1] = i and string.format('"%s(%s,%s) %d"', name(sim.partProperty(i, "type")),
 				name(sim.partProperty(i, "ctype")), sim.partProperty(i, "tmp"), n) or '""'
 		end
-		local free = true
-		for k = 1, 200 do -- until no id is left
-			local id = elem.allocate("TEST", "R" .. k)
-			if id == -1 then break end
-			for _, r in ipairs({208, 247, 255, 264, 265, 266, 267, 268, 296, 305, 322, 328, 329, 331, 332, 336, 337, 361, 364, 365, 373}) do
-				if id == r then free = false end
-			end
-		end
-		return '{"loaded":' .. (loaded and 1 or 0) .. ',"reserved":' .. tostring(free) .. ',"blocks":[' .. table.concat(out, ",") .. "]}"`));
+		return '{"loaded":' .. (loaded and 1 or 0) .. ',"blocks":[' .. table.concat(out, ",") .. "]}"`));
+	// Take every free id. In batches: each new element rebuilds the menus, and the game stops a script after 3 s.
+	out.reserved = true;
+	for (let from = 1, left = true; left && from <= 200; from += 20) {
+		const ids = JSON.parse(await h.luaFile(page, `
+			local ids = {}
+			for k = ${from}, ${from + 19} do ids[#ids + 1] = elem.allocate("TEST", "R" .. k) end
+			return "[" .. table.concat(ids, ",") .. "]"`));
+		if (ids.some((id) => REMOVED_IDS.includes(id))) out.reserved = false;
+		left = !ids.includes(-1);
+	}
 	results.removed = out;
 	expect(out.loaded).toBe(1);
 	expect(out.reserved, 'Lua scripts are never given the id of a removed element').toBe(true);
