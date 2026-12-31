@@ -519,10 +519,11 @@ bool Simulation::SleepFrameStart(bool do_life_dec)
 		sleepRowWords = words;
 	}
 	auto &st = *sleep;
-	if (st.valid && ++st.tried >= SLEEP_TRY && st.asleepCount < st.awakeCount / 16)
+	st.running = !sys_pause || framerender;
+	if (st.running && st.valid && ++st.tried >= SLEEP_TRY && st.asleepCount < st.awakeCount / 16)
 		st.pause = SLEEP_PAUSE;
 	bool canSleep = !st.pause && SleepUsable();
-	if (st.pause)
+	if (st.pause && st.running)
 		st.pause--;
 	if (!canSleep && !st.valid && !sleepNoting && st.allAwake)
 	{
@@ -553,7 +554,7 @@ bool Simulation::SleepFrameStart(bool do_life_dec)
 		st.gravityMode = gravityMode;
 		st.customGravityX = customGravityX;
 		st.customGravityY = customGravityY;
-		st.valid = canSleep;
+		st.valid = canSleep && st.running; // (the first frame is one that runs, so that a pause before it makes no difference)
 		st.outside = st.settledView = false;
 		st.awakeCount = NUM_PARTS;
 		return true;

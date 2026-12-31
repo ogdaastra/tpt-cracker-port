@@ -101,6 +101,7 @@ struct SleepState
 	bool settledView = false; // the particles asleep are as they were when the frame started, but for `changed`
 
 	std::vector<SleepVisitor> visitors;
+	bool running = false; // not paused: while paused, nobody gets any closer to falling asleep
 	bool visiting = false; // the maps are being rebuilt for SleepFrameStart: Visit() each particle awake
 	// particle i, awake, of type t at x, y in the world
 	void Visit(SleepVisitor &v, int i, int t, int x, int y)
@@ -114,7 +115,7 @@ struct SleepState
 			v.atop.push_back(y * XRES + x);
 		if (wake[w] & bit)
 			quiet[i] = 0;
-		else if (quiet[i] == 255 || ++quiet[i] >= SLEEP_FRAMES)
+		else if (running && (quiet[i] == 255 || ++quiet[i] >= SLEEP_FRAMES))
 			v.candidates.push_back(i);
 	}
 	bool IsAsleep(int x, int y) const

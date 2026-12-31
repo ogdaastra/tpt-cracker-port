@@ -651,11 +651,23 @@ int main(int argc, char *argv[])
 		}
 		else if (mode == "hash")
 		{
-			int frames = atoi(arg(3, "120"));
+			int frames = atoi(arg(3, "120")), pause = 0;
 			for (int threads : Numbers(arg(4, "0")))
 			{
 				sim->turboThreads = threads;
 				Build(*sim, scene);
+				// a pause first, of a different length each time, must make no difference
+				sim->sys_pause = 1;
+				for (int f = 0; f < pause; f++)
+				{
+					sim->BeforeSim();
+				}
+				sim->sys_pause = 0;
+				pause += 7;
+				RNG::Ref().seed(seed);
+				random_gen.seed(seed);
+				sim->timer = 0;
+				sim->currentTick = 0;
 				Step(*sim, frames);
 				printf("%-16s threads %d  particles %6d  %016llx\n", scene.name, threads, Count(*sim), (unsigned long long)Hash(*sim));
 				fflush(stdout);
