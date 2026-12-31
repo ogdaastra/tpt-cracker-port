@@ -143,7 +143,13 @@ jobs:
       - uses: actions/checkout@v4
 
       - name: Check the packs
-        run: python3 src/simulation/chem/chemgen.py check --strict
+        run: |
+          # strict (nothing left waiting for another pack's element) once every pack has its reactions
+          strict=--strict
+          for pack in inorganic organic nuclear minerals; do
+            grep -q ' => ' "src/simulation/chem/packs/$pack.rxn" || strict=
+          done
+          python3 src/simulation/chem/chemgen.py check $strict
 
       - name: Install build tools
         run: |
