@@ -2025,6 +2025,8 @@ tpt.drawrect(630+CRX,17,14,14,spr,spg,spb,al)
 tpt.drawrect(630+CRX,49,14,14,spr,spg,spb,al)
 tpt.drawrect(630+CRX,81,14,14,spr,spg,spb,al)
 tpt.drawrect(630+CRX,184+CRY,14,14,spr,spg,spb,al)
+tpt.drawrect(630+CRX,216+CRY,14,14,spr,spg,spb,al)
+tpt.drawrect(630+CRX,248+CRY,14,14,spr,spg,spb,al)
 --Lua manager
 tpt.drawrect(613+CRX,119+CRY,14,15,spr,spg,spb,al)
 --Bottom
@@ -2053,6 +2055,8 @@ tpt.drawrect(630+CRX,33,14,14,ar,ag,ab,al)
 tpt.drawrect(630+CRX,65,14,14,ar,ag,ab,al)
 tpt.drawrect(630+CRX,168+CRY,14,14,ar,ag,ab,al)
 tpt.drawrect(630+CRX,200+CRY,14,14,ar,ag,ab,al)
+tpt.drawrect(630+CRX,232+CRY,14,14,ar,ag,ab,al)
+tpt.drawrect(630+CRX,264+CRY,14,14,ar,ag,ab,al)
 --bottom
 tpt.drawline(612+CRX,409+CRY,612+CRX,421+CRY,ar,ag,ab,al)
 tpt.drawline(187,409+CRY,187,421+CRY,ar,ag,ab,al)

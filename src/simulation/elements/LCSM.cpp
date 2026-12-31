@@ -11,7 +11,7 @@ void Element::Element_LCSM() {
 	Name = "LCSM";
 	Colour = PIXPACK(0xBED15E);
 	MenuVisible = 1;
-	MenuSection = SC_EXPLOSIVE;
+	MenuSection = SC_METALS;
 	Enabled = 1;
 
 	Advection = 0.3f;

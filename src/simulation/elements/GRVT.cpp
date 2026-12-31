@@ -10,7 +10,7 @@ void Element::Element_GRVT()
 	Name = "GRVT";
 	Colour = PIXPACK(0x00EE76);
 	MenuVisible = 1;
-	MenuSection = SC_NUCLEAR;
+	MenuSection = SC_SPACE;
 	Enabled = 1;
 
 	Advection = 0.0f;

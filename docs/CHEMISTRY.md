@@ -104,7 +104,7 @@ Read the hand-written `update` of an old element before writing its reactions, a
 | Key | |
 |---|---|
 | `name` | shown name, if different (5 characters at most) |
-| `menu` | `chemistry` (default) `electronics` `explosives` `gases` `liquids` `powders` `solids` `radioactive` `special` `life` `space` `metals` `hidden` |
+| `menu` | `chemistry` (default) `electronics` `explosives` `gases` `liquids` `powders` `solids` `radioactive` `special` `life` `space` `metals` `solutions` (acids, liquid reagents) `organic` (organic chemistry, plastics; `life` is for biology) `minerals` `sensors` `hidden`. A menu holds 40 elements at most |
 | `melt` | powder, solid, metal: `"1085C"` melts into LAVA(itself) and sets again on cooling; `["1085C", "ELEM"]` into something else |
 | `sublime` | powder, solid, metal: `["-78C", "GAS"]` |
 | `freeze` | liquid: `"-42C"` into ICEI(itself), or `["-42C", "ELEM"]` |

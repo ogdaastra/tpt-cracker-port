@@ -67,7 +67,8 @@ FLAGS = {  # optional true/false
 MENUS = {
     'chemistry': 'CHEMISTRY', 'electronics': 'ELEC', 'explosives': 'EXPLOSIVE', 'gases': 'GAS', 'liquids': 'LIQUID',
     'powders': 'POWDERS', 'solids': 'SOLIDS', 'radioactive': 'NUCLEAR', 'special': 'SPECIAL', 'life': 'ORGANIC',
-    'space': 'SPACE', 'metals': 'METALS',
+    'space': 'SPACE', 'metals': 'METALS', 'solutions': 'SOLUTIONS', 'organic': 'CARBON', 'minerals': 'MINERALS',
+    'sensors': 'SENSOR',
 }
 OTHER_KEYS = {'penetrates', 'id', 'name', 'state', 'color', 'desc', 'menu', 'temp', 'melt', 'freeze', 'boil', 'condense', 'sublime',
               'crush', 'burst', 'life', 'speed'}
