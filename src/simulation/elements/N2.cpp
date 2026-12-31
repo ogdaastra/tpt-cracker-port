@@ -72,7 +72,7 @@ static int update(UPDATE_FUNC_ARGS) {
 				return 1;
 			}
 			// 3 H2 + N2 + heat + pressure -> AMNA
-			else if (rt == PT_H2 || rt == PT_RH2) {
+			else if (rt == PT_H2) {
 				if (hygn_count < 3)
 					hygn[hygn_count] = ID(r);
 				hygn_count++;
