@@ -3,7 +3,8 @@ group @rocklava = LAVA(STNE) LAVA(ROCK) LAVA(BSLT)
 
 # Lime and carbonates
 CALC => QLIM + CO2 ; T=840C.. rate=1% heat=-60 | Lime kiln: CaCO3 -> CaO + CO2
-QLIM + WATR => SLIM + WTRV ; rate=15% heat=+280 press=+1 | Slaking: CaO + H2O -> Ca(OH)2, strongly exothermic
+QLIM + WATR => SLIM + WTRV ; rate=15% heat=+500 press=+1 | Slaking: CaO + H2O -> Ca(OH)2, strongly exothermic
+SLIM + WATR => WATR%98 + SLIM ; T=40C.. rate=15% heat=-3 | Milk of lime: hot slaked lime crumbles and boils up, so water seeps through to the quicklime under it
 SLIM + CO2 => CALC + WTRV ; T=..400C rate=0.2% heat=+5 | Mortar curing: Ca(OH)2 + CO2 -> CaCO3 + H2O
 SLIM + CBNW => HRDW + WATR ; rate=3% tint=#FFFFFF | Limewater test: Excess CO2 clears milky limewater into bicarbonate
 CALC + CBNW => none + HRDW ; T=..60C rate=0.2% | Cave carving: CaCO3 + CO2 + H2O -> Ca(HCO3)2
@@ -58,7 +59,7 @@ OPAL + BASE => QRTZ + BASE ; T=90C.. P=5.. rate=0.2% | Opal ripening: under pres
 SAND + BASE => QRTZ + BASE ; T=110C.. P=10.. rate=0.2% | Hydrothermal quartz: sand dissolves in hot pressurised alkali and regrows as crystal, how watch quartz is made
 SAND + THDR => GLAS + THDR ; rate=15% heat=+900 flame=#FFFFFF | Fulgurite: Lightning fuses sand into glass tubes
 QRTZ => PQRT + PHOT ; P=120.. rate=5% press=-20 flame=#FFE0B0 | Stishovite shock: Shock metamorphism at impact craters
-QRTZ + QRTZ => QRTZ + QRTZ + PHOT ; P=25.. rate=3% flame=#FFF0C0 | Triboluminescent quartz: Fracturing charges the faces and flashes
+QRTZ + QRTZ => QRTZ + QRTZ + PHOT ; P=25.. rate=3% | Triboluminescent quartz: Fracturing charges the faces and flashes
 PQRT + BASE => GEL + GEL ; T=90C.. rate=3% | Water glass: Sodium silicate
 GEL + MLCH => OPAL + MLCH ; rate=3% tint=#20C0A0 | Chemical garden: Osmotic silicate tubes climbing upward
 GEL + ACID => OPAL + SLTW ; rate=3% | Silica gel drying: Acidified water glass sets
@@ -93,7 +94,7 @@ BORX + GLUE => none + RUBR ; cat=WATR rate=3% | Slime: Borate cross-links polyme
 BORX + ETHN => BORX + FIRE ; T=80C.. rate=3% flame=#40FF40 | Green borate fire: Trimethyl borate flame
 BORX + LAVA(GLAS) => none + LAVA(CRMC) ; rate=3% | Borosilicate: Heat-shock-proof glass
 BORX => BORX ; hit=NEUT rate=15% heat=+30 | Neutron poison: Boron-10 captures the neutron
-FLUO => FLUO + PHOT(blue) ; hit=UVRD rate=15% flame=#6060FF | Fluorescence: fluorite gives UV back as blue light, and the effect is named after it
+FLUO => FLUO + PHOT(blue) ; hit=UVRD rate=15% | Fluorescence: fluorite gives UV back as blue light, and the effect is named after it
 FLUO => FLUO + PHOT(green) ; T=150C..350C rate=0.1% | Thermoluminescence: warmth frees electrons trapped long ago, and they glow
 FLUO + URAN => FLUO + URAN + FLRN ; rate=0.005% tint=#2A1040 | Fetid fluorite: uranium radiation frees fluorine gas, the only place it occurs in nature
 FLUO + SULA => GYPS + HFAC ; T=150C.. rate=3% optional | HF from fluorspar: CaF2 + H2SO4 -> CaSO4 + 2 HF
@@ -127,9 +128,9 @@ PYRT + BCTR => JARO + BCTR ; cat=WATR rate=0.2% heat=+10 | Biomining: Acidithiob
 PYRT + AQRG => LIMN + GOLD ; rate=0.2% | Fool's gold gold: Invisible gold is locked in pyrite lattices
 PYRT => MGTT + LAVA(SUFR) ; T=700C.. rate=1% press=+1 | Pyrite splits: FeS2 -> FeS + S, then the iron oxidises
 IRON + H2S => PYRT + H2 ; T=100C.. rate=0.2% optional | Pyritised fossil: How ammonites turn to gold colour
-PYRT + CO => PYRT + SUGR ; T=90C.. P=8.. cat=H2S rate=0.2% flame=#FFE090 optional | Origin of life: Waechtershaeuser's iron-sulfur world
+PYRT + CO => PYRT + SUGR ; T=90C.. P=8.. cat=H2S rate=0.2% optional | Origin of life: Waechtershaeuser's iron-sulfur world
 PYRT => PYRT ; light=any rate=3% zap | Pyrite solar cell: FeS2 absorbs light a thousand times better than silicon
-PYRT + FOG => SULA + none ; rate=0.2% | Pyrite disease: damp air turns museum fossils into iron sulfate and acid
+PYRT + FOG => SULA + none ; rate=1% | Pyrite disease: damp air turns museum fossils into iron sulfate and acid
 H2S + SLTW => PYRT + SLTW + SMKE%20 ; T=90C.. cat=BSLT rate=3% optional | Black smoker: hot sulfide hits seawater on basalt and builds a chimney of iron sulfides
 CHPY + O2 => CHPY ; T=..200C rate=3% tint=#7040C0 | Peacock ore: Bornite tarnish iridescence
 CHPY + SAND => LAVA(COPR) + LAVA(STNE) + SO2 ; T=900C.. rate=3% heat=+80 optional | Copper matte: sand takes the iron away as slag, copper and SO2 are left
@@ -227,8 +228,8 @@ OZON + CHLR => O2 + CLOX ; light=any rate=3% | Chlorine attacks ozone: Cl + O3 -
 OZON + BRMV => O2 + BRMV ; light=any rate=15% optional | Halon: Br + O3 -> BrO + O2, about fifty times worse for ozone than chlorine
 CLOX + NO2 => HCLG ; T=-60C.. rate=3% optional | Chlorine parking: Reservoir formation, ClONO2
 HCLG + SNOW => CLOX + SNOW ; T=..-70C light=uv rate=3% | Reservoir reopening: Polar stratospheric cloud surfaces free chlorine
-NO2 + SNOW => none + RIME ; T=..-70C rate=3% flame=#FFB0E0 optional | Mother-of-pearl clouds: Mother-of-pearl clouds, denitrification
-OZON + NO => O2 + NO2 ; rate=15% flame=#FF6040 optional | NO cycle: Chemiluminescent, used in NOx meters
+NO2 + SNOW => none + RIME ; T=..-70C rate=3% tint=#FFB0E0 optional | Mother-of-pearl clouds: Mother-of-pearl clouds, denitrification
+OZON + NO => O2 + NO2 + PHOT(red) ; rate=15% optional | NO cycle: Chemiluminescent, used in NOx meters
 OZON + NO2 => O2 + NO ; light=uv rate=3% optional | Supersonic jet: The 1970s Concorde worry
 OZON + WTRV => O2 + OHR ; light=uv rate=5% | Hydroxyl is born: O3 + hv -> O(1D) + O2, then O(1D) + H2O -> 2 OH
 SALT + OZON => SALT + BRMV ; T=..-5C cat=ICEI rate=3% tint=#C07050 optional | Bromine explosion: Arctic spring ozone loss over sea ice
@@ -239,7 +240,7 @@ OZON + H2O2 => O2 + OHR ; rate=3% | Peroxone: Advanced oxidation water treatment
 OZON + BCTR => O2 ; rate=15% | Ozone kills germs: Water works disinfection
 CFC + FIRE => HCLG + SMKE ; T=400C.. rate=3% flame=#30FF90 | Freon fire: Beilstein green and phosgene hazard
 CFC + SODM => SALT + CRBN ; rate=3% heat=+300 press=+5 | Freon sodium: How stockpiles of CFC are destroyed
-SODM + OZON => SODM + O2 ; T=..0C rate=3% flame=#FFB000 | Sodium airglow: Meteor sodium layer at 90 km
+SODM + OZON => SODM + O2 + PHOT(yellow) ; T=..0C rate=3% | Sodium airglow: Meteor sodium layer at 90 km
 O2 => O2 + PHOT(green) ; hit=PROT P=..-1 rate=3% | Green aurora: solar protons excite oxygen, which shines at 557.7 nm
 N2 => N2 + PHOT(blue) ; hit=PROT P=..-1 rate=3% | Blue aurora: struck nitrogen ions shine at 427.8 nm
 N2 + PLSM => N2 + PLSM ; P=..0 rate=3% flame=#FFC860 | Afterglow nitrogen: Active nitrogen, Lewis-Rayleigh glow
@@ -309,7 +310,7 @@ AGCL + SILV => SILV + SILV ; cat=BASE rate=3% optional | Developer: Exposed grai
 SILV + BRMV => AGCL ; rate=3% tint=#EFEBD0 optional | Solarisation: Bleach step of reversal film
 AGCL + BAKS => none + BAKS ; cat=SO2 rate=3% optional | Hypo fixer: Complexes the unexposed grains
 SILV + IODV => AGCL ; rate=3% tint=#E8D878 optional | Daguerreotype: Plate fuming
-AGCL + MERC => SILV + MERC ; T=60C.. rate=3% flame=#F0F0FF optional | Mercury development: Daguerre's lucky cupboard
+AGCL + MERC => SILV + MERC ; T=60C.. rate=3% tint1=#F0F0FF optional | Mercury development: Daguerre's lucky cupboard
 AGCL => AGCL ; hit=UVRD cat=CUOX rate=15% tint=#504A48 optional | Photochromic glass: copper lets silver chloride darken without losing its chlorine
 AGCL => AGCL ; T=40C.. cat=CUOX rate=1% tint=#EFEBD0 optional | Sunglasses clear: Copper hands the electron back
 SILV + H2S => SILV ; rate=3% tint=#1A1820 optional | Silver tarnish: Black sulfide film
