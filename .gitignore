@@ -1,5 +1,6 @@
 # WebAssembly port build outputs
 /build-wasm/
+/build-wasm-mt/
 /build-wasm-deps/
 /.cache/
 /dist/
