@@ -1,10 +1,10 @@
-// Fixes ported from newer official TPT (section 4 of docs/NEXT-PLANS.md): each test builds the situation that
+// Fixes ported from newer official TPT: each test builds the situation that
 // used to hang, crash, corrupt the particle map or drift, and checks that the game now handles it.
 import { test, expect } from '@playwright/test';
 import * as h from './helpers.mjs';
 
 const results = {};
-test.afterAll(() => h.writeArtifact('upstream-fixes.json', results));
+test.afterEach(() => h.writeArtifact('upstream-fixes.json', results));
 
 // Steps the simulation without drawing (tpt_benchmark runs whole frames, paused or not).
 async function step(page, frames) {

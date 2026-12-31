@@ -59,7 +59,7 @@ static int update(UPDATE_FUNC_ARGS) {
 			if (!r) continue;
 			rt = TYP(r);
 
-			if (rt == PT_WATR || rt == PT_DSTW || rt == PT_SWTR || rt == PT_SLTW || rt == PT_CBNW || rt == PT_IOSL || rt == PT_WTRV) {
+			if (rt == PT_WATR || rt == PT_DSTW || rt == PT_SWTR || rt == PT_SLTW || rt == PT_CBNW || rt == PT_WTRV) {
 				sim->part_change_type(i, x, y, PT_H2);
 				return 1;
 			}

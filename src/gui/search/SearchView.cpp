@@ -281,7 +281,6 @@ void SearchView::NotifyPageChanged(SearchModel * sender)
 		pageLabel->Position.X = WINDOWW/2-width-20;
 		pageTextbox->Position.X = WINDOWW/2-width+11;
 		pageTextbox->Size.X = width-4;
-		//pageCountLabel->Position.X = WINDOWW/2+6;
 		pageLabel->Visible = pageCountLabel->Visible = pageTextbox->Visible = true;
 
 		pageInfo = String::Build(sender->GetPageNum());
@@ -462,7 +461,6 @@ void SearchView::NotifySaveListChanged(SearchModel * sender)
 	int buttonAreaWidth, buttonAreaHeight, buttonXOffset, buttonYOffset;
 
 	std::vector<SaveInfo*> saves = sender->GetSaveList();
-	//string messageOfTheDay = sender->GetMessageOfTheDay();
 
 	if(sender->GetShowFavourite())
 		favouriteSelected->SetText("Unfavourite");
@@ -574,7 +572,7 @@ void SearchView::NotifySaveListChanged(SearchModel * sender)
 			});
 			if(Client::Ref().GetAuthUser().UserID)
 				saveButton->SetSelectable(true);
-				saveButton->SetShowVotes(true);
+			saveButton->SetShowVotes(true);
 			saveButtons.push_back(saveButton);
 			AddComponent(saveButton);
 			saveX++;

@@ -1,11 +1,11 @@
-// The threaded build (section 5 of docs/NEXT-PLANS.md): the page loads powder-mt.* when it is cross-origin
+// The threaded build: the page loads powder-mt.* when it is cross-origin
 // isolated (COOP/COEP headers from vercel.json) and powder.* otherwise. The gravity field is then computed on
 // its own thread. These tests compare the two builds and check the fallback.
 import { test, expect } from '@playwright/test';
 import * as h from './helpers.mjs';
 
 const results = {};
-test.afterAll(() => h.writeArtifact('threads.json', results));
+test.afterEach(() => h.writeArtifact('threads.json', results));
 
 // Frame cost with a gravity field that changes every frame (moving GRVT), median of 5 rounds of 60 frames.
 async function gravityFrameCost(page, gravity) {
@@ -40,7 +40,7 @@ async function gravityPulls(page) {
 	return left;
 }
 
-test('cross-origin isolated page runs the threaded build; gravity moves off the main thread', async ({ page }) => {
+test('@quiet cross-origin isolated page runs the threaded build; gravity moves off the main thread', async ({ page }) => {
 	test.skip(!!process.env.TPT_START_PATH, 'file:// pages are never cross-origin isolated');
 	const log = h.collect(page);
 	await h.openGame(page);

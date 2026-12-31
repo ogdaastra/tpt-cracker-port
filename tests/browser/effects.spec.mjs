@@ -7,7 +7,7 @@ import { createHash } from 'node:crypto';
 import * as h from './helpers.mjs';
 
 const results = {};
-test.afterAll(() => h.writeArtifact('effects.json', results));
+test.afterEach(() => h.writeArtifact('effects.json', results));
 
 // For each rectangle of canvas pixels [x0, y0, x1, y1): what the game drew (its own pixel buffer, tpt_fx_frame)
 // and what is shown (the effects canvas when it is on, read right after it is drawn, in the same frame): mean
@@ -95,7 +95,7 @@ test('effects: heat haze shimmers above hot things only; shockwaves bend the pic
 		for x = 100, 140 do for y = 300, 330 do local i = sim.pmap(x, y) if i then sim.partProperty(i, "temp", 2500) end end end`);
 	await setEffects(page, ['haze']);
 	const [a, far] = await regions(page, [[100, 285, 140, 320], [400, 100, 500, 200]]);
-	await page.waitForTimeout(300);
+	await h.waitGame(page, 300);
 	const [b] = await regions(page, [[100, 285, 140, 320]]);
 	results.haze = { a, b, far };
 	expect(a.differ, 'the air above and over the hot block shimmers').toBeGreaterThan(50);
@@ -121,10 +121,12 @@ test('effects: night darkens what is not lit, lava lights its surroundings; text
 		for x = 60, 100 do for y = 300, 339 do sim.partCreate(-1, x, y, elem.DEFAULT_PT_LAVA) end end
 		tpt.register_step(function() gfx.drawText(300, 100, "TEXT OVER THE SIMULATION", 255, 255, 255, 255) end)`);
 	await setEffects(page, ['night'], { darkness: 80 });
-	const [lit, dark, text] = await regions(page, [[105, 345, 125, 365], [500, 345, 580, 365], [296, 96, 460, 112]]);
+	// lit: the diamond right under the lava, above the lines the game's log prints over the bottom left corner
+	const [lit, dark, text] = await regions(page, [[62, 340, 98, 346], [500, 345, 580, 365], [296, 96, 460, 112]]);
 	results.night = { lit, dark, text: text.differ };
 	expect(dark.shown, 'diamond far from the lava goes dark').toBeLessThan(dark.drawn * 0.4);
 	expect(lit.shown, 'diamond beside the lava stays lit').toBeGreaterThan(dark.shown * 2);
+	expect(lit.differ, 'and is measured on the diamond, not on text drawn over it').toBe(36 * 6);
 	expect(text.differ, 'text over the simulation is as drawn').toBe(0);
 	await h.saveScreenshot(page, '45-effects-night');
 

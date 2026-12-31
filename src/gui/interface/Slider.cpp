@@ -104,7 +104,6 @@ void Slider::SetSteps(int steps)
 void Slider::Draw(const Point& screenPos)
 {
 	Graphics * g = GetGraphics();
-	//g->drawrect(screenPos.X, screenPos.Y, Size.X, Size.Y, 255, 255, 255, 255);
 
 	if (bgGradient.size())
 	{

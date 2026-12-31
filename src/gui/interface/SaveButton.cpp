@@ -193,7 +193,6 @@ void SaveButton::Draw(const Point& screenPos)
 
 	if (thumbnail)
 	{
-		//thumbBoxSize = ui::Point(thumbnail->Width, thumbnail->Height);
 		if (save && save->id)
 			g->draw_image(thumbnail.get(), screenPos.X-3+(Size.X-thumbBoxSize.X)/2, screenPos.Y+(Size.Y-21-thumbBoxSize.Y)/2, 255);
 		else

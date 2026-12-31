@@ -270,7 +270,6 @@ bool Client::CheckUpdate(http::Request *updateRequest, bool checkSession)
 
 		if (status != 200)
 		{
-			//free(data);
 			if (usingAltUpdateServer && !checkSession)
 				this->messageOfTheDay = String::Build("HTTP Error ", status, " while checking for updates: ", http::StatusText(status));
 			else

@@ -95,11 +95,6 @@ void Engine::ShowWindow(Window * window)
 	{
 		window->Position.Y = (height_-window->Size.Y)/2;
 	}
-	/*if(window->Position.Y > 0)
-	{
-		windowTargetPosition = window->Position;
-		window->Position = Point(windowTargetPosition.X, height_);
-	}*/
 	if(state_)
 	{
 		if(lastBuffer)
@@ -160,18 +155,6 @@ int Engine::CloseWindow()
 	}
 }
 
-/*void Engine::SetState(State * state)
-{
-	if(state_) //queue if currently in a state
-		statequeued_ = state;
-	else
-	{
-		state_ = state;
-		if(state_)
-			state_->DoInitialized();
-	}
-}*/
-
 void Engine::SetSize(int width, int height)
 {
 	width_ = width;
@@ -193,20 +176,6 @@ void Engine::Tick()
 	lastTick = Platform::GetTime();
 
 	ignoreEvents = false;
-	/*if(statequeued_ != NULL)
-	{
-		if(state_ != NULL)
-		{
-			state_->DoExit();
-			delete state_;
-			state_ = NULL;
-		}
-		state_ = statequeued_;
-		statequeued_ = NULL;
-
-		if(state_ != NULL)
-			state_->DoInitialized();
-	}*/
 }
 
 void Engine::Draw()
