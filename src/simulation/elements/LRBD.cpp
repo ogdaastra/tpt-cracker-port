@@ -6,7 +6,7 @@ void Element::Element_LRBD()
 	Name = "LRBD";
 	Colour = PIXPACK(0xAAAAAA);
 	MenuVisible = 1;
-	MenuSection = SC_EXPLOSIVE;
+	MenuSection = SC_METALS;
 	Enabled = 1;
 
 	Advection = 0.3f;
