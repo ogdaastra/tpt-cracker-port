@@ -14,7 +14,6 @@ LocalBrowserModel::LocalBrowserModel():
 	currentPage(1),
 	stampToFront(1)
 {
-	//stampIDs = Client::Ref().GetStamps();
 	stampIDs = Client::Ref().GetStamps(0, 16);
 }
 
@@ -71,16 +70,10 @@ void LocalBrowserModel::SetMoveToFront(bool move)
 
 void LocalBrowserModel::UpdateSavesList(int pageNumber)
 {
-	std::vector<SaveFile*> tempSavesList = savesList;
 	savesList.clear();
 	currentPage = pageNumber;
 	notifyPageChanged();
 	notifySavesListChanged();
-	//notifyStampsListChanged();
-	/*for(int i = 0; i < tempSavesList.size(); i++)
-	{
-		delete tempSavesList[i];
-	}*/
 
 	stampIDs = Client::Ref().GetStamps((pageNumber-1)*20, 20);
 

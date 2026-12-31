@@ -49,8 +49,6 @@ namespace ui
 		bool DoesTextInput;
 
 		ui::Appearance Appearance;
-		//virtual void SetAppearance(ui::Appearance);
-		//ui::Appearance GetAppearance();
 		virtual void TextPosition(String);
 
 		void Refresh();
