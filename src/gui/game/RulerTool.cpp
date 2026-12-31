@@ -42,7 +42,7 @@ public:
 	void DoKeyRelease(int key, int scan, bool repeat, bool shift, bool ctrl, bool alt) override {
 		ui::Window::DoKeyRelease(key, scan, repeat, shift, ctrl, alt);
 	}
-    void DoMouseDown(int x, int y, unsigned button) {
+    void DoMouseDown(int x, int y, unsigned button) override {
         ui::Window::DoMouseDown(x, y, button);
     }
 	virtual ~RulerWindow() {}
