@@ -49,6 +49,10 @@ things look must update `EXPECTED`. Profiling and equivalence tools are in `docs
 - **Sleeping** (`src/simulation/Sleep.h`): in turbo mode settled particles are not updated. Code that changes a particle or
   the particle map outside `create_part`, `kill_part`, `part_change_type` and the move functions must call `NoteChanged`.
   After any change here run `simbench audit` and `hash` (native, `-Dbuild_bench=true`; usage: top of `src/SimBench.cpp`).
+- **Short ways** (`src/simulation/Quick.h`, `DrawInBands` in `src/graphics/Renderer.cpp`) repeat what the particle loop and
+  `DrawParticles` do for ordinary particles, with the same result. A new rule in the loop for one element: also leave that
+  element out in `QuickTypes()`. An element with a graphics function of its own is drawn on every core only when it is in
+  `bandGraphics`; one that isn't puts the whole frame on one core. Check with `simbench hash` and `drawhash`.
 - **Page and game** talk through the exported `tpt_*` functions in `src/PowderToySDL.cpp` and `web/tpt-web.js`.
   `tpt_lua_command` is queued and runs on the next frame, so poll for its effect.
 - Effects read the game's pixel buffer, never its canvas, which the browser may already have cleared.
