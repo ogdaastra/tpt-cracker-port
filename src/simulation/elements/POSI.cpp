@@ -128,7 +128,8 @@ static int update(UPDATE_FUNC_ARGS) {
 					sim->kill_part(i);
 					return 1;
 				case PT_DEUT:
-					sim->part_change_type(ID(r), x + rx, y + ry, PT_RH2);
+					sim->part_change_type(ID(r), x + rx, y + ry, PT_H2);
+					parts[ID(r)].life = 0;
 					sim->kill_part(i);
 					return 1;
 				case PT_EXOT: // Negate EXOT

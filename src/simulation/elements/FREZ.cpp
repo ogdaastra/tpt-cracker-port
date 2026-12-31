@@ -54,7 +54,7 @@ static int update(UPDATE_FUNC_ARGS) {
 			if (!r) r = sim->photons[y + ry][x + rx];
 			if (!r) continue;
 
-			if (TYP(r) != PT_FREZ && TYP(r) != PT_TPRS)
+			if (TYP(r) != PT_FREZ && TYP(r) != PT_COND)
 				parts[ID(r)].temp -= 25.0f;
 
 			// Put out fires

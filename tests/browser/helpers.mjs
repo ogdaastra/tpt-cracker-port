@@ -262,8 +262,11 @@ export async function expectNoUnexplainedErrors(log) {
 // Lua that writes every particle's properties (floats with 9 significant digits, enough for an exact float32) and
 // the air grids to path, one line each: comparing two of these tells whether two simulation states are the same
 // (same as docs/handoff/tools/samecheck.mjs).
+// In a coroutine without the game's hook: on a busy computer this takes over 3 seconds, and the hook would then stop
+// it with the "Script not responding" question, which nobody answers.
 export function particleStateLua(path) {
 	return `
+	local co = coroutine.create(function()
 	local get, floor, format, concat = sim.partProperty, math.floor, string.format, table.concat
 	local fields = {}
 	for _, p in ipairs({ "type", "ctype", "life", "tmp", "tmp2", "x", "y", "vx", "vy", "temp", "flags", "dcolour" }) do
@@ -287,7 +290,10 @@ export function particleStateLua(path) {
 		end
 		out[#out + 1] = table.concat(row, " ")
 	end
-	local f = io.open("${path}", "w") f:write(table.concat(out, "\\n")) f:close()`;
+	local f = io.open("${path}", "w") f:write(table.concat(out, "\\n")) f:close()
+	end)
+	debug.sethook(co)
+	assert(coroutine.resume(co))`;
 }
 
 export const loopLua = lua;

@@ -37,12 +37,13 @@ test('every added element exists, is in a menu, and runs without breaking the si
 	test.setTimeout(240_000);
 	const log = h.collect(page);
 	const added = addedElements();
-	expect(added.length, 'elements registered after RUBR').toBeGreaterThanOrEqual(140);
+	expect(added.length, 'elements registered after RUBR').toBeGreaterThanOrEqual(123);
+	const ids = added.map((e) => e.id).join(','); // not a range: ids of removed elements stay unused
 	await startPaused(page);
 
 	const info = JSON.parse(await h.luaFile(page, `
 		local out = {}
-		for id = ${added[0].id}, ${added[added.length - 1].id} do
+		for _, id in ipairs({${ids}}) do
 			out[#out + 1] = string.format('{"id":%d,"name":"%s","enabled":%d,"visible":%d,"section":%d}', id,
 				elem.property(id, "Name"), elem.property(id, "Enabled"), elem.property(id, "MenuVisible"), elem.property(id, "MenuSection"))
 		end
@@ -64,7 +65,7 @@ test('every added element exists, is in a menu, and runs without breaking the si
 		sim.clearSim()
 		local out = {}
 		local n = 0
-		for id = ${added[0].id}, ${added[added.length - 1].id} do
+		for _, id in ipairs({${ids}}) do
 			local cx, cy = 20 + (n % 16) * 36, 30 + math.floor(n / 16) * 36
 			local made = 0
 			for dx = 0, 2 do for dy = 0, 2 do
@@ -88,6 +89,59 @@ test('every added element exists, is in a menu, and runs without breaking the si
 	expect(await page.evaluate(() => window.tptPage.state)).toBe('running');
 	results.placement.ticksIn8s = t1 - t0;
 	expect(t1 - t0, 'simulation kept ticking with every added element present').toBeGreaterThan(150);
+	await h.expectNoUnexplainedErrors(log);
+});
+
+// The fixture was saved by the build before the removal: a 5x5 block of each removed element (rows of 12, 40
+// pixels apart), then elements that hold one of them in ctype or tmp.
+test('a save with removed elements loads, and each one becomes its replacement', async ({ page }) => {
+	const log = h.collect(page);
+	await startPaused(page);
+	const bytes = [...fs.readFileSync(path.resolve(path.dirname(fileURLToPath(import.meta.url)), 'fixtures/removed-elements.stm'))];
+	await page.evaluate(([dir, data]) => {
+		const { FS } = window.tptPage.module;
+		FS.mkdirTree(dir);
+		FS.writeFile(dir + '/removed.stm', new Uint8Array(data));
+	}, [`${h.DATA_DIR}/stamps`, bytes]);
+	const out = JSON.parse(await h.luaFile(page, `
+		sim.clearSim()
+		local loaded = sim.loadStamp("removed", 0, 0)
+		local function name(t) return t > 0 and elem.property(t, "Name") or "" end
+		local out = {}
+		for k = 0, 34 do
+			local x, y, n, i = 30 + (k % 12) * 40, 40 + math.floor(k / 12) * 40, 0
+			for dx = 0, 4 do for dy = 0, 4 do
+				i = sim.partID(x + dx, y + dy) or i
+				if sim.partID(x + dx, y + dy) then n = n + 1 end
+			end end
+			out[#out + 1] = i and string.format('"%s(%s,%s) %d"', name(sim.partProperty(i, "type")),
+				name(sim.partProperty(i, "ctype")), sim.partProperty(i, "tmp"), n) or '""'
+		end
+		local free = true
+		for k = 1, 200 do -- until no id is left
+			local id = elem.allocate("TEST", "R" .. k)
+			if id == -1 then break end
+			for _, r in ipairs({208, 247, 255, 264, 265, 266, 267, 268, 296, 305, 322, 328, 329, 331, 332, 336, 337, 361, 364, 365, 373}) do
+				if id == r then free = false end
+			end
+		end
+		return '{"loaded":' .. (loaded and 1 or 0) .. ',"reserved":' .. tostring(free) .. ',"blocks":[' .. table.concat(out, ",") .. "]}"`));
+	results.removed = out;
+	expect(out.loaded).toBe(1);
+	expect(out.reserved, 'Lua scripts are never given the id of a removed element').toBe(true);
+	const fill = 'FILL(,0) 25';
+	// CLTH FERO FUSN HELM RH2 TLNE TRFR COTR HULL NAVI RADR THRS LOGC DEBG, then the ones with a twin
+	expect(out.blocks.slice(0, 14)).toEqual(Array(14).fill(fill));
+	expect(out.blocks.slice(14, 21)).toEqual(['SLTW(,0) 25', 'N2(,0) 25', 'NAPM(,0) 25', 'PHOS(,0) 25', 'ALUM(,0) 25', 'CMNT(,0) 25', 'THMO(,0) 25']);
+	expect(out.blocks.slice(24, 35)).toEqual([
+		'LAVA(PHOS,0) 25', 'SPRK(ALUM,0) 25', 'CLNE(N2,0) 25', 'ICE(SLTW,0) 25', 'ALMP(,40) 25', 'STOR(,374) 25',
+		'CONV(NAPM,0) 25', 'PHOS(,0) 25', 'BRKN(TIN,0) 25', 'PCLN(FILL,0) 25', 'MVSD(FILL,0) 25']);
+
+	// and it runs
+	await page.keyboard.press('Space');
+	const t0 = Number(await h.lua(page, 'TK'));
+	await h.waitGame(page, 3000);
+	expect(Number(await h.lua(page, 'TK')) - t0).toBeGreaterThan(60);
 	await h.expectNoUnexplainedErrors(log);
 });
 

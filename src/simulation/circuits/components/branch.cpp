@@ -28,14 +28,13 @@ bool Branch::switches_on(Simulation * sim) {
     return switches_on_;
 }
 
-void Branch::set_special_type(bool is_capacitor, bool is_inductor, bool is_chip) {
+void Branch::set_special_type(bool is_capacitor, bool is_inductor) {
     if (diode)             branch_type = DIODE;
     else if (is_capacitor) branch_type = CAPACITOR;
     else if (is_inductor)  branch_type = INDUCTOR;
-    else if (is_chip)      branch_type = CHIP;
     else if (voltage_gain) branch_type = VOLTAGE_SOURCE;
 
-    obeys_ohms_law_ = !(is_capacitor || is_inductor || diode || voltage_gain || is_chip);
+    obeys_ohms_law_ = !(is_capacitor || is_inductor || diode || voltage_gain);
 }
 
 void Branch::set_to_steady_state() {
@@ -57,15 +56,6 @@ void Branch::compute_dynamic_voltages(Simulation *sim, Circuit * c) {
         voltage_gain = 0.0;
         for (auto id : ids)
             voltage_gain += sim->parts[id].tmp4;
-    }
-    else if (branch_type == CHIP) {
-        float output_voltage = 0.0;
-        if (ids.size())
-            output_voltage = sim->parts[ids[0]].tmp4;
-        if (c->constrained_nodes.count(node1))
-            c->constrained_nodes[node1] = output_voltage;
-        else if (c->constrained_nodes.count(node2))
-            c->constrained_nodes[node2] = output_voltage;
     }
 }
 
