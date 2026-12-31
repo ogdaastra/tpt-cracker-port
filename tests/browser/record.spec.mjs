@@ -4,7 +4,7 @@ import { test, expect } from '@playwright/test';
 import * as h from './helpers.mjs';
 
 const results = {};
-test.afterAll(() => h.writeArtifact('record.json', results));
+test.afterEach(() => h.writeArtifact('record.json', results));
 
 // Count the image frames in a GIF: walk the blocks after the header and the global colour table.
 function gifInfo(buf) {

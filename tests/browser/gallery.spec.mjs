@@ -4,7 +4,7 @@ import { test, expect } from '@playwright/test';
 import * as h from './helpers.mjs';
 
 const results = {};
-test.afterAll(() => h.writeArtifact('gallery.json', results));
+test.afterEach(() => h.writeArtifact('gallery.json', results));
 
 const SAVES = h.DATA_DIR + '/Saves';
 const STAMPS = h.DATA_DIR + '/stamps';

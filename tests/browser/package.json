@@ -4,7 +4,7 @@
 	"type": "module",
 	"description": "Browser tests for the WebAssembly build of Cracker1000's Mod",
 	"scripts": {
-		"test": "playwright test"
+		"test": "./run.sh"
 	},
 	"devDependencies": {
 		"@playwright/test": "1.63.0"
