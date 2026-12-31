@@ -1173,6 +1173,13 @@ int LuaScriptInterface::simulation_reactions(lua_State *l)
 		number("row", reaction.info + 1);
 		species("reactants", reaction.reactants, Reactions::MAX_REACTANTS);
 		species("products", reaction.products, Reactions::MAX_REACTANTS); // type -1: stays as it is
+		lua_newtable(l); // percent
+		for (int n = 0; n < Reactions::MAX_REACTANTS; n++)
+		{
+			lua_pushinteger(l, reaction.yields[n]);
+			lua_rawseti(l, -2, n + 1);
+		}
+		lua_setfield(l, -2, "yields");
 		species("extra", reaction.extra, Reactions::MAX_EXTRA);
 		species("catalysts", Reactions::Catalysts(reaction, 0), reaction.catalysts[0].count);
 		species("catalysts2", Reactions::Catalysts(reaction, 1), reaction.catalysts[1].count);
